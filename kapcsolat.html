@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SLAM — Kapcsolat</title>
+  <link rel="shortcut icon" href="/img/ooslam-removebg-preview.png">
+  <link rel="canonical" href="kapcsolat.html">
+  <meta name="description" content="Kapcsolat a SLAM rádióval: e-mail, webkamera, közösségi média és üzenetküldés.">
+  <meta property="og:title" content="SLAM — Kapcsolat">
+  <meta property="og:description" content="Írj a SLAM csapatának: e-mail, webkamera, közösségi média és üzenetküldés.">
+
+  <!-- Közös fejléc / footer / lejátszó: ugyanazok a fájlok, mint a kezdő oldalon -->
+  <link href="_app/immutable/assets/0.b9ef364e.css" rel="stylesheet">
+  <link rel="stylesheet" href="_app/immutable/assets/slamcss-all.css?v=20261025a">
+  <script src="_app/immutable/entry/slam-all.js?v=20261025a"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      --ctp-gut: clamp(1.6rem, 4vw, 3.2rem);
+      --ctp-blue: #0260f0;
+      --ctp-blue-2: #0645a8;
+      --ctp-green: #11e281;
+      --ctp-ink: #050708;
+    }
+
+    .ctp-page { display: block; width: 100%; overflow-x: clip; }
+
+    /* ---------- HERO: ugyanaz a minta, mint a djs.html / blogs.html fejléce ---------- */
+    .ctp-hero {
+      position: relative;
+      isolation: isolate;
+      width: 100%;
+      height: clamp(24rem, 20.16vw, 42rem);
+      background: linear-gradient(180deg, #0062f2 0%, #0545a8 100%);
+      color: #fff;
+      overflow: hidden;
+    }
+
+    /* koncentrikus gyűrű-dísz jobb felül — a SLAM „rings” motívuma
+       (ugyanaz a radialszerkezet, mint a kezdőlap sliderén) */
+    .ctp-hero-rings {
+      position: absolute;
+      z-index: 1;
+      right: -8%;
+      top: -55%;
+      width: 46%;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background: radial-gradient(circle closest-side,
+        rgba(255,255,255,.16) 0 40.84%,
+        rgba(255,255,255,.11) 40.84% 61.71%,
+        rgba(255,255,255,.07) 61.71% 80.63%,
+        rgba(255,255,255,.04) 80.63% 100%);
+      pointer-events: none;
+    }
+
+    .ctp-hero-inner {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      max-width: 130rem;
+      margin: 0 auto;
+      padding: 0 var(--ctp-gut);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .ctp-hero-title {
+      margin: 0 0 clamp(.8rem, 1.2vw, 1.6rem);
+      font: 800 clamp(2.2rem, 2.2vw, 3.6rem)/1.15 'Inter', var(--font-primary, sans-serif);
+      text-transform: uppercase;
+      color: #fff;
+    }
+    .ctp-hero-title::after {
+      content: '';
+      display: block;
+      width: 3.2rem;
+      height: .3rem;
+      margin-top: 1rem;
+      border-radius: 1rem;
+      background: var(--ctp-green);
+    }
+
+    .ctp-hero-desc {
+      margin: 0;
+      max-width: min(60%, 72rem);
+      font: 400 clamp(1.4rem, 1.25vw, 2rem)/1.5 'Inter', var(--font-primary, sans-serif);
+      color: #fff;
+    }
+
+    .ctp-hero-title, .ctp-hero-desc { animation: ctp-rise .7s cubic-bezier(.2,.7,.2,1) both; }
+    .ctp-hero-desc { animation-delay: .08s; }
+    @keyframes ctp-rise { from { opacity: 0; transform: translateY(1.4rem); } }
+    @media (prefers-reduced-motion: reduce) {
+      .ctp-hero-title, .ctp-hero-desc { animation: none !important; }
+    }
+    @media (max-width: 700px) {
+      .ctp-hero { height: auto; min-height: 20rem; padding: 3.2rem 0; }
+      .ctp-hero-inner { height: auto; }
+      .ctp-hero-desc { max-width: 100%; }
+      .ctp-hero-rings { display: none; }
+    }
+
+    /* ---------- oldal-keret (ugyanaz a 130rem-es oszlop, mint a többi oldalon) ---------- */
+    .ctp-page-inner {
+      max-width: 130rem;
+      margin: 0 auto;
+      padding: clamp(2.8rem, 4vw, 4.4rem) var(--ctp-gut) clamp(3.2rem, 5vw, 5rem);
+    }
+
+    .ctp-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: clamp(2rem, 3vw, 3.2rem);
+      align-items: start;
+    }
+    @media (max-width: 960px) { .ctp-grid { grid-template-columns: minmax(0, 1fr); } }
+
+    .ctp-info { display: grid; gap: clamp(1.6rem, 2.4vw, 2.4rem); }
+
+    /* ---------- információs kártyák: a kék, lekerekített SLAM-kártya mintára ---------- */
+    .ctp-card {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      padding: clamp(2rem, 2.6vw, 2.8rem);
+      border-radius: 2rem;
+      background: linear-gradient(180deg, #0260f0 0%, #0645a8 100%);
+      box-shadow: 0 20px 44px -20px rgba(0, 0, 0, .55);
+      color: #fff;
+    }
+    .ctp-card::after {
+      /* finom gyűrű-fény a bal felső sarokban, mint a slideren */
+      content: '';
+      position: absolute;
+      z-index: -1;
+      left: -12%;
+      top: -45%;
+      width: 62%;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background: radial-gradient(circle closest-side, rgba(255,255,255,.18), transparent 70%);
+      pointer-events: none;
+    }
+
+    .ctp-badge {
+      display: inline-flex;
+      align-items: center;
+      height: max(28px, 2.6rem);
+      padding: 0 1.3rem;
+      background: #0b2a66;
+      color: #fff;
+      font: 800 max(12px, 1.15rem)/1 'Inter', var(--font-primary, sans-serif);
+      letter-spacing: .01em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      border-radius: 999px;
+      box-shadow:
+        0 3px 4px -1px rgba(255, 255, 255, .65),
+        0 0 5px rgba(255, 255, 255, .35);
+      text-shadow: 0 2px 3px rgba(0, 0, 0, .25);
+    }
+
+    .ctp-card-title {
+      position: relative;
+      margin: clamp(1rem, 1.6vw, 1.4rem) 0 .6rem;
+      font: 800 clamp(1.7rem, 2.4vw, 2.4rem)/1.12 'Inter', var(--font-primary, sans-serif);
+      text-transform: uppercase;
+      color: #fff;
+    }
+
+    .ctp-card-text {
+      position: relative;
+      margin: 0;
+      font: 400 clamp(1.4rem, 1.1vw, 1.6rem)/1.55 'Inter', var(--font-primary, sans-serif);
+      color: rgba(255, 255, 255, .88);
+    }
+
+    .ctp-card-link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: .8rem;
+      margin-top: 1.6rem;
+      font: 800 clamp(1.5rem, 1.3vw, 1.7rem)/1.2 'Inter', var(--font-primary, sans-serif);
+      color: #fff;
+      text-decoration: none;
+      border-bottom: 2px solid rgba(255, 255, 255, .45);
+      padding-bottom: .2rem;
+      transition: color .2s ease, border-color .2s ease;
+    }
+    .ctp-card-link:hover { color: var(--ctp-green); border-color: var(--ctp-green); }
+    .ctp-card-link svg { width: 1.6rem; height: 1.6rem; flex-shrink: 0; }
+
+    /* közösségi ikonok — ugyanazok a zöld gombok, mint a mobil menüben */
+    .ctp-socials { position: relative; display: flex; flex-wrap: wrap; gap: 1.1rem; margin-top: 1.8rem; }
+    .ctp-social {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 4.4rem;
+      height: 4.4rem;
+      border-radius: 1.2rem;
+      background: rgba(255, 255, 255, .16);
+      border: 1px solid rgba(255, 255, 255, .28);
+      color: #fff;
+      text-decoration: none;
+      transition: background .2s ease, color .2s ease, transform .2s ease;
+    }
+    .ctp-social svg { width: 2rem; height: 2rem; }
+    .ctp-social:hover {
+      background: var(--ctp-green);
+      color: var(--ctp-ink);
+      transform: translateY(-2px);
+    }
+    .ctp-social:focus-visible,
+    .ctp-card-link:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+    /* ---------- űrlap-kártya: sötét felület, fehér mezők, zöld gomb ---------- */
+    .ctp-form-card {
+      padding: clamp(2rem, 3vw, 3.2rem);
+      border-radius: 2rem;
+      background: #0c0f10;
+      border: 1px solid rgba(255, 255, 255, .1);
+      box-shadow: 0 20px 44px -20px rgba(0, 0, 0, .55);
+      color: #fff;
+    }
+
+    .ctp-eyebrow {
+      display: inline-block;
+      font: 800 1.2rem/1 'Inter', var(--font-primary, sans-serif);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--ctp-green);
+    }
+
+    .ctp-form-title {
+      margin: 1rem 0 .8rem;
+      font: 800 clamp(2rem, 2.6vw, 2.6rem)/1.15 'Inter', var(--font-primary, sans-serif);
+      text-transform: uppercase;
+      color: #fff;
+    }
+
+    .ctp-form-lead {
+      margin: 0 0 clamp(1.8rem, 2.4vw, 2.4rem);
+      font: 400 1.5rem/1.55 'Inter', var(--font-primary, sans-serif);
+      color: rgba(255, 255, 255, .66);
+    }
+
+    .ctp-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem; }
+    @media (max-width: 560px) { .ctp-row { grid-template-columns: minmax(0, 1fr); } }
+
+    .ctp-field { display: block; margin-bottom: 1.6rem; }
+    .ctp-field > span {
+      display: block;
+      margin-bottom: .7rem;
+      font: 700 1.3rem/1 'Inter', var(--font-primary, sans-serif);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, .62);
+    }
+
+    .ctp-field input,
+    .ctp-field select,
+    .ctp-field textarea {
+      width: 100%;
+      background: #fff;
+      color: var(--ctp-ink);
+      border: 2px solid transparent;
+      border-radius: 1.4rem;
+      padding: 1.3rem 1.6rem;
+      font: 500 1.6rem/1.4 'Inter', var(--font-primary, sans-serif);
+      outline: none;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+    .ctp-field textarea { min-height: 15rem; resize: vertical; }
+    .ctp-field select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23050708' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 1.4rem center;
+      background-size: 1.8rem;
+      padding-right: 4.4rem;
+    }
+    .ctp-field input::placeholder,
+    .ctp-field textarea::placeholder { color: rgba(5, 7, 8, .45); }
+    .ctp-field input:focus,
+    .ctp-field select:focus,
+    .ctp-field textarea:focus {
+      border-color: var(--ctp-green);
+      box-shadow: 0 0 0 4px rgba(17, 226, 129, .25);
+    }
+
+    .ctp-actions { display: flex; align-items: center; gap: 1.6rem; flex-wrap: wrap; }
+
+    .ctp-submit {
+      display: inline-flex;
+      align-items: center;
+      gap: .9rem;
+      border: 0;
+      cursor: pointer;
+      padding: 1.5rem 2.8rem;
+      border-radius: 999px;
+      background: var(--ctp-green);
+      color: #04210f;
+      font: 800 1.5rem/1 'Inter', var(--font-primary, sans-serif);
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      box-shadow:
+        inset 0 .2em .3em rgba(255, 255, 255, .6),
+        0 .45em .9em rgba(0, 40, 125, .45),
+        0 0 .3em rgba(255, 255, 255, .3);
+      transition: transform .2s ease, filter .2s ease;
+    }
+    .ctp-submit:hover { filter: brightness(1.08); transform: translateY(-2px); }
+    .ctp-submit:active { transform: translateY(0) scale(.97); }
+    .ctp-submit:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+    .ctp-submit svg { width: 1.7rem; height: 1.7rem; }
+
+    .ctp-hint {
+      margin: 0;
+      font: 400 1.3rem/1.5 'Inter', var(--font-primary, sans-serif);
+      color: rgba(255, 255, 255, .5);
+    }
+
+    .ctp-ok {
+      display: none;
+      margin: clamp(1.6rem, 2vw, 2.2rem) 0 0;
+      padding: 1.4rem 1.8rem;
+      border-radius: 1.4rem;
+      background: rgba(17, 226, 129, .14);
+      border: 1px solid rgba(17, 226, 129, .5);
+      font: 600 1.5rem/1.5 'Inter', var(--font-primary, sans-serif);
+      color: #d6ffe9;
+    }
+    .ctp-ok.is-visible { display: block; }
+    .ctp-ok a { color: var(--ctp-green); }
+
+    /* ---------- footer: középre zárva (mint a többi oldalon) ----------
+       A slam-all.js a <footer class="footer svelte-tk8rio"> elemre (outerHTML), ezért a
+       korábbi "#slam-footer-mount > *" szabály soha nem talált semmit.
+       A slamcss-all.css-ben a footer középre zárását a .footer szabály adja. */
+  </style>
+</head>
+<body>
+<div class="ctp-page">
+
+  <!-- HERO: ugyanaz a kék felület + zöld aláhúzás, mint a djs/blogs oldalakon -->
+  <section class="ctp-hero">
+    <div class="ctp-hero-rings" aria-hidden="true"></div>
+    <div class="ctp-hero-inner">
+      <h1 class="ctp-hero-title">Kapcsolat</h1>
+      <p class="ctp-hero-desc">Kérdésed van, ötleted, vagy csak üzenetet küldenél a SLAM csapatának? Írj nekünk — hallgatói megkeresésekre, reklámra, zene beküldésére és minden másra szívesen válaszolunk.</p>
+    </div>
+  </section>
+
+  <div class="ctp-page-inner">
+    <div class="ctp-grid">
+
+      <!-- ══ bal oldal: elérhetőségek ══ -->
+      <div class="ctp-info">
+
+        <article class="ctp-card">
+          <span class="ctp-badge">E-mail</span>
+          <h2 class="ctp-card-title">Írj közvetlenül</h2>
+          <p class="ctp-card-text">Általános megkeresésekre, visszajelzésekre és minden, a műsorral kapcsolatos kérdésre itt elérsz minket. Igyekszünk minél hamarabb válaszolni.</p>
+          <a class="ctp-card-link" href="mailto:slam@stream.hu">
+            slam@stream.hu
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </article>
+
+        <article class="ctp-card">
+          <span class="ctp-badge">Élőben</span>
+          <h2 class="ctp-card-title">Nézd a stúdiót</h2>
+          <p class="ctp-card-text">A SLAM webkamerája élőben közvetíti a stúdiót — pillants be hozzánk bármikor, és nézd meg, hogyan készül a műsor.</p>
+          <a class="ctp-card-link" href="https://www.twitch.tv/slamhu" target="_blank" rel="noopener">
+            Webkamera megnyitása
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </article>
+
+        <article class="ctp-card">
+          <span class="ctp-badge">Közösségi média</span>
+          <h2 class="ctp-card-title">Kövess minket</h2>
+          <p class="ctp-card-text">Naponta frissülő tartalmak, előzetesek és nyereményjátékok — ezeken a csatornákon vagyunk a legaktívabbak.</p>
+          <div class="ctp-socials">
+            <a class="ctp-social" href="https://www.facebook.com/slamwelovemusic/" target="_blank" rel="noopener" aria-label="Facebook">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.4186 22V13.0697H16.2326L16.8081 9.58706H13.4186V7.16169C13.4186 6.16667 13.8023 5.4204 15.3372 5.4204H17V2.24876C16.1047 2.12438 15.0814 2 14.186 2C11.2442 2 9.19767 3.74129 9.19767 6.85075V9.58706H6V13.0697H9.19767V22H13.4186Z"/></svg>
+            </a>
+            <a class="ctp-social" href="https://www.instagram.com/slamwelovemusic/" target="_blank" rel="noopener" aria-label="Instagram">
+              <svg viewBox="0 0 17 16" fill="currentColor" aria-hidden="true"><path d="M8.71158 2.53448C10.4917 2.53448 10.7025 2.54125 11.4055 2.57333C12.0555 2.60299 12.4085 2.7116 12.6434 2.80287C12.9546 2.92381 13.1767 3.0683 13.4099 3.30157C13.6432 3.53485 13.7877 3.75695 13.9086 4.06811C13.9999 4.30305 14.1085 4.65605 14.1382 5.30601C14.1703 6.00901 14.177 6.21985 14.177 7.99993C14.177 9.78002 14.1703 9.99085 14.1382 10.6938C14.1085 11.3438 13.9999 11.6968 13.9086 11.9318C13.7877 12.2429 13.6432 12.465 13.4099 12.6983C13.1767 12.9316 12.9546 13.0761 12.6434 13.197C12.4085 13.2883 12.0555 13.3969 11.4055 13.4265C10.7026 13.4586 10.4918 13.4654 8.71158 13.4654C6.93138 13.4654 6.72055 13.4586 6.01768 13.4265C5.36769 13.3969 5.01469 13.2883 4.77978 13.197C4.4686 13.0761 4.24649 12.9316 4.01321 12.6983C3.77994 12.465 3.63545 12.2429 3.51454 11.9318C3.42324 11.6968 3.31463 11.3438 3.28497 10.6939C3.2529 9.99085 3.24612 9.78002 3.24612 7.99993C3.24612 6.21985 3.2529 6.00901 3.28497 5.30604C3.31463 4.65605 3.42324 4.30305 3.51454 4.06811C3.63545 3.75695 3.77994 3.53485 4.01321 3.30157C4.24649 3.0683 4.4686 2.92381 4.77978 2.80287C5.01469 2.7116 5.36769 2.60299 6.01766 2.57333C6.72066 2.54125 6.93149 2.53448 8.71158 2.53448ZM8.71158 1.33325C6.901 1.33325 6.674 1.34093 5.96293 1.37337C5.25331 1.40576 4.76872 1.51844 4.34464 1.68326C3.90625 1.85363 3.53447 2.08158 3.16385 2.4522C2.79323 2.82282 2.56527 3.19461 2.3949 3.633C2.23009 4.05707 2.11741 4.54167 2.08501 5.25129C2.05257 5.96233 2.04492 6.18936 2.04492 7.99993C2.04492 9.8105 2.05257 10.0375 2.08501 10.7486C2.11741 11.4582 2.23009 11.9428 2.3949 12.3669C2.56527 12.8052 2.79323 13.177 3.16385 13.5477C3.53447 13.9183 3.90625 14.1462 4.34464 14.3166C4.76872 14.4814 5.25331 14.5941 5.96293 14.6265C6.674 14.6589 6.901 14.6666 8.71158 14.6666C10.5221 14.6666 10.7492 14.6589 11.4602 14.6265C12.1698 14.5941 12.6544 14.4814 13.0785 14.3166C13.5169 14.1462 13.8887 13.9183 14.2593 13.5477C14.6299 13.177 14.8579 12.8053 15.0283 12.3669C15.1931 11.9428 15.3057 11.4582 15.3381 10.7486C15.3706 10.0375 15.3783 9.8105 15.3783 7.99993C15.3783 6.18936 15.3706 5.96233 15.3381 5.25129C15.3057 4.54167 15.1931 4.05707 15.0283 3.633C14.8579 3.19461 14.6299 2.82282 14.2593 2.4522C13.8887 2.08158 13.5169 1.85363 13.0785 1.68326C12.6544 1.51844 12.1698 1.40576 11.4602 1.37337C10.7492 1.34093 10.5221 1.33325 8.71158 1.33325ZM8.71158 4.5765C6.82087 4.5765 5.28814 6.10923 5.28814 7.99993C5.28814 9.89063 6.82087 11.4234 8.71158 11.4234C10.6023 11.4234 12.135 9.89063 12.135 7.99993C12.135 6.10923 10.6023 4.5765 8.71158 4.5765ZM8.71158 10.2222C7.48428 10.2222 6.48934 9.22722 6.48934 7.99993C6.48934 6.77264 7.48428 5.7777 8.71158 5.7777C9.93887 5.7777 10.9338 6.77264 10.9338 7.99993C10.9338 9.22722 9.93887 10.2222 8.71158 10.2222ZM13.0703 4.44124C13.0703 4.88308 12.7121 5.24126 12.2703 5.24126C11.8284 5.24126 11.4703 4.88308 11.4703 4.44124C11.4703 3.99941 11.8284 3.64126 12.2703 3.64126C12.7121 3.64126 13.0703 3.99941 13.0703 4.44124Z"/></svg>
+            </a>
+            <a class="ctp-social" href="https://www.youtube.com/@slamhu" target="_blank" rel="noopener" aria-label="YouTube">
+              <svg viewBox="0 0 17 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M14.1032 2.96546C14.7183 3.13011 15.2017 3.61347 15.3663 4.22854C15.6638 5.34225 15.665 7.66729 15.665 7.66729C15.665 7.66729 15.665 9.99234 15.3663 11.1061C15.2017 11.7211 14.7183 12.2045 14.1032 12.3691C12.9895 12.6678 8.52169 12.6678 8.52169 12.6678C8.52169 12.6678 4.05392 12.6678 2.9402 12.3691C2.32514 12.2045 1.84178 11.7211 1.67713 11.1061C1.37842 9.99234 1.37842 7.66729 1.37842 7.66729C1.37842 7.66729 1.37842 5.34225 1.67713 4.22854C1.84178 3.61347 2.32514 3.13011 2.9402 2.96546C4.05392 2.66675 8.52169 2.66675 8.52169 2.66675C8.52169 2.66675 12.9895 2.66675 14.1032 2.96546ZM10.8033 7.66751L7.09169 9.81024V5.52474L10.8033 7.66751Z"/></svg>
+            </a>
+            <a class="ctp-social" href="https://www.twitch.tv/slamhu" target="_blank" rel="noopener" aria-label="Twitch">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.3 3 3 6.6v12.6h4.3V21h2.4l2.4-1.8h3.6L20 14.7V3H4.3Zm14.1 11.1-2.7 2.7h-4.3L9 18.6v-1.8H5.4V4.8h13v9.3ZM15.6 7.5v5.4h-1.8V7.5h1.8Zm-4.9 0v5.4H8.9V7.5h1.8Z"/></svg>
+            </a>
+          </div>
+        </article>
+
+      </div>
+
+      <!-- ══ jobb oldal: üzenetküldés ══ -->
+      <div class="ctp-form-card">
+        <span class="ctp-eyebrow">Üzenetküldés</span>
+        <h2 class="ctp-form-title">Írj nekünk</h2>
+        <p class="ctp-form-lead">Töltsd ki az űrlapot, és a küldés megnyitja a leveleződet a megírt üzenettel — nincs szükség fiókra.</p>
+
+        <form id="ctp-form" action="mailto:slam@stream.hu" method="post" enctype="text/plain">
+          <div class="ctp-row">
+            <label class="ctp-field">
+              <span>Neved</span>
+              <input type="text" name="nev" autocomplete="name" placeholder="Pl. Kiss Anna" required>
+            </label>
+            <label class="ctp-field">
+              <span>E-mail címed</span>
+              <input type="email" name="email" autocomplete="email" placeholder="nev@example.com" required>
+            </label>
+          </div>
+
+          <label class="ctp-field">
+            <span>Miről szól?</span>
+            <select name="tema" required>
+              <option value="" selected disabled>Válassz témát</option>
+              <option value="Általános megkeresés">Általános megkeresés</option>
+              <option value="Reklám / hirdetés">Reklám / hirdetés</option>
+              <option value="Zene beküldése">Zene beküldése</option>
+              <option value="Visszajelzés a műsorról">Visszajelzés a műsorról</option>
+              <option value="Hibajelentés az oldalon">Hibajelentés az oldalon</option>
+            </select>
+          </label>
+
+          <label class="ctp-field">
+            <span>Üzeneted</span>
+            <textarea name="uzenet" placeholder="Ide írd az üzeneted…" required></textarea>
+          </label>
+
+          <div class="ctp-actions">
+            <button class="ctp-submit" type="submit">
+              Küldés
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+            <p class="ctp-hint">Adataidat csak a válaszadáshoz használjuk.</p>
+          </div>
+        </form>
+
+        <p class="ctp-ok" id="ctp-ok" role="status" aria-live="polite">
+          Köszönjük az üzenetet! Ha nem nyílt meg a leveleződ, írj közvetlenül:
+          <a href="mailto:slam@stream.hu">slam@stream.hu</a>
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<!-- Közös footer — ugyanaz a script tölti be, mint a kezdő oldalon -->
+<div id="slam-footer-mount"></div>
+
+<script src="slam-adatok.js"></script>
+<script src="schedule-data.js"></script>
+<script src="slam-nowplaying.js"></script>
+<script>
+  /* ── Kapcsolat űrlap: nincs szerver, ezért érvényesítés után megnyitja a
+     levelezőt a kitöltött tartalommal (mailto), és erről visszajelzést mutat.
+     Ha később lesz valós backend (pl. Formspree/saját API), itt elég a
+     window.location.href sort lecserélni egy fetch() hívásra. ── */
+  (function () {
+    var form = document.getElementById('ctp-form');
+    var ok = document.getElementById('ctp-ok');
+    if (!form) return;
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!form.checkValidity()) { form.reportValidity(); return; }
+
+      var d = new FormData(form);
+      var nev = String(d.get('nev') || '').trim();
+      var email = String(d.get('email') || '').trim();
+      var tema = String(d.get('tema') || 'Kapcsolat').trim();
+      var uzenet = String(d.get('uzenet') || '').trim();
+
+      var subject = '[' + tema + '] ' + nev;
+      var body = 'Név: ' + nev + '\n' +
+                 'E-mail: ' + email + '\n' +
+                 'Téma: ' + tema + '\n\n' +
+                 uzenet + '\n\n' +
+                 '— a slamradio.hu Kapcsolat oldaláról küldve';
+
+      if (ok) { ok.classList.add('is-visible'); ok.scrollIntoView({ block: 'nearest' }); }
+
+      window.location.href = 'mailto:slam@stream.hu?subject=' +
+        encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+
+      form.reset();
+    });
+  })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SLAM — Műsorrend</title>
+  <link rel="shortcut icon" href="/img/ooslam-removebg-preview.png">
+  <link rel="stylesheet" href="theme.css">
+  <link href="_app/immutable/assets/0.b9ef364e.css" rel="stylesheet">
+  <link rel="stylesheet" href="_app/immutable/assets/slamcss-all.css?v=20261025a">
+  <script src="_app/immutable/entry/slam-all.js?v=20261025a"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    /* Inter Black — ugyanaz a betűtípus, mint a kezdőlap PROGRAM kártyáin */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;800;900&display=swap');
+
+    :root {
+      --green:       #27dc54;
+      --green-2:     #11e281;
+      --green-dark:  #0c7a33;
+      --navy:        #0f1b2e;
+      /* ── műsorrend kék újratervezés (referenciakép alapján) ── */
+      --sched-navy:      #16294c;
+      --sched-navy-2:    #0f1e39;
+      --sched-blue:      #0a3fc4;
+      --sched-blue-2:    #1568f5;
+      --sched-blue-3:    #2f8bff;
+      --sched-live-1:    #0c7a33;
+      --sched-live-2:    #1fae55;
+      --sched-live-3:    var(--green);
+      --bg:          #0a0a0a;
+      --surface:     rgba(255,255,255,.045);
+      --surface2:    rgba(255,255,255,.08);
+      --border:      rgba(255,255,255,.08);
+      --border2:     rgba(255,255,255,.16);
+      --text:        #ffffff;
+      --muted:       rgba(255,255,255,.55);
+      --accent-soft: rgba(39,220,84,.12);
+      --font:        var(--font-primary, lato, sans-serif);
+      --font-hk:     var(--font-hackney, hackney, sans-serif);
+      --header-h:    7.2rem;
+      --radius:      1.8rem;
+    }
+
+    /* ── eredeti sötét alap + klub-fény izzás: a kártyák így "lebegnek" a sötét,
+       színes ködben — saját, egyedi rétege a SLAM "depth background" gondolatának ── */
+    html, body {
+      background:
+        radial-gradient(56rem 56rem at 12% -8%,  rgba(39,220,84,.22), transparent 60%),
+        radial-gradient(48rem 48rem at 108% 18%, rgba(155,92,255,.16), transparent 60%),
+        radial-gradient(64rem 64rem at 50% 115%, rgba(39,220,84,.12), transparent 60%),
+        var(--bg) !important;
+      background-attachment: fixed;
+    }
+    body {
+      color: var(--text);
+      font-family: var(--font);
+      margin: 0;
+      padding-top: var(--header-h);
+    }
+
+    .schedule-page {
+      max-width: 110rem;
+      margin: 0 auto;
+      padding: 2.4rem 2rem 10rem;
+    }
+
+    .schedule-shell {
+      padding: 2rem 0 0;
+    }
+
+
+    /* ── napválasztó ── */
+    .day-nav-wrap { margin-bottom: 2.4rem; }
+
+    .day-nav {
+      display: flex;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+      gap: .8rem;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .day-nav::-webkit-scrollbar { display: none; }
+
+    /* eredeti (referenciakép szerinti) navy-gradiens pirula, most már a
+       kártyák teljes szélességét egyenletesen kitöltve */
+    .day-btn {
+      flex: 1 1 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      padding: 1.4rem 1rem;
+      border: none;
+      background: linear-gradient(160deg, var(--sched-navy), var(--sched-navy-2));
+      color: rgba(255,255,255,.85);
+      border-radius: 100rem;
+      cursor: pointer;
+      transition: background .2s ease, color .2s ease, transform .2s ease, box-shadow .2s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      box-shadow: 0 8px 18px -10px rgba(0,0,0,.6);
+    }
+    .day-btn:hover { color: #fff; background: linear-gradient(160deg, #1d3560, var(--sched-navy)); transform: translateY(-1px); }
+    .day-btn.active:hover { background: linear-gradient(135deg, var(--sched-blue), var(--sched-blue-3)); transform: none; }
+    .day-btn.active {
+      background: linear-gradient(135deg, var(--sched-blue), var(--sched-blue-3));
+      color: #fff;
+      border: 1px solid rgba(255,255,255,.9);
+      box-shadow: 0 10px 24px -8px rgba(2,96,240,.6);
+    }
+    .day-btn .d-name { font: 800 clamp(.85rem, 1.6vw, 1.15rem)/1 var(--font); letter-spacing: 0; text-transform: uppercase; }
+    .day-btn .d-date { display: none; }
+
+    /* ── kétoszlopos layout ── */
+    .schedule-body {
+      display: block;
+    }
+
+    /* ── bal: műsor lista ── */
+    .show-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    /* tömör kék sáv, referenciakép alapján — az élő adás (.live) ugyanezt a
+       formanyelvet kapja, csak zöld színátmenettel */
+    .show-row {
+      display: flex;
+      align-items: center;
+      flex-direction: row;
+      gap: 2.5rem;
+      min-height: 8.5rem;
+      padding: 1.6rem 1.8rem;
+      background: linear-gradient(120deg, #0260F0 55%, #11E281 145%);
+      border: none;
+      border-radius: 1.6rem;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+      transition: transform .3s cubic-bezier(.16,1,.3,1), box-shadow .3s ease, filter .2s ease;
+      position: relative !important;
+      isolation: isolate;
+      overflow: hidden !important;
+      box-shadow: 0 14px 30px -18px rgba(2,64,200,.7);
+    }
+
+    .show-row:hover {
+      filter: brightness(1.06);
+      box-shadow: 0 18px 36px -16px rgba(2,64,200,.8);
+    }
+
+    /* a kiválasztott (megnyitott) sor kérésre NEM kap fehér gyűrűt —
+       a színe (kék/zöld) és a doboz-árnyéka is változatlan marad */
+    .show-row.active {
+      box-shadow: 0 18px 36px -16px rgba(2,64,200,.8);
+    }
+
+    /* az épp élő adás — zöld színátmenet, ugyanaz a formanyelv */
+    .show-row.live {
+      background: linear-gradient(135deg, var(--sched-live-1) 0%, var(--sched-live-2) 55%, var(--sched-live-3) 100%);
+      box-shadow: 0 14px 30px -18px rgba(12,122,51,.7);
+    }
+    .show-row.live:hover { box-shadow: 0 18px 36px -16px rgba(12,122,51,.8); }
+    .show-row.live.active { box-shadow: 0 18px 36px -16px rgba(12,122,51,.8); }
+    .show-row.live .show-row-time {
+      background: rgba(4,60,20,.55);
+    }
+
+    .show-row.past { opacity: 1; pointer-events: auto; }
+
+    /* DJ-fotó — most a nyíl BAL oldalán ül (a kép és a nyíl helye
+       felcserélve a kérésnek megfelelően). position:absolute-tal PONTOSAN a
+       sor magasságát tölti ki (top:0; bottom:0), nem lóg túl sehol —
+       garantáltan nem változtatja meg a sor méretét, és a sor
+       overflow:hidden + border-radius-a szabályosan körbevágja. */
+    .show-thumb {
+      position: absolute !important;
+      top: 0 !important; bottom: 0 !important; right: 4.4rem !important; left: auto !important;
+      width: auto !important;
+      height: auto !important;
+      margin: 0 !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      overflow: hidden !important;
+    }
+
+    .show-thumb img {
+      width: auto !important; height: 100% !important; object-fit: contain !important; object-position: center center !important;
+      display: block !important; max-width: none !important;
+    }
+
+    .show-row.live .show-thumb {
+      box-shadow: none;
+    }
+
+    /* a sornak jobbra helyet kell hagynia a fotónak + nyílnak, hogy a cím ne
+       csússzon alájuk — csak azoknál a soroknál, amiknek TÉNYLEG van fotójuk/
+       nyilúk (has-media), a sima kitöltő soroknál (WEEKEND stb.) nem */
+    .show-row.has-media { padding-right: 16.4rem !important; }
+
+    /* nyíl — most flush a sor jobb szélén (a kép és a nyíl helye felcserélve) */
+    .show-chevron {
+      position: absolute !important;
+      top: 50% !important; right: 0 !important; left: auto !important; bottom: auto !important;
+      transform: translateY(-50%) !important;
+      flex-shrink: 0;
+      width: 2rem;
+      height: 2rem;
+      color: rgba(255,255,255,.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .show-chevron svg { width: 1.6rem; height: 1.6rem; }
+    .show-row:hover .show-chevron { color: #fff; }
+    .show-row.active .show-chevron { color: #fff; }
+
+    .show-row-meta { flex: 1; min-width: 0; }
+
+    /* sötét, félig áttetsző pirula-jelvény a világos sávon — ugyanaz a
+       "sötétebb árnyalat a saját színén" trükk működik kék és zöld
+       sorokon is, mert egyszerű fekete-áttetszőség, nem fix szín */
+    .show-row-time {
+      display: inline-flex;
+      align-items: center;
+      font: 400 1.8rem/1 agootack, var(--font);
+      color: #fff;
+      letter-spacing: .01em;
+      background: rgba(4,40,110,.6);
+      padding: 1rem 2.1rem;
+      border-radius: 100rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 6px rgba(255,255,255,.35);
+    }
+    .show-row-time .t {
+      display: inline-block;
+      transform: translate(0px, 3px); /* ugyanaz az optikai igazítás, mint a PROGRAM kártyáknál az agootack betűnél, a mérethez arányosítva */
+    }
+
+    /* az élő sáv címe a 6. referencia szerint ÁLLÓ és ragyogás NÉLKÜLI
+       (a dőlt, kék derengős verzió csak az index hero-n jelenik meg) */
+    html.slam-event-dance1000 body .slam-live-show-title,
+    html.slam-event body .slam-live-show-title {
+      font-style: normal;
+      text-shadow: 0 2px 10px rgba(0,0,0,.6);
+    }
+
+    .show-row-name {
+      font: 900 2.8rem/1.15 'Inter', var(--font);
+      color: #fff;
+      text-transform: uppercase;
+      text-shadow: 0 1px 3px rgba(0,0,0,.25);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .show-row-sub {
+      display: flex;
+      align-items: center;
+      gap: .8rem;
+      margin-top: .6rem;
+      min-width: 0;
+    }
+
+    .show-row-dj {
+      display: none; /* a referenciaképen nincs külön DJ-alszöveg a cím alatt */
+      font: 600 1.3rem/1 var(--font);
+      color: rgba(255,255,255,.85);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .show-row-genre {
+      flex-shrink: 0;
+      font: 700 1.05rem/1 var(--font);
+      letter-spacing: .03em;
+      text-transform: uppercase;
+      color: var(--green);
+      background: rgba(39,220,84,.14);
+      border: 1px solid rgba(39,220,84,.3);
+      padding: .35rem .9rem;
+      border-radius: 100px;
+      white-space: nowrap;
+    }
+
+    /* élő haladás-csík */
+    .show-row-progress-track {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 4px;
+      background: rgba(0,0,0,.2);
+    }
+    .show-row-progress {
+      height: 100%;
+      background: rgba(255,255,255,.85);
+      border-radius: 0 3px 3px 0;
+    }
+
+    /* "Most a rádióban" badge */
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      padding: .4rem .9rem;
+      background: rgba(255,45,85,.12);
+      border: 1px solid rgba(255,45,85,.35);
+      color: #ff6b87;
+      font: 700 1rem/1 var(--font);
+      border-radius: 100px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      white-space: nowrap;
+      flex-shrink: 0;
+      align-self: flex-start;
+      margin-top: .5rem;
+    }
+
+    .live-badge::before {
+      content: '';
+      width: .5rem; height: .5rem;
+      background: #ff2d55;
+      border-radius: 50%;
+      animation: pulse 1.3s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+
+    /* ── reszponzív ── */
+    @media (max-width: 700px) {
+      .schedule-shell { padding: 1.4rem 1.2rem 1.8rem; border-radius: 1.6rem; }
+      .day-btn { min-width: 7.2rem; padding: 1rem 1.4rem; }
+      .day-btn .d-name { font-size: 1.05rem; }
+      .show-row { min-height: 7.6rem; padding: 1.4rem 1.6rem; }
+      .show-thumb { right: 3.8rem !important; }
+      .show-row.has-media { padding-right: 12.8rem; }
+      .show-chevron { right: 0 !important; }
+      .show-row-name { font-size: 1.5rem; }
+      .show-row-time { font-size: 1.05rem; padding: .5rem 1.1rem; }
+    }
+
+    /* ── akadálymentesség: jól látható fókusz-jelzés ── */
+    .show-row:focus-visible,
+    .day-btn:focus-visible {
+      outline: 2px solid var(--green);
+      outline-offset: 2px;
+    }
+
+    /* ── mozgás-csökkentés preferencia esetén ── */
+    @media (prefers-reduced-motion: reduce) {
+      .slam-live-badge-dot::after {
+        animation: none !important;
+      }
+      .show-row { transition: none !important; }
+    }
+
+    /* A "Most élőben" sáv mostantól a slamcss-all.css-ben "most szól" dobozt
+       és a "lejátszott dalok" gombot egyszerűen kihagytuk a HTML-ből
+       (ezek amúgy is display:none-ok a megosztott CSS-ben, ha mégis ott
+       maradnának), semmi mást nem kellett hozzáadni vagy felülírni.
+    */
+
+    /* ── idő-pirula + cím: függőlegesen középre a hero-kártyán belül ──
+       Szándékosan ITT, a musorrend.html saját <style>-jában van felülírva
+       (nem csak a megosztott slamcss-all.css-ben) */
+
+    /* ---------- footer: középre zárva (mint a többi oldalon) ----------
+       A slam-all.js a <footer class="footer svelte-tk8rio"> elemre (outerHTML), ezért a
+       korábbi "#slam-footer-mount > *" szabály soha nem talált semmit.
+       A slamcss-all.css-ben a footer középre zárását a .footer szabály adja. */
+  </style>
+</head>
+<body>
+<script src="slam-depth-background.js"></script>
+
+<div class="schedule-page">
+
+  <!-- ÚJ KINÉZET: a slamcss-all.css-ben "ASOT BY WEEKENDER" referenciakép alapján mértek be) — csak a
+    DJ-fotó, a gyűrű-dísz, egy időpirula és a cím. Play gomb, "most szól"
+    doboz és "lejátszott dalok" gomb NINCS a markupban. -->
+  <div class="slam-live-hero" id="live-hero">
+    <div class="slam-live-card">
+
+      <!-- koncentrikus gyűrű-dísz a bal-felső sarokban -->
+      <div class="slam-live-rings" aria-hidden="true"></div>
+
+      <!-- ÉLŐBEN jelvény: a referencián nem szerepel — a megosztott CSS
+        amúgy is display:none-ra állítja, csak a JS-kompatibilitás miatt
+        marad a DOM-ban -->
+      <span class="slam-live-badge" id="live-hero-badge" aria-hidden="true"></span>
+
+      <!-- DJ-fotó / monogram, a kártya bal szélén -->
+      <div class="slam-live-art-wrap" id="live-hero-art"></div>
+
+      <!-- jobb oszlop: időpirula + cím -->
+      <div class="slam-live-right">
+        <div class="slam-live-eyebrow">
+          <span class="slam-live-time-pill" id="live-hero-duration"></span>
+        </div>
+        <h2 class="slam-live-show-title" id="live-hero-show" aria-live="polite">SLAM Non-Stop</h2>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="schedule-shell">
+
+    <!-- napválasztó -->
+    <div class="day-nav-wrap">
+      <div class="day-nav" id="day-nav"></div>
+    </div>
+
+    <!-- műsorlista -->
+    <div class="schedule-body">
+      <div class="show-list" id="show-list"></div>
+    </div>
+
+  </div>
+
+</div>
+
+<div id="slam-footer-mount"></div>
+
+<script src="slam-reorder.js"></script>
+
+<script src="slam-adatok.js"></script>
+<script src="schedule-data.js"></script>
+<script>
+
+function toMins(t){var p=t.split(':').map(Number);return p[0]*60+p[1];}
+
+/* egyszerű szlög-generátor a műsor-oldalak linkjéhez — cseréld le a
+   href-eket a valós oldalakra, ha elkészülnek (ld. buildList) */
+function slugify(str){
+  return (str||'').toString().toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+}
+function nowMins(){var n=new Date();return n.getHours()*60+n.getMinutes();}
+
+/* ── dátum szerinti (naptári) műsorrend-lekérdezés ──
+   A schedule-data.js-ben lévő SLAM_SCHEDULE.getShowsFor(dateObj) adja vissza
+   egy adott naptári napra a műsorokat: ha az admin felületen arra a napra
+   egyedi műsorrendet vittek fel, azt; egyébként a heti sablont
+   (SHOWS[a nap hétköznapja]). A napválasztó (buildDayNav) offset szerint
+   (0 = ma, 1 = holnap, …) dolgozik, ebből mindig friss Date-et számolunk. */
+function todayDate(){var d=new Date();d.setHours(0,0,0,0);return d;}
+function addDays(d,n){var r=new Date(d);r.setDate(r.getDate()+n);return r;}
+
+var jsDay=new Date().getDay();
+var todayIdx=jsDay===0?6:jsDay-1;
+var selectedOffset=0; /* 0 = ma, a napválasztóban kiválasztott nap (0..6) */
+
+/* A napválasztó 7 napos ablakának első napja — alapból MA.
+   A ?date=YYYY-MM-DD URL-paraméter ezt és a kiválasztott napot
+   állítja be (initFromUrl) úgy, hogy a látható design nem változik:
+   ha a kért nap benne van a ma induló 7 napban, csak az aktív
+   pirula ugrik át rá; ha nincs (múltbeli vagy 7 napnál távolabbi
+   jövőbeli dátum), az ablak odacsúszik úgy, hogy a kért nap
+   az első legyen. Ugyanez a dátum kerül vissza az URL-be, amikor
+   a látogató másik napra kattint (syncDateUrl). */
+var navBase=todayDate();
+
+function pad2(n){return (n<10?'0':'')+n;}
+function dateKeyOf(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+
+function initFromUrl(){
+  var p=null;
+  try{ p=new URLSearchParams(location.search).get('date'); }catch(e){ return; }
+  if(!p)return;
+  var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(p);
+  if(!m)return;
+  var y=+m[1],mo=+m[2],da=+m[3];
+  var req=new Date(y,mo-1,da);
+  /* valódi nap kell (2026-02-31 stb. elutasítva), nem csak formailag jó string */
+  if(req.getFullYear()!==y||req.getMonth()!==mo-1||req.getDate()!==da)return;
+  var diff=Math.round((req-todayDate())/86400000);
+  if(diff>=0&&diff<=6){selectedOffset=diff;}   /* benne a ma induló ablakban */
+  else{navBase=req;selectedOffset=0;}          /* különben az ablak a kért napon kezdődik */
+}
+
+/* a kiválasztott nap dátuma bekerül az URL-be ?date= formában —
+   a oldal kinézete közben nem változik, csak a címsor frissül */
+function syncDateUrl(){
+  try{
+    var u=new URL(location.href);
+    u.searchParams.set('date',dateKeyOf(addDays(navBase,selectedOffset)));
+    history.replaceState(null,'',u);
+  }catch(e){}
+}
+
+initFromUrl();
+
+function getStatus(s,isToday){
+  if(!isToday)return'normal';
+  var now=nowMins(),start=toMins(s.time),end=toMins(s.end);
+  if(end<start)end+=1440;
+  if(now>=start&&now<end)return'live';
+  if(now<start&&start-now<=120)return'next';
+  if(now>=end)return'past';
+  return'normal';
+}
+
+function liveProgress(s){
+  var now=nowMins(),start=toMins(s.time),end=toMins(s.end);
+  if(end<start)end+=1440;
+  return Math.min(100,Math.max(0,Math.round((now-start)/(end-start)*100)));
+}
+
+/* ---- napválasztó ---- */
+function buildDayNav(){
+  var el=document.getElementById('day-nav');
+  el.innerHTML='';
+  var base=navBase;
+  DAYS_SHORT.forEach(function(d,offset){
+    var date=new Date(base.getFullYear(),base.getMonth(),base.getDate()+offset);
+    var g=date.getDay();
+    var i=g===0?6:g-1;
+    /* a MA/HOLNAP felirat a VALÓDI mai naphoz képest számolódik,
+       nem az ablak pozíciójához — így az ?date= miatt eltolt
+       ablakban is helyes (és változatlan, ha nincs paraméter) */
+    var diff=Math.round((date-todayDate())/86400000);
+    var btn=document.createElement('button');
+    btn.className='day-btn'+(offset===selectedOffset?' active':'');
+    var mo=date.toLocaleDateString('hu-HU',{day:'numeric',month:'short'});
+    var label = diff===0 ? 'MA' : (diff===1 ? 'HOLNAP' : (DAYS_SHORT[i].toUpperCase()+' '+date.getDate()+' '+HU_MONTHS_ABBR[date.getMonth()]));
+    btn.innerHTML='<span class="d-name">'+label+'</span><span class="d-date">'+mo+'</span>';
+    btn.setAttribute('aria-label',DAYS_FULL[i]+', '+mo);
+    if(offset===selectedOffset) btn.setAttribute('aria-current','true');
+    btn.onclick=function(){selectedOffset=offset;buildDayNav();buildList();syncDateUrl();};
+    el.appendChild(btn);
+  });
+}
+
+/* ---- lista ---- */
+function buildList(){
+  var list=document.getElementById('show-list');
+  list.innerHTML='';
+  var selectedDate=addDays(navBase,selectedOffset);
+  var isToday=selectedDate.getTime()===todayDate().getTime();
+  var shows=SLAM_SCHEDULE.getShowsFor(selectedDate)||[];
+  var autoSelected=false;
+
+  shows.forEach(function(s,i){
+    var status=getStatus(s,isToday);
+    var row=document.createElement('a');
+
+    var hasRealDj = !!(s.dj && s.dj !== '.');
+    var djPhoto = hasRealDj ? (DJ_PHOTOS[s.dj] || s.photo || '') : (s.photo || '');
+    /* ESEMÉNY-sáv (pl. SLAM DANCE 1000): nincs fotó/DJ — a sor az esemény
+       saját arculatát kapja (fekete + minta háttér, a kinézetet a
+       slamcss-all.css esemény-rétege vezérli) */
+    var hasMedia = !!djPhoto;
+    row.className='show-row'+(status!=='normal'?' '+status:'')+(hasMedia?' has-media':'')+
+      (s.event?' is-event slam-ev-'+s.event:'');
+
+    var badgeHtml='';
+    if(status==='live') badgeHtml='';
+
+    /* az élő sávon lévő fehér progress-csíkot kérésre eltávolítottuk */
+    var progressHtml='';
+
+    /* csak akkor jelenik meg fotó/nyíl, ha VAN valódi tartalom (megnevezett
+       műsorvezető/DJ fotóval) — a sima kitöltő sávok (WEEKEND, GOOD MORNING!,
+       a "." DJ-placeholder) sem logó-thumbot, sem nyilat nem kapnak, a
+       referenciakép mintáját követve */
+    var djHtml = hasRealDj ? '<div class="show-row-dj">'+s.dj+'</div>' : '';
+
+    /* Ha a műsorhoz meg van adva egyedi URL (s.url a schedule-data.js-ben),
+       azt használjuk — a '.' / üres / '#' NEM valódi link, ilyenkor a
+       generikus musor-reszlet.html sablonra mutatunk a szlöggel. */
+    row.href = (s.url && s.url !== '.' && s.url !== '#') ? s.url : 'musor-reszlet.html?nev='+slugify(s.name);
+    row.setAttribute('aria-label',s.name+(hasRealDj?' – '+s.dj:'')+', '+s.time+' – '+s.end+(status==='live'?', most a rádióban':''));
+
+    var thumbHtml = djPhoto
+      ? '<div class="show-thumb"><img src="'+djPhoto+'" alt="'+s.dj+'" style="width:auto;height:100%;object-fit:contain;display:block;"></div>'
+      : '';
+    var chevronHtml = hasMedia
+      ? '<div class="show-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></div>'
+      : '';
+
+    row.innerHTML=
+      '<div class="show-row-meta">'+
+        '<div class="show-row-time"><span class="t">'+s.time+' – '+s.end+'</span></div>'+
+        '<div class="show-row-name">'+s.name+'</div>'+
+        djHtml+
+        badgeHtml+
+      '</div>'+
+      thumbHtml+
+      chevronHtml+
+      progressHtml;
+
+    list.appendChild(row);
+
+    /* auto-highlight: élő sort vizuálisan kiemeljük, de popup nem nyílik */
+    if(status==='live'&&!autoSelected){
+      autoSelected=true;
+      row.classList.add('active');
+    } else if(!autoSelected&&i===0){
+      row.classList.add('active');
+    }
+  });
+}
+
+/* ---- élő-sáv hero frissítése (mindig a MAI nap aktuális adása) ---- */
+function fmtDuration(startStr,endStr){
+  return startStr+' - '+endStr;
+}
+
+/* a következő, még nem aktuális műsor megkeresése — ha mára nincs
+   már több, a következő nap első műsorát adja vissza */
+function findNextShow(){
+  var now=new Date();
+  var nowM=now.getHours()*60+now.getMinutes();
+  var list=SLAM_SCHEDULE.getShowsFor(todayDate())||[];
+  for(var i=0;i<list.length;i++){
+    if(toMins(list[i].time)>nowM) return list[i];
+  }
+  var nextList=SLAM_SCHEDULE.getShowsFor(addDays(todayDate(),1))||[];
+  return nextList[0]||null;
+}
+
+function updateLiveHero(){
+  var todays=SLAM_SCHEDULE.getShowsFor(todayDate())||[];
+  var current=null;
+  for(var i=0;i<todays.length;i++){
+    if(getStatus(todays[i],true)==='live'){ current=todays[i]; break; }
+  }
+
+  var heroEl      = document.getElementById('live-hero');
+  var badgeEl     = document.getElementById('live-hero-badge');
+  var showEl      = document.getElementById('live-hero-show');
+  var durationEl  = document.getElementById('live-hero-duration');
+  var artEl       = document.getElementById('live-hero-art');
+  var avatarEl    = document.getElementById('live-hero-dj-avatar');
+  var djRowEl     = document.getElementById('live-hero-dj-row');
+  var djEl        = document.getElementById('live-hero-dj');
+  var moreEl      = document.getElementById('live-hero-more');
+  var nextNameEl  = document.getElementById('live-hero-next-name');
+  var nextMetaEl  = document.getElementById('live-hero-next-meta');
+
+  /* következő műsor */
+  var next=findNextShow();
+  if(nextNameEl&&nextMetaEl){
+    if(next){
+      nextNameEl.textContent=next.name;
+      nextMetaEl.textContent=(next.dj?next.dj+' · ':'')+next.time;
+    } else {
+      nextNameEl.textContent='';
+      nextMetaEl.textContent='';
+    }
+  }
+
+  if(current){
+    heroEl.classList.remove('is-offline');
+    badgeEl.innerHTML='<span class="slam-live-badge-dot"></span>Élőben';
+    showEl.textContent=current.name;
+    durationEl.textContent=fmtDuration(current.time,current.end);
+    durationEl.style.display='';
+
+    /* bal panel: HA van fotó (akár megnevezett DJ fotója a DJ_PHOTOS-ból,
+       akár a show saját s.photo mezője — pl. egy "Chillout Weekend"-szerű
+       kitöltő műsor promóciós/borító képe), az mindig megjelenik, a
+       referenciakép ("ASOT BY WEEKENDER") elrendezése szerint. Monogram
+       csak akkor jön elő, ha van megnevezett DJ, de nincs hozzá fotó. */
+    var hasRealDjLive = !!(current.dj && current.dj !== '.');
+    var djPhoto = (hasRealDjLive ? DJ_PHOTOS[current.dj] : '') || current.photo || '';
+    if(djPhoto){
+      artEl.innerHTML='<img src="'+djPhoto+'" alt="'+(current.dj||current.name)+'">';
+      artEl.style.display='';
+    } else if(hasRealDjLive){
+      var init=current.initial||current.name.charAt(0);
+      artEl.innerHTML='<div class="slam-live-monogram">'+init+'</div>';
+      artEl.style.display='';
+      if(avatarEl) avatarEl.textContent=init;
+    } else {
+      artEl.innerHTML='';
+      artEl.style.display='none';
+    }
+
+    /* DJ sor */
+    if(djEl&&djRowEl){
+      if(current.dj){
+        djEl.textContent=current.dj;
+        if(avatarEl) avatarEl.textContent=current.dj.charAt(0);
+        djRowEl.style.display='';
+      } else {
+        djRowEl.style.display='none';
+      }
+    }
+
+    if(moreEl) moreEl.dataset.show=current.name;
+
+  } else {
+    heroEl.classList.add('is-offline');
+    badgeEl.innerHTML='<span class="slam-live-badge-dot"></span>Most szól';
+    showEl.textContent='SLAM Non-Stop';
+    durationEl.textContent='';
+    durationEl.style.display='none';
+    artEl.innerHTML='';
+    artEl.style.display='none';
+    if(djRowEl) djRowEl.style.display='none';
+  }
+
+  /* ---- a most szóló műsor adatainak továbbküldése a megosztott
+    mini-lejátszónak (slam-shared.js hallgatja ezt az eseményt) ---- */
+  document.dispatchEvent(new CustomEvent('slam:now-playing', {
+    detail: {
+      current: !!current,
+      name: current ? current.name : 'SLAM Non-Stop',
+      dj: (current && current.dj && current.dj !== '.') ? current.dj : 'SLAM Radio',
+      photo: (current && ((current.dj && DJ_PHOTOS[current.dj]) || current.photo)) || null,
+      time: current ? current.time : null,
+      end: current ? current.end : null,
+      initial: (current && current.initial) || (current ? current.name.charAt(0) : 'S')
+    }
+  }));
+}
+
+/* ---- élő-sáv hero play-gomb a meglévő stream-lejátszóhoz kötve ---- */
+(function bindLiveHeroPlay(){
+  var btn=document.getElementById('live-hero-play');
+  if(!btn)return;
+  var icon=btn.querySelector('svg');
+
+  function setIcon(playing){
+    icon.innerHTML=playing
+      ? '<rect x="6" y="5" width="4" height="14"></rect><rect x="14" y="5" width="4" height="14"></rect>'
+      : '<path d="M8 5v14l11-7z"></path>';
+    btn.classList.toggle('playing',playing);
+  }
+
+  btn.addEventListener('click',function(){
+    if(typeof window.playPause==='function'){
+      window.playPause();
+    } else if(window.audio){
+      window.audio.paused?window.audio.play():window.audio.pause();
+    }
+  });
+
+  function bindAudio(){
+    if(!window.audio)return false;
+    window.audio.addEventListener('play',function(){setIcon(true);});
+    window.audio.addEventListener('pause',function(){setIcon(false);});
+    setIcon(!window.audio.paused);
+    return true;
+  }
+
+  if(!bindAudio()){
+    var tries=0;
+    var iv=setInterval(function(){
+      tries+=1;
+      if(bindAudio()||tries>20)clearInterval(iv);
+    },250);
+  }
+})();
+
+function refreshAll(){buildDayNav();buildList();updateLiveHero();}
+
+/* az első kirajzolás megvárja a műsorrend-felülírások (JSONBin) betöltését,
+   hogy ne a heti sablon villanjon fel egy pillanatra egy olyan napon,
+   amire admin felületen egyedi műsorrendet vittek fel */
+SLAM_SCHEDULE.ready.then(refreshAll);
+
+setInterval(function(){buildList();updateLiveHero();},60000); /* percenkénti újrarajzolás (élő sáv, "most szól") */
+setInterval(function(){SLAM_SCHEDULE.refresh().then(refreshAll);},300000); /* 5 percenként újraolvassuk a felülírásokat is, hogy egy admin-szerkesztés a nyitva hagyott oldalon is megjelenjen */
+</script>
+</body>
+</html>

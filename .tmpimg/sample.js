@@ -1,0 +1,15 @@
+const {readPNG}=require('./png.js');
+const B='C:/Users/gamer/AppData/Local/Temp/freebuff-desktop-pastes/paste-1792780067736-13892.png';
+const A='C:/Users/gamer/AppData/Local/Temp/freebuff-desktop-pastes/paste-1792780031402-13892.png';
+const b=readPNG(B), a=readPNG(A);
+const hex=(img,x,y)=>{const i=(y*img.w+x)*img.ch;return '#'+[img.px[i],img.px[i+1],img.px[i+2]].map(v=>v.toString(16).padStart(2,'0')).join('');};
+console.log('--- B pirula függőleges metszet x=200');
+for(let y=95;y<=140;y+=3) console.log(' y='+y, hex(b,200,y));
+console.log('--- B pirula vízszintes metszet y=116');
+for(let x=155;x<=180;x+=2) console.log(' x='+x, hex(b,x,116));
+console.log('--- B név-árnyék: vízszintes scan y=90 (a betűk alatt), x=150..260');
+for(let x=150;x<=260;x+=5) console.log(' x='+x, hex(b,x,90));
+console.log('--- B név-árnyék: függőleges scan x=200, y=20..100');
+for(let y=20;y<=100;y+=4) console.log(' y='+y, hex(b,200,y));
+console.log('--- A pirula metszet x=200');
+for(let y=48;y<=78;y+=2) console.log(' y='+y, hex(a,200,y));

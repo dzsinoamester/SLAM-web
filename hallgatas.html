@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SLAM — Állomásaink</title>
+  <link rel="shortcut icon" href="/img/01/logos.png">
+  <link rel="canonical" href="hallgatas.html">
+  <meta name="description" content="Hallgasd a SLAM-et élőben — állomásaink egy helyen, bárhonnan, bármikor.">
+  <meta property="og:title" content="SLAM — Állomásaink">
+  <meta property="og:description" content="Hallgasd a SLAM-et élőben — állomásaink egy helyen.">
+
+  <!-- Közös fejléc / footer / lejátszó: ugyanazok a fájlok, mint a kezdő oldalon -->
+  <link href="_app/immutable/assets/0.b9ef364e.css" rel="stylesheet">
+  <link rel="stylesheet" href="_app/immutable/assets/slamcss-all.css?v=20261025a">
+  <script src="_app/immutable/entry/slam-all.js?v=20261025a"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      --hs-gut: clamp(1.6rem, 4vw, 3.2rem);
+      --hs-green: #11e281;
+    }
+
+    .hs-page { display: block; width: 100%; overflow-x: clip; }
+
+    /* ---------- HERO: ugyanaz a minta, mint a műsorok/DJ-k oldalon ---------- */
+    .hs-hero {
+      position: relative;
+      isolation: isolate;
+      width: 100%;
+      height: clamp(24rem, 20.16vw, 42rem);
+      background: linear-gradient(180deg, #0062f2 0%, #0545a8 100%);
+      color: #fff;
+      overflow: hidden;
+    }
+    .hs-hero-rings {
+      position: absolute;
+      z-index: 1;
+      right: -8%;
+      top: -55%;
+      width: 46%;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background: radial-gradient(circle closest-side,
+        rgba(255,255,255,.16) 0 40.84%,
+        rgba(255,255,255,.11) 40.84% 61.71%,
+        rgba(255,255,255,.07) 61.71% 80.63%,
+        rgba(255,255,255,.04) 80.63% 100%);
+      pointer-events: none;
+    }
+    .hs-hero-inner {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      max-width: 130rem;
+      margin: 0 auto;
+      padding: 0 var(--hs-gut);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .hs-hero-title {
+      margin: 0 0 clamp(.8rem, 1.2vw, 1.6rem);
+      font: 800 clamp(2.2rem, 2.2vw, 3.6rem)/1.15 'Inter', var(--font-primary, sans-serif);
+      text-transform: uppercase;
+      color: #fff;
+    }
+    .hs-hero-title::after {
+      content: '';
+      display: block;
+      width: 3.2rem;
+      height: .3rem;
+      margin-top: 1rem;
+      border-radius: 1rem;
+      background: var(--hs-green);
+    }
+    .hs-hero-desc {
+      margin: 0;
+      max-width: min(60%, 72rem);
+      font: 400 clamp(1.4rem, 1.25vw, 2rem)/1.5 'Inter', var(--font-primary, sans-serif);
+      color: #fff;
+    }
+    .hs-hero-title, .hs-hero-desc { animation: hs-rise .7s cubic-bezier(.2,.7,.2,1) both; }
+    .hs-hero-desc { animation-delay: .08s; }
+    @keyframes hs-rise { from { opacity: 0; transform: translateY(1.4rem); } }
+    @media (prefers-reduced-motion: reduce) { .hs-hero-title, .hs-hero-desc { animation: none !important; } }
+    @media (max-width: 700px) {
+      .hs-hero { height: auto; min-height: 20rem; padding: 3.2rem 0; }
+      .hs-hero-inner { height: auto; }
+      .hs-hero-desc { max-width: 100%; }
+      .hs-hero-rings { display: none; }
+    }
+
+    /* ---------- oldal-keret ---------- */
+    .hs-inner {
+      max-width: 130rem;
+      margin: 0 auto;
+      padding: clamp(2.8rem, 4vw, 4.4rem) var(--hs-gut) clamp(3.2rem, 5vw, 5rem);
+    }
+    .hs-blokk + .hs-blokk { margin-top: clamp(3.6rem, 6vw, 6rem); }
+
+    .hs-head { margin-bottom: clamp(1.6rem, 3vw, 2.4rem); }
+    .hs-head h2 {
+      margin: 0;
+      font: 800 clamp(2rem, 3.4vw, 3.2rem)/1.15 'Inter', var(--font-primary, sans-serif);
+      text-transform: uppercase;
+      color: #fff;
+    }
+    .hs-head h2::after {
+      content: '';
+      display: block;
+      width: 3.2rem;
+      height: .3rem;
+      margin-top: .9rem;
+      border-radius: 1rem;
+      background: var(--hs-green);
+    }
+    .hs-head p {
+      margin: 1.2rem 0 0;
+      max-width: 92rem;
+      font: 400 clamp(1.4rem, 1.2vw, 1.7rem)/1.55 'Inter', var(--font-primary, sans-serif);
+      color: rgba(255, 255, 255, .78);
+    }
+
+    /* ═══ MINDEN SLAM-ÁLLOMÁS (mint az "ALLE 538-ZENDERS" rács) ═══ */
+    .hs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 34rem), 1fr));
+      gap: clamp(1.4rem, 2.4vw, 2.6rem);
+    }
+    .hs-card {
+      position: relative;
+      isolation: isolate;
+      display: block;
+      overflow: hidden;
+      aspect-ratio: 16 / 10;
+      min-height: 17rem;
+      padding: 0;
+      border: none;
+      border-radius: 2rem;
+      background: radial-gradient(120% 90% at 50% 0%, #0a55c9 0%, #0645a8 60%, #053b92 100%);
+      box-shadow: 0 20px 44px -20px rgba(0, 0, 0, .55);
+      text-align: left;
+      text-decoration: none;
+      color: #fff;
+      cursor: pointer;
+      outline: 3px solid transparent;
+      outline-offset: -3px;
+      transition: box-shadow .35s ease, filter .35s ease, transform .3s cubic-bezier(.16, 1, .3, 1);
+    }
+    .hs-card-bg {
+      position: absolute;
+      z-index: 0;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      transition: transform .6s cubic-bezier(.22, .61, .36, 1);
+    }
+    .hs-card::after {
+      content: '';
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      background: linear-gradient(to top, rgba(2, 8, 30, .9) 0%, rgba(2, 8, 30, .35) 50%, rgba(2, 8, 30, .1) 100%);
+      pointer-events: none;
+    }
+    /* egyetlen állomás → széles banner-kártya, mint a főoldali teaserek */
+    .hs-card:only-child {
+      grid-column: 1 / -1;
+      aspect-ratio: 5 / 2;
+      min-height: 22rem;
+    }
+    .hs-card:only-child .hs-card-body { padding: 5rem 3rem 2.8rem; max-width: 82rem; }
+    .hs-card:only-child .hs-card-title { font-size: clamp(2.6rem, 3.2vw, 4rem); }
+    .hs-card-tag {
+      position: absolute;
+      z-index: 3;
+      top: 1.4rem;
+      left: 1.4rem;
+      padding: .5rem 1.3rem;
+      border-radius: 100px;
+      background: rgba(2, 8, 30, .6);
+      border: 1px solid rgba(255, 255, 255, .35);
+      backdrop-filter: blur(4px);
+      font: 800 1.1rem/1 'Inter', var(--font-primary, sans-serif);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: #fff;
+    }
+    .hs-card.is-live .hs-card-tag {
+      background: var(--hs-green);
+      border-color: transparent;
+      color: #06230f;
+    }
+    .hs-card-body {
+      position: absolute;
+      z-index: 3;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 3.6rem 1.8rem 1.8rem;
+      background: linear-gradient(to top, rgba(2, 8, 30, .82) 0%, rgba(2, 8, 30, .45) 55%, rgba(2, 8, 30, 0) 100%);
+    }
+    .hs-card-title {
+      margin: 0 0 .5rem;
+      font: 800 clamp(1.9rem, 1.8vw, 2.4rem)/1.1 'Inter', var(--font-primary, sans-serif);
+      text-transform: uppercase;
+      color: #fff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, .55);
+    }
+    .hs-card-desc {
+      margin: 0;
+      font: 500 clamp(1.4rem, 1.2vw, 1.7rem)/1.45 'Inter', var(--font-primary, sans-serif);
+      color: rgba(255, 255, 255, .85);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .hs-card-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: .7rem;
+      margin-top: 1.1rem;
+      font: 800 1.2rem/1 'Inter', var(--font-primary, sans-serif);
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      color: var(--hs-green);
+    }
+    .hs-card-cta svg { width: 1.4rem; height: 1.4rem; fill: currentColor; }
+    @media (hover: hover) {
+      .hs-card:hover,
+      .hs-card:focus-visible {
+        filter: brightness(1.06) saturate(1.08);
+        box-shadow: 0 26px 50px -18px rgba(0, 0, 0, .7), 0 0 28px 2px rgba(2, 96, 240, .55);
+        outline: 3px solid rgba(255, 255, 255, .85);
+        transform: translateY(-4px);
+      }
+      .hs-card:hover .hs-card-bg { transform: scale(1.08); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hs-card, .hs-card-bg { transition: none; }
+      .hs-card:hover { transform: none; }
+    }
+
+    /* ═══ ÍGY HALLGATSZ — SLAM kártya-dizájn (mint a MŰSOROK/AKCIÓINK kártyái) ═══ */
+    .hs-how {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(1.4rem, 2.4vw, 2.6rem);
+    }
+    @media (max-width: 760px) { .hs-how { grid-template-columns: 1fr; } }
+    .hs-how-card {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      padding: clamp(2rem, 2.8vw, 3rem);
+      border-radius: 2rem;
+      background: radial-gradient(120% 90% at 50% 0%, #0a55c9 0%, #0645a8 60%, #053b92 100%);
+      box-shadow: 0 20px 44px -20px rgba(0, 0, 0, .55);
+      outline: 3px solid transparent;
+      outline-offset: -3px;
+      transition: box-shadow .35s ease, filter .35s ease, transform .3s cubic-bezier(.16, 1, .3, 1);
+    }
+    .hs-how-card::after {
+      content: '';
+      position: absolute;
+      z-index: 0;
+      inset: 0;
+      background: linear-gradient(to top, rgba(2, 8, 30, .38) 0%, rgba(2, 8, 30, 0) 60%);
+      pointer-events: none;
+    }
+    .hs-how-card > * { position: relative; z-index: 1; }
+    .hs-how-card h3 {
+      margin: 0 0 1rem;
+      font: 800 clamp(1.7rem, 1.6vw, 2rem)/1.25 'Inter', var(--font-primary, sans-serif);
+      text-transform: uppercase;
+      color: #fff;
+    }
+    .hs-how-card h3::after {
+      content: '';
+      display: block;
+      width: 3.2rem;
+      height: .3rem;
+      margin-top: .9rem;
+      border-radius: 1rem;
+      background: var(--hs-green);
+    }
+    .hs-how-card p {
+      margin: 0;
+      font: 400 1.45rem/1.6 'Inter', var(--font-primary, sans-serif);
+      color: rgba(255, 255, 255, .9);
+    }
+    .hs-how-card p + p { margin-top: .9rem; }
+    .hs-benefits {
+      margin: 1.2rem 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: .6rem;
+    }
+    .hs-benefits li {
+      position: relative;
+      padding-left: 2.6rem;
+      font: 600 1.4rem/1.5 'Inter', var(--font-primary, sans-serif);
+      color: #fff;
+    }
+    .hs-benefits li::before {
+      content: '✓';
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--hs-green);
+      font-weight: 900;
+    }
+    @media (hover: hover) {
+      .hs-how-card:hover {
+        filter: brightness(1.06) saturate(1.08);
+        box-shadow: 0 26px 50px -18px rgba(0, 0, 0, .7), 0 0 28px 2px rgba(2, 96, 240, .55);
+        outline: 3px solid rgba(255, 255, 255, .85);
+        transform: translateY(-4px);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hs-how-card { transition: none; }
+      .hs-how-card:hover { transform: none; }
+    }
+
+    /* ═══ MŰSORREND — díszes bannersáv, mint a főoldali teaserek ═══ */
+    .hs-prog {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+      flex-wrap: wrap;
+      padding: clamp(2.4rem, 3.4vw, 3.6rem);
+      border-radius: 2.4rem;
+      background: linear-gradient(135deg, #06225f 0%, #041643 55%, #030e2c 100%);
+      border: 1px solid rgba(255, 255, 255, .1);
+      box-shadow: 0 26px 60px -30px rgba(0, 0, 0, .8);
+    }
+    .hs-prog::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      left: -10%;
+      top: -75%;
+      width: 44%;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background: radial-gradient(circle closest-side,
+        rgba(2, 96, 240, .38) 0 40.84%,
+        rgba(2, 96, 240, .24) 40.84% 61.71%,
+        rgba(2, 96, 240, .13) 61.71% 80.63%,
+        rgba(2, 96, 240, .06) 80.63% 100%);
+      pointer-events: none;
+    }
+    .hs-prog::after {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      right: -8%;
+      bottom: -70%;
+      width: 42%;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background: radial-gradient(circle closest-side,
+        rgba(17, 226, 129, .32) 0 40.84%,
+        rgba(17, 226, 129, .2) 40.84% 61.71%,
+        rgba(17, 226, 129, .11) 61.71% 80.63%,
+        rgba(17, 226, 129, .05) 80.63% 100%);
+      pointer-events: none;
+    }
+    .hs-prog h3 {
+      margin: 0 0 .6rem;
+      font: 800 clamp(1.8rem, 1.7vw, 2.2rem)/1.2 'Inter', var(--font-primary, sans-serif);
+      text-transform: uppercase;
+      color: #fff;
+    }
+    .hs-prog h3::after {
+      content: '';
+      display: block;
+      width: 3.2rem;
+      height: .3rem;
+      margin-top: .9rem;
+      border-radius: 1rem;
+      background: var(--hs-green);
+    }
+    .hs-prog p {
+      margin: 0;
+      font: 400 1.45rem/1.55 'Inter', var(--font-primary, sans-serif);
+      color: rgba(255, 255, 255, .82);
+      max-width: 72rem;
+    }
+    .hs-prog-link {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: .9rem;
+      padding: 1.2rem 2.6rem;
+      border-radius: 100px;
+      font: 800 1.4rem/1 'Inter', var(--font-primary, sans-serif);
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: #fff;
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, .45);
+      background: rgba(255, 255, 255, .08);
+      transition: background .2s ease, transform .2s ease;
+    }
+    .hs-prog-link:hover { background: rgba(255, 255, 255, .16); transform: translateY(-2px); }
+    .hs-prog-link:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+    .hs-prog-link svg { width: 1.7rem; height: 1.7rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    @media (max-width: 700px) { .hs-prog::before, .hs-prog::after { display: none; } }
+
+    /* ═══ GYIK ═══ */
+    .hs-faq { display: flex; flex-direction: column; gap: 1.2rem; max-width: 96rem; }
+    .hs-faq details {
+      border-radius: 1.6rem;
+      background: linear-gradient(135deg, rgba(10, 85, 201, .3) 0%, rgba(5, 59, 146, .14) 100%);
+      border: 1px solid rgba(255, 255, 255, .14);
+      overflow: hidden;
+      transition: border-color .2s ease;
+    }
+    .hs-faq details[open] {
+      border-color: rgba(17, 226, 129, .55);
+      box-shadow: 0 0 26px -6px rgba(17, 226, 129, .35);
+    }
+    .hs-faq summary {
+      position: relative;
+      padding: 1.8rem 5.2rem 1.8rem 2.2rem;
+      cursor: pointer;
+      list-style: none;
+      font: 700 clamp(1.5rem, 1.4vw, 1.7rem)/1.4 'Inter', var(--font-primary, sans-serif);
+      color: #fff;
+      user-select: none;
+      transition: background .2s ease;
+    }
+    .hs-faq summary:hover { background: rgba(255, 255, 255, .06); }
+    .hs-faq summary::-webkit-details-marker { display: none; }
+    .hs-faq summary::after {
+      content: '+';
+      position: absolute;
+      right: 2rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font: 400 2.4rem/1 'Inter', sans-serif;
+      color: var(--hs-green);
+      transition: transform .2s ease;
+    }
+    .hs-faq details[open] summary::after { content: '−'; }
+    .hs-faq .hs-faq-a {
+      margin: 0;
+      padding: 0 2.2rem 2rem;
+      font: 400 1.45rem/1.6 'Inter', var(--font-primary, sans-serif);
+      color: rgba(255, 255, 255, .82);
+    }
+    .hs-faq .hs-faq-a a { color: var(--hs-green); }
+
+    /* ---------- footer: középre zárva (mint a többi oldalon) ---------- */
+    footer.footer.svelte-tk8rio {
+      width: 100% !important;
+      max-width: 130rem !important;
+      left: auto !important;
+      right: auto !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+      padding-left: var(--hs-gut) !important;
+      padding-right: var(--hs-gut) !important;
+      box-sizing: border-box !important;
+    }
+  </style>
+</head>
+<body>
+
+<main class="hs-page">
+
+  <!-- HERO -->
+  <section class="hs-hero">
+    <div class="hs-hero-rings" aria-hidden="true"></div>
+    <div class="hs-hero-inner">
+      <h1 class="hs-hero-title">Állomásaink</h1>
+      <p class="hs-hero-desc">Hallgasd a SLAM-et élőben — a legjobb pop & dance zenét a legjobb műsorvezetőkkel, 0–24 órában. Otthon, az irodában vagy útközben: csak egy kattintás választ el a streamtől.</p>
+    </div>
+  </section>
+
+  <div class="hs-inner">
+
+    <!-- ══ MINDEN SLAM-ÁLLOMÁS ══ -->
+    <section class="hs-blokk">
+      <div class="hs-head">
+        <h2>Minden SLAM-állomás</h2>
+      </div>
+      <div class="hs-grid" id="hs-grid"></div>
+    </section>
+
+    <!-- ══ ÍGY HALLGATSZ A SLAM-MEL ══ -->
+    <section class="hs-blokk">
+      <div class="hs-head">
+        <h2>Így hallgatsz a SLAM-mel 🎧</h2>
+        <p>Zene, műsorok, jó társaság — bárhonnan. Itt van a leggyorsabb módja, hogy elindítsd a SLAM-et.</p>
+      </div>
+      <div class="hs-how">
+        <div class="hs-how-card">
+          <h3>💻 Az oldalon</h3>
+          <p>A legegyszerűbb: kattints a SLAM kártyájára fent, vagy a lap alján lévő lejátszó sávra. Azonnal szól az élő adás — nem kell regisztráció, nem kell hozzá alkalmazás.</p>
+          <ul class="hs-benefits">
+            <li>Azonnal szól, egy kattintással</li>
+            <li>Nincs szükség alkalmazásra</li>
+            <li>Bármilyen böngészőből, ingyen</li>
+          </ul>
+        </div>
+        <div class="hs-how-card">
+          <h3>📲 Mobilon</h3>
+          <p>Telefonon a böngészőből azonnal hallgatható. Ha gyakran hallgatsz, add hozzá a SLAM-et a kezdőképernyődhöz („Hozzáadás a kezdőképernyőhöz"), és egy érintéssel indul.</p>
+          <ul class="hs-benefits">
+            <li>Nincs letöltés, nem foglal helyet</li>
+            <li>Egy érintéssel indul a kezdőképernyőről</li>
+            <li>Bárhol szól, ahol van internet</li>
+          </ul>
+        </div>
+        <div class="hs-how-card">
+          <h3>🚙 CarPlay / Android Auto</h3>
+          <p>Otközben is nyugodtan hallgathatod: kösd a telefonod Apple CarPlay vagy Android Auto rendszerre, és nyisd meg a SLAM-et a telefon böngészőjében — a hang az autó hangszóróiból szól.</p>
+          <ul class="hs-benefits">
+            <li>Biztonságosabb hallgatás vezetés közben</li>
+            <li>Az út végéig folyamatosan szól</li>
+            <li>Tipp: tedd a SLAM-et a kezdőképernyődre indulás előtt</li>
+          </ul>
+        </div>
+        <div class="hs-how-card">
+          <h3>🔊 Okoshangszórón</h3>
+          <p>Ha Google Cast vagy AirPlay kompatibilis hangszóród van, a telefonodról egy kattintással továbbíthatod a SLAM hangját rá — a lap alján lévő lejátszó hangja a telefonodról megy tovább a nagy hangszórón.</p>
+          <ul class="hs-benefits">
+            <li>Cast: Android/Google eszközökről a hangszóróra küldöd</li>
+            <li>AirPlay: Apple eszközökről egy koppintás</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ MŰSORREND (PROGRAMMERING) ══ -->
+    <section class="hs-blokk">
+      <div class="hs-prog">
+        <div>
+          <h3>Műsorrend</h3>
+          <p>Nézd meg, mikor melyik műsor szól: a teljes heti műsorrend — műsorvezetőkkel, időpontokkal és visszaszámlálóval, egy helyen.</p>
+        </div>
+        <a class="hs-prog-link" href="musorrend.html">
+          Áttekintés
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </section>
+
+    <!-- ══ GYIK ══ -->
+    <section class="hs-blokk">
+      <div class="hs-head">
+        <h2>Gyakori kérdések</h2>
+      </div>
+      <div class="hs-faq">
+        <details>
+          <summary>Hogyan tudom hallgatni a SLAM-et?</summary>
+          <p class="hs-faq-a">A legegyszerűbben itt, az Állomásaink oldalon: kattints a SLAM kártyájára. A SLAM 24/7 hallgatható, ingyen, regisztráció nélkül — a többi oldalunk alsó lejátszó sávjáról is indul.</p>
+        </details>
+        <details>
+          <summary>Kell hozzá alkalmazás?</summary>
+          <p class="hs-faq-a">Nem. A SLAM böngészőből, telefonon és asztali gépen is azonnal szól. Ha szereted, a kezdőképernyődre is kiteheted az oldalt, így egy érintéssel indul.</p>
+        </details>
+        <details>
+          <summary>Hallgathatom autóban és okoshangszórón is?</summary>
+          <p class="hs-faq-a">Igen! CarPlay és Android Auto segítségével az autódban is szólhat, Cast vagy AirPlay kompatibilis hangszórón pedig a telefonodról továbbíthatod a hangot. Részletek fent, az „Így hallgatsz a SLAM-mel" résznél.</p>
+        </details>
+        <details>
+          <summary>Mikor szól élő műsor és mikor Non-Stop zene?</summary>
+          <p class="hs-faq-a">A nap 24 órájában szól valami: a műsoridőben élő műsorok, közte és éjszaka pedig Non-Stop zene. A pontos feloszlást a <a href="musorrend.html">Műsorrend</a> oldalon találod.</p>
+        </details>
+        <details>
+          <summary>Milyen zenéket játszik a SLAM?</summary>
+          <p class="hs-faq-a">A legnagyobb pop és dance slágereket — a legfrissebb dalokat és a legnagyobb kedvenceket. Nézd meg a <a href="top40.html">Top 40</a> és a <a href="toplistak.html">toplisták</a> oldalt, ha előre tudni akarod, mi szól!</p>
+        </details>
+        <details>
+          <summary>Vissza tudok hallgatni korábbi műsorokat?</summary>
+          <p class="hs-faq-a">Igen! Az <a href="archivum.html">Archívumban</a> a korábbi adások és felvételek visszahallgathatók, a <a href="playlist.html">Lejátszási listán</a> pedig az elhangzott zenéket találod.</p>
+        </details>
+      </div>
+    </section>
+
+  </div>
+
+</main>
+
+<!-- Közös footer — ugyanaz a script tölti be, mint a kezdő oldalon -->
+<div id="slam-footer-mount"></div>
+
+<script src="slam-adatok.js"></script>
+<script src="schedule-data.js"></script>
+<script src="slam-nowplaying.js"></script>
+<script>
+/* ══════════════════════════════════════════════════════════════
+   ÁLLOMÁSAINK (hallgatas.html)
+     • STATIONS → az állomás-kártyák (kézzel bővíthető)
+     • play     → a slam-all.js lejátszójához (window.playPause)
+   (a lap alján lévő közös lejátszó-sáv és a „most szóló műsort"
+    a slam-all.js + slam-nowplaying.js hajtja, mint a többi oldalon)
+   ══════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+
+  /* ── új állomás felvétele: új sor a listában.
+        play: true  → a kártya azonnal indítja az élő streameket
+        href: '…'   → a kártya a megadott oldalra visz            ── */
+  var STATIONS = [
+    { name: 'SLAM', desc: 'WE. LOVE. MUSIC', img: '/img/01/slambg.png', play: true, live: true }
+  ];
+
+  function esc(t) {
+    return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
+      return { '&': '&', '<': '<', '>': '>', '"': '"', "'": '&' + '#39;' }[c];
+    });
+  }
+
+  var ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+  var ICON_ARR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+  /* ── állomás-kártyák kirajzolása ── */
+  function renderStations() {
+    var grid = document.getElementById('hs-grid');
+    if (!grid) return;
+    var html = '';
+    var stationsList = (window.SLAM_RECORD && Array.isArray(SLAM_RECORD.allomasok))
+      ? SLAM_RECORD.allomasok : STATIONS;
+    stationsList.forEach(function (st) {
+      var isPlay = !!st.play;
+      var tag = isPlay ? 'button' : 'a';
+      var attrs = isPlay
+        ? ' type="button" data-play="1"'
+        : ' href="' + esc(st.href || '#') + '"';
+      html +=
+        '<' + tag + ' class="hs-card' + (st.live ? ' is-live' : '') + '"' + attrs + '>' +
+          (st.img ? '<img class="hs-card-bg" src="' + esc(st.img) + '" alt="" loading="lazy" onerror="this.remove()">' : '') +
+          '<span class="hs-card-tag">' + esc(st.tag || 'Állomás') + '</span>' +
+          '<div class="hs-card-body">' +
+            '<h3 class="hs-card-title">' + esc(st.name) + '</h3>' +
+            (st.desc ? '<p class="hs-card-desc">' + esc(st.desc) + '</p>' : '') +
+            '<span class="hs-card-cta">' + (isPlay ? ICON_PLAY + ' Hallgatom' : ICON_ARR + ' Megnézem') + '</span>' +
+          '</div>' +
+        '</' + tag + '>';
+    });
+    grid.innerHTML = html;
+  }
+  renderStations();
+  /* az admin rekord betöltése után újrarajzoljuk (admin → Állomások) */
+  if (typeof SLAM_SCHEDULE !== 'undefined' && SLAM_SCHEDULE.ready) SLAM_SCHEDULE.ready.then(renderStations);
+
+  /* ── lejátszás: a slam-all.js playeréhez kötve (ugyanaz, mint a főoldali hero gombnál) ── */
+  function startStream() {
+    if (typeof window.playPause === 'function') { window.playPause(); return; }
+    if (window.audio) { window.audio.paused ? window.audio.play() : window.audio.pause(); }
+  }
+
+  /* az állomás-kártya play gombja indítja az élő streameket */
+  var gridEl = document.getElementById('hs-grid');
+  if (gridEl) {
+    gridEl.addEventListener('click', function (e) {
+      var btn = e.target.closest && e.target.closest('[data-play]');
+      if (!btn || !gridEl.contains(btn)) return;
+      startStream();
+    });
+  }
+
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SLAM — Non-Stop TOP 40</title>
+  <link rel="shortcut icon" href="/img/ooslam-removebg-preview.png">
+  <link rel="canonical" href="top40.html">
+  <meta name="description" content="A SLAM Non-Stop TOP 40 friss listája — automatikusan, élőben a Spotify-listánkból töltődik be.">
+  <meta property="og:title" content="SLAM — Non-Stop TOP 40">
+  <meta property="og:description" content="A SLAM Non-Stop TOP 40 friss listája — automatikusan a Spotify-listából.">
+
+  <!-- Közös fejléc / footer / lejátszó: ugyanazok a fájlok, mint a kezdő oldalon -->
+  <link href="_app/immutable/assets/0.b9ef364e.css" rel="stylesheet">
+  <link rel="stylesheet" href="_app/immutable/assets/slamcss-all.css?v=20261025a">
+  <script src="_app/immutable/entry/slam-all.js?v=20261025a"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Baloo+2:wght@800&display=swap">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      --t40-green: #1db954;
+      --t40-blue: #1e56ff;
+      --t40-ink: #000;
+      --t40-gut: clamp(1.6rem, 4vw, 3.2rem);
+      --t40-num-font: 'Baloo 2', 'Inter', var(--font-primary, sans-serif);
+    }
+
+    .t40-page { display: block; width: 100%; overflow-x: clip; background: var(--t40-ink); }
+
+    /* ---------- felső cím-sáv (fekete, a lista előtt) ---------- */
+    .t40-herohead {
+      position: relative; isolation: isolate;
+      padding: clamp(2.8rem, 4vw, 5rem) 0 clamp(2.4rem, 3vw, 4rem);
+      /* ugyanaz a kék, mint a többi oldal heroja (toplistak/blogs) */
+      background: linear-gradient(180deg, #0062f2 0%, #0545a8 100%);
+      color: #fff;
+      overflow: hidden;
+    }
+    .t40-herohead-rings {
+      position: absolute; z-index: 1;
+      right: -6%; top: -70%;
+      width: 38%; aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background: radial-gradient(circle closest-side,
+        rgba(255,255,255,.16) 0 40.84%,
+        rgba(255,255,255,.11) 40.84% 61.71%,
+        rgba(255,255,255,.07) 61.71% 80.63%,
+        rgba(255,255,255,.04) 80.63% 100%);
+      pointer-events: none;
+    }
+    /* minden tartalom a FOOTER szélességéhez igazodik (130rem + gutter) */
+    .t40-herohead-inner {
+      position: relative; z-index: 2;
+      max-width: 130rem; margin: 0 auto;
+      padding: 0 var(--t40-gut);
+    }
+    .t40-herohead h1 {
+      margin: 0;
+      font: 800 clamp(2.6rem, 3vw, 4.6rem)/1.05 'Inter', var(--font-primary, sans-serif);
+      text-transform: uppercase;
+      letter-spacing: -.01em;
+    }
+    .t40-herohead h1::after {
+      content: '';
+      display: block;
+      width: 3.6rem; height: .4rem;
+      margin-top: 1.2rem;
+      background: var(--t40-green);
+    }
+    .t40-herohead p {
+      margin: 1.4rem 0 0;
+      max-width: 68rem;
+      font: 500 clamp(1.3rem, 1.1vw, 1.6rem)/1.5 'Inter', var(--font-primary, sans-serif);
+      color: rgba(255,255,255,.72);
+    }
+
+    /* ---------- állapot-sor ---------- */
+    .t40-status {
+      background: #0545a8;   /* a kék hero folytatása — ne a menü színe legyen */
+      display: flex; align-items: center; gap: 1.4rem; flex-wrap: wrap;
+      max-width: 130rem; margin: 0 auto;
+      padding: 1.6rem var(--t40-gut);
+    }
+    .t40-live {
+      display: inline-flex; align-items: center; gap: .8rem;
+      padding: .6rem 1.2rem;
+      background: rgba(29, 185, 84, .15);
+      border: 1px solid rgba(29, 185, 84, .5);
+      color: var(--t40-green);
+      font: 800 1.2rem/1 'Inter', var(--font-primary, sans-serif);
+      text-transform: uppercase; letter-spacing: .05em;
+      white-space: nowrap;
+    }
+    .t40-live i {
+      width: .8rem; height: .8rem; border-radius: 50%;
+      background: var(--t40-green);
+      animation: t40-pulse 1.6s ease-in-out infinite;
+    }
+    @keyframes t40-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .4; transform: scale(.8); } }
+    .t40-note {
+      flex: 1; min-width: 20rem;
+      font: 500 1.3rem/1.4 'Inter', var(--font-primary, sans-serif);
+      color: rgba(255,255,255,.6);
+    }
+    .t40-note-err { color: #ffb1b1; }
+    .t40-updated {
+      font: 600 1.2rem/1 'Inter', var(--font-primary, sans-serif);
+      color: rgba(255,255,255,.42);
+      white-space: nowrap;
+    }
+    .t40-refreshbtn {
+      display: inline-flex; align-items: center; gap: .7rem;
+      padding: .8rem 1.6rem;
+      border: 1px solid rgba(255,255,255,.3);
+      background: none; color: #fff; cursor: pointer;
+      font: 800 1.25rem/1 'Inter', var(--font-primary, sans-serif);
+      text-transform: uppercase; letter-spacing: .03em;
+      transition: background .2s ease, border-color .2s ease;
+    }
+    .t40-refreshbtn:hover { background: rgba(255,255,255,.1); border-color: #fff; }
+    .t40-refreshbtn svg { width: 1.5rem; height: 1.5rem; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    .t40-refreshbtn.is-busy svg { animation: t40-spin 1s linear infinite; }
+    @keyframes t40-spin { to { transform: rotate(360deg); } }
+
+    /* ---------- lista (teljes szélesség, mint a referencián) ---------- */
+    .t40-list {
+      display: flex; flex-direction: column;
+      max-width: 130rem; margin: 0 auto;
+      padding: 0 var(--t40-gut);
+      background: var(--t40-ink);
+    }
+
+    /* mozgás-chipek az5. kép szerint: függőleges vonal, rajta a szám,
+       alatta tömör háromszög / blokkos felirat */
+    .t40-move { display: inline-flex; align-items: stretch; gap: 1.2rem; flex: none; color: #fff; }
+    .t40-chip {
+      display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+      min-width: 3.4rem;
+      padding-left: .9rem;
+      border-left: 2px solid currentColor;
+      font-family: 'Inter', var(--font-primary, sans-serif);
+    }
+    .t40-chip b { font: 800 1.9rem/.95 'Inter', var(--font-primary, sans-serif); letter-spacing: -.01em; }
+    /* tömör lefelé háromszög (a mozgás nyila) */
+    .t40-chip i.t40-tri {
+      width: 0; height: 0;
+      border-left: .58rem solid transparent;
+      border-right: .58rem solid transparent;
+      border-top: .72rem solid currentColor;
+      align-self: flex-end;
+      margin-top: .3rem;
+      font-style: normal;
+    }
+    .t40-chip i.t40-tri.t40-tri-up {
+      border-top: 0;
+      border-bottom: .72rem solid currentColor;
+      align-self: flex-end;
+    }
+    /* blokkos, vastag „HÉT” felirat — mint a referencia „WK”-ja */
+    .t40-chip i.t40-wk {
+      font: 900 1.45rem/.9 'Inter', var(--font-primary, sans-serif);
+      font-style: normal;
+      text-transform: uppercase;
+      letter-spacing: -.02em;
+      margin-top: .2rem;
+    }
+    .t40-chip.t40-chip-nw b { text-transform: uppercase; letter-spacing: .01em; }
+    .t40-chip.t40-chip-end { min-width: 0; padding-left: 0; border-left: 0; border-right: 2px solid currentColor; margin-left: .2rem; }
+
+    /* play gombok */
+    .t40-play {
+      flex: none;
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 0; border: 0; border-radius: 50%;
+      background: var(--t40-blue); color: #fff; cursor: pointer;
+      transition: transform .15s ease, filter .2s ease;
+    }
+    .t40-play:hover { transform: scale(1.07); }
+    .t40-play:active { transform: scale(.93); }
+    .t40-play svg { fill: currentColor; }
+    .t40-play-lg {
+      width: clamp(5.2rem, 5vw, 7.2rem); height: clamp(5.2rem, 5vw, 7.2rem);
+      border: .35rem solid #fff;
+      box-shadow: 0 .8rem 2.4rem rgba(0,0,0,.3);
+    }
+    .t40-play-lg svg { width: 42%; height: 42%; }
+    .t40-play-ghost {
+      width: clamp(3.4rem, 3vw, 4.6rem); height: clamp(3.4rem, 3vw, 4.6rem);
+      background: #fff; color: #000;
+    }
+    .t40-play-ghost svg { width: 40%; height: 40%; }
+
+    /* ── 01 — HERO ── */
+    .t40-hero { display: flex; flex-direction: column; background: var(--t40-green); }
+    .t40-hero-img { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #101418; }
+    .t40-hero-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .t40-hero-ph { position: absolute; inset: 0; background: linear-gradient(120deg, #101418, #1a2026 55%, #101418); }
+    .t40-hero-num {
+      position: absolute; left: 0; bottom: 0;
+      z-index: 3;
+      display: flex; align-items: center; justify-content: center;
+      min-width: clamp(11rem, 13vw, 21rem);
+      padding: .2rem 1.6rem .4rem;
+      background: #fff;
+    }
+    .t40-hero-num b {
+      font: 800 clamp(6rem, 8vw, 11rem)/.95 var(--t40-num-font);
+      color: var(--t40-blue);
+      letter-spacing: .01em;
+    }
+    .t40-hero-bar {
+      display: flex; align-items: center;
+      gap: clamp(1.4rem, 2vw, 2.6rem);
+      min-height: clamp(7.6rem, 7vw, 10.4rem);
+      padding: 1.4rem clamp(1.6rem, 3vw, 3.2rem);
+      background: var(--t40-green);
+      color: #fff;
+    }
+    /* a mozgás-chipek a referencia szerint jobbra, a sortól elkülönítve */
+    .t40-move-hero { margin-left: auto; }
+    .t40-hero-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .3rem; }
+    .t40-hero-artist {
+      font: 600 clamp(1.4rem, 1.3vw, 1.9rem)/1 'Inter', var(--font-primary, sans-serif);
+      text-transform: uppercase; letter-spacing: .02em;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .t40-hero-title {
+      font: 900 clamp(2rem, 2.4vw, 3.4rem)/1.05 'Inter', var(--font-primary, sans-serif);
+      text-transform: uppercase;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* ── 02–04 — KÁRTYÁK (szögletes, play gomb nélkül) ── */
+    .t40-cards {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: clamp(1.2rem, 1.6vw, 2.4rem);
+      padding: clamp(3.2rem, 4vw, 6rem) 0;
+      background: var(--t40-ink);
+    }
+    .t40-card { display: flex; flex-direction: column; background: #fff; }
+    .t40-card-img { position: relative; aspect-ratio: 1 / 1; overflow: hidden; background: #12161a; }
+    .t40-card-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .t40-card-ph { position: absolute; inset: 0; background: linear-gradient(120deg, #141a20, #1e262e 55%, #141a20); }
+    .t40-card-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: .4rem clamp(.8rem, 1vw, 1.4rem) .8rem;
+      background: var(--t40-blue);
+    }
+    .t40-card-strip.t40-strip-green { background: var(--t40-green); }
+    .t40-card-num {
+      font: 800 clamp(4.4rem, 5.4vw, 7.6rem)/1 var(--t40-num-font);
+      color: #fff;
+    }
+    .t40-card-body { display: flex; flex-direction: column; gap: .3rem; padding: 1.2rem clamp(1rem, 1.2vw, 1.6rem) 1.6rem; background: #fff; }
+    .t40-card-artist {
+      font: 500 clamp(1.2rem, 1.1vw, 1.6rem)/1.2 'Inter', var(--font-primary, sans-serif);
+      text-transform: uppercase; letter-spacing: .01em;
+      color: #3a3a3a;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .t40-card-title {
+      margin: 0;
+      font: 900 clamp(1.7rem, 1.8vw, 2.6rem)/1.08 'Inter', var(--font-primary, sans-serif);
+      text-transform: uppercase; color: #000;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+
+    /* ── 05–40 — SOROK: vastag fehér elválasztó vonalakkal ── */
+    .t40-rows { display: flex; flex-direction: column; background: var(--t40-ink); }
+    .t40-row {
+      display: flex; align-items: center;
+      gap: clamp(1.4rem, 2vw, 2.8rem);
+      padding: clamp(1rem, 1.2vw, 1.6rem) 0;
+      border-top: clamp(.3rem, .3vw, .45rem) solid #fff;
+      transition: background .18s ease;
+    }
+    .t40-row:last-child { border-bottom: clamp(.3rem, .3vw, .45rem) solid #fff; }
+    .t40-row:hover { background: #111; }
+    .t40-row-num {
+      flex: none;
+      min-width: clamp(5.6rem, 7vw, 10rem);
+      font: 800 clamp(4.6rem, 6vw, 8.4rem)/.9 var(--t40-num-font);
+      color: #cfcfcf;
+      letter-spacing: .01em;
+    }
+    .t40-row-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .25rem; }
+    .t40-row-artist {
+      font: 500 clamp(1.3rem, 1.2vw, 1.7rem)/1.2 'Inter', var(--font-primary, sans-serif);
+      text-transform: uppercase; letter-spacing: .01em;
+      color: rgba(255,255,255,.88);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .t40-row-title {
+      margin: 0;
+      font: 900 clamp(1.8rem, 1.9vw, 2.8rem)/1.1 'Inter', var(--font-primary, sans-serif);
+      text-transform: uppercase; color: #fff;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .t40-embedfb { margin: clamp(1.6rem, 3vw, 3.2rem); padding: 2rem; background: #111; border: 1px solid rgba(255,255,255,.15); }
+    .t40-embedfb p { margin: 0 0 1.4rem; color: rgba(255,255,255,.75); font: 500 1.4rem/1.5 'Inter', var(--font-primary, sans-serif); }
+
+    /* ---------- mobil / tablet ---------- */
+    @media (max-width: 700px) {
+      .t40-hero-img { aspect-ratio: 16 / 10; }
+      .t40-hero-num { bottom: 0; min-width: 9.6rem; padding: .1rem 1.1rem .3rem; }
+      .t40-hero-num b { font-size: 5rem; }
+      .t40-hero-bar { flex-wrap: wrap; row-gap: 1rem; min-height: 6.4rem; }
+      .t40-move-hero { order: 3; }
+      .t40-card-num { font-size: 3.4rem; }
+      .t40-chip { min-width: 2.8rem; padding-left: .7rem; }
+      .t40-chip b { font-size: 1.5rem; }
+      .t40-chip i.t40-tri { border-left-width: .45rem; border-right-width: .45rem; border-top-width: .55rem; }
+      .t40-chip i.t40-tri.t40-tri-up { border-bottom-width: .55rem; border-top-width: 0; }
+      .t40-chip i.t40-wk { font-size: 1.15rem; }
+      .t40-row-num { min-width: 4.6rem; font-size: 3.6rem; }
+      .t40-row .t40-play-ghost { display: none; }
+      .t40-status { gap: .8rem; }
+      .t40-updated { width: 100%; order: 4; }
+    }
+
+    /* vissza a tetejére — a referencia kör alakú gombja */
+    .t40-top {
+      position: fixed; right: 2rem; bottom: 2rem; z-index: 80;
+      width: 4.8rem; height: 4.8rem; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.35);
+      background: rgba(8,8,8,.82); color: #fff; cursor: pointer;
+      display: grid; place-items: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity .25s ease, transform .2s ease, background .2s ease;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    .t40-top.visible { opacity: 1; pointer-events: auto; }
+    .t40-top:hover { transform: translateY(-.3rem); background: rgba(8,8,8,.95); }
+    .t40-top svg { width: 2rem; height: 2rem; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  </style>
+</head>
+<body>
+
+<main class="t40-page">
+
+  <!-- felső cím-sáv -->
+  <section class="t40-herohead">
+    <div class="t40-herohead-rings" aria-hidden="true"></div>
+    <div class="t40-herohead-inner">
+      <h1 id="t40-plname">Non-Stop TOP 40</h1>
+      <p>A SLAM Non-Stop TOP 40 friss listája </p>
+    </div>
+  </section>
+
+  <!-- <div class="t40-status">
+    <span class="t40-live"><i aria-hidden="true"></i>Élő lista</span>
+    <p class="t40-note" id="t40-note">Betöltés a Spotify-listából…</p>
+    <span class="t40-updated" id="t40-updated"></span>
+  </div> -->
+  <div class=""><br><br><br><br></div>
+
+  <div class="t40-list" id="t40-list"></div>
+
+</main>
+
+<!-- Közös footer — ugyanaz a script tölti be, mint a kezdő oldalon -->
+<div id="slam-footer-mount"></div>
+
+<!-- Vissza a tetejére gomb (a referencia szerint) -->
+<button type="button" class="t40-top" id="t40-top" aria-label="Vissza a tetejére">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"></path><path d="M5 12l7-7 7 7"></path></svg>
+</button>
+
+<script src="slam-nowplaying.js"></script>
+<script src="slam-top40.js"></script>
+<script>
+  (function () {
+    var b = document.getElementById('t40-top');
+    if (!b) return;
+    function upd() { b.classList.toggle('visible', window.scrollY > 480); }
+    window.addEventListener('scroll', upd, { passive: true });
+    upd();
+    b.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  })();
+</script>
+
+</body>
+</html>

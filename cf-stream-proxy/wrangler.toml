@@ -1,0 +1,6 @@
+name = "slam-stream"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+# A stream élő, ezért gyorsítótárazás nincs rajta.
+# Futtatás helyben (fejlesztéshez): npx wrangler dev

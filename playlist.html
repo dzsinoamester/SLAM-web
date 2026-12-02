@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SLAM — Playlist</title>
+  <link rel="shortcut icon" href="/img/ooslam-removebg-preview.png">
+  <link rel="canonical" href="playlist.html">
+  <meta name="description" content="A SLAM nemzetközi lejátszási listája — mi szólt ma nálunk, műsorokkal és időpontokkal, előnézettel.">
+
+  <!-- Közös fejléc / footer / lejátszó: ugyanazok a fájlok, mint a kezdő oldalon -->
+  <link href="_app/immutable/assets/0.b9ef364e.css" rel="stylesheet">
+  <link rel="stylesheet" href="_app/immutable/assets/slamcss-all.css?v=20261025a">
+  <script src="_app/immutable/entry/slam-all.js?v=20261025a"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      --pl-gut: clamp(1.6rem, 4vw, 3.2rem);
+      --pl-green: #11e281;
+      --pl-blue: #0260f0;
+      --pl-ink: #050708;
+      --pl-card: #0b0d0f;
+      --pl-line: rgba(255, 255, 255, .08);
+    }
+
+    .pl-page { display: block; width: 100%; overflow-x: clip; background: var(--pl-ink); }
+
+    /* ---------- HERO (ugyanaz a kék felület + zöld aláhúzás, mint a többi oldalon) ---------- */
+    .pl-hero {
+      position: relative; isolation: isolate;
+      width: 100%;
+      height: clamp(18rem, 15vw, 30rem);
+      background: linear-gradient(180deg, #0062f2 0%, #0545a8 100%);
+      color: #fff;
+      overflow: hidden;
+    }
+    .pl-hero-rings {
+      position: absolute; z-index: 1;
+      right: -8%; top: -55%;
+      width: 40%; aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background: radial-gradient(circle closest-side,
+        rgba(255,255,255,.16) 0 40.84%,
+        rgba(255,255,255,.11) 40.84% 61.71%,
+        rgba(255,255,255,.07) 61.71% 80.63%,
+        rgba(255,255,255,.04) 80.63% 100%);
+      pointer-events: none;
+    }
+    .pl-hero-inner {
+      position: relative; z-index: 2;
+      height: 100%;
+      max-width: 130rem;
+      margin: 0 auto;
+      padding: 0 var(--pl-gut);
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .pl-hero-title {
+      margin: 0 0 .8rem;
+      font: 800 clamp(2rem, 2vw, 3.2rem)/1.15 'Inter', sans-serif;
+      text-transform: uppercase;
+      color: #fff;
+    }
+    .pl-hero-title::after {
+      content: '';
+      display: block;
+      width: 3.2rem; height: .3rem;
+      margin-top: 1rem;
+      border-radius: 1rem;
+      background: var(--pl-green);
+    }
+    .pl-hero-desc {
+      margin: 0;
+      max-width: 62rem;
+      font: 500 clamp(1.2rem, 1vw, 1.5rem)/1.5 'Inter', sans-serif;
+      color: rgba(255,255,255,.85);
+    }
+
+    /* ---------- lista ---------- */
+    .pl-inner {
+      max-width: 130rem;
+      margin: 0 auto;
+      padding: clamp(2rem, 2.6vw, 3.4rem) var(--pl-gut) 8rem;
+    }
+
+    .pl-list {
+      border-top: 1px solid var(--pl-line);
+    }
+
+    /* --- műsorsor --- */
+    .pl-show {
+      display: flex; align-items: baseline; gap: 2.4rem;
+      padding: 1.7rem .8rem;
+      border-bottom: 1px solid var(--pl-line);
+    }
+    .pl-show-time {
+      flex: none;
+      min-width: 12rem;
+      font: 600 1.6rem/1.4 'Inter', sans-serif;
+      color: rgba(255,255,255,.45);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .pl-show-name {
+      font: 900 clamp(1.7rem, 1.6vw, 2.2rem)/1.25 'Inter', sans-serif;
+      text-transform: uppercase;
+      color: #fff;
+      letter-spacing: .01em;
+    }
+    /* --- dalsor --- */
+    .pl-track {
+      display: flex; align-items: center; gap: 2.2rem;
+      padding: 1.7rem .8rem;
+      border-bottom: 1px solid var(--pl-line);
+      transition: background .18s ease;
+      position: relative;
+    }
+    .pl-track:hover, .pl-track.playing { background: rgba(255,255,255,.04); }
+    .pl-track::before {
+      content: '';
+      position: absolute; left: 0; top: 0; bottom: 0;
+      width: .3rem; border-radius: .2rem;
+      background: var(--pl-green);
+      opacity: 0;
+      transition: opacity .18s ease;
+    }
+    .pl-track.playing::before { opacity: 1; }
+
+    .pl-track-time {
+      flex: none;
+      min-width: 6.6rem;
+      text-align: right;
+      font: 600 1.6rem/1 'Inter', sans-serif;
+      color: rgba(255,255,255,.45);
+      font-variant-numeric: tabular-nums;
+    }
+    .pl-track-cover {
+      flex: none;
+      width: 7.4rem; height: 7.4rem;
+      border-radius: 1rem;
+      background: linear-gradient(135deg, #123, #06131f);
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .pl-track-cover img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity .3s ease;
+    }
+    .pl-track-cover img.loaded { opacity: 1; }
+    .pl-track-cover .ph { color: rgba(255,255,255,.25); font-size: 2.8rem; }
+
+    .pl-track-info { flex: 1; min-width: 0; }
+    .pl-track-title {
+      display: block;
+      font: 800 clamp(1.7rem, 1.6vw, 2.2rem)/1.25 'Inter', sans-serif;
+      text-transform: uppercase;
+      color: #fff;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .pl-track-artist {
+      display: block;
+      margin-top: .25rem;
+      font: 400 clamp(1.5rem, 1.4vw, 1.85rem)/1.3 'Inter', sans-serif;
+      color: rgba(255,255,255,.5);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* --- borító fölötti play gomb (asztali: hover-ra jelenik meg,
+           érintőkészüléken mindig látszik) --- */
+    .pl-cover-wrap { position: relative; flex: none; display: block; }
+    .pl-track-play {
+      position: absolute; inset: 0;
+      width: 3.4rem; height: 3.4rem;
+      margin: auto;
+      display: flex; align-items: center; justify-content: center;
+      border: 0; padding: 0; cursor: pointer;
+      border-radius: 50%;
+      background: var(--pl-green);
+      color: #06210f;
+      box-shadow: 0 .4rem 1.6rem rgba(0,0,0,.5);
+      opacity: 0;
+      transform: scale(.8);
+      transition: opacity .18s ease, transform .18s ease;
+      z-index: 2;
+    }
+    .pl-track-play svg { width: 1.5rem; height: 1.5rem; display: block; }
+    .pl-track:hover .pl-track-play,
+    .pl-track.playing .pl-track-play { opacity: 1; transform: scale(1); }
+    .pl-track:hover .pl-track-cover img.loaded { opacity: .5; }
+    .pl-track.playing .pl-track-cover img.loaded { opacity: 1; }
+    @media (hover: none) {
+      .pl-track-play { opacity: 1; transform: scale(1); }
+    }
+
+    .pl-empty {
+      padding: 4rem 0;
+      text-align: center;
+      color: rgba(255,255,255,.4);
+      font: 500 1.5rem/1.5 'Inter', sans-serif;
+    }
+
+    /* ---------- telefon ---------- */
+    @media (max-width: 640px) {
+      .pl-show { flex-wrap: wrap; gap: .6rem 1.4rem; }
+      .pl-show-time { min-width: 0; font-size: 1.4rem; }
+      .pl-track { gap: 1.4rem; padding: 1.4rem .4rem; }
+      .pl-track-time { min-width: 5rem; font-size: 1.4rem; }
+      .pl-track-cover { width: 6rem; height: 6rem; }
+      .pl-track-play { opacity: 1; transform: scale(1); width: 2.8rem; height: 2.8rem; }
+    }
+  </style>
+</head>
+
+<body class="pl-page">
+
+  <!-- HERO -->
+  <section class="pl-hero">
+    <div class="pl-hero-rings" aria-hidden="true"></div>
+    <div class="pl-hero-inner">
+      <h1 class="pl-hero-title">Lejátszási lista</h1>
+      <p class="pl-hero-desc">Mi szólt ma nálunk — műsorokkal, időpontokkal. Vidd az egeret egy dal fölé, és a zöld lejátszás gombbal hallgass bele egy részletbe.</p>
+    </div>
+  </section>
+
+  <!-- LISTA -->
+  <main class="pl-inner">
+    <div class="pl-list" id="pl-list"><div class="pl-empty">Betöltés…</div></div>
+  </main>
+
+  <!-- Közös footer -->
+  <div id="slam-footer-mount"></div>
+
+  <script src="slam-adatok.js"></script>
+  <script src="schedule-data.js"></script>
+  <script src="slam-nowplaying.js"></script>
+  <script>
+  (function () {
+    /* ============ BEÁLLÍTÁSOK ============ */
+    var LISTA_URL   = 'playlist.json';       /* a radio-sync.js írja */
+    var FRISSESSEGS  = 30000;                 /* lista lekérdezés */
+    var MAX_SOR     = 60;                     /* ennyi legfrissebb dal jelenik meg */
+    var PREVIEW_VOL = 0.8;
+
+    var listaEl = document.getElementById('pl-list');
+
+    /* ============ iTunes borító + előnézet (localStorage gyorsítótárral) ============ */
+    var CACHE_ELET = 1000 * 60 * 60 * 24 * 30;   /* 30 nap */
+    function cacheKey(artist, title) { return 'slam_it_' + (artist + '|' + title).toLowerCase(); }
+    function cacheRead(artist, title) {
+      try {
+        var v = JSON.parse(localStorage.getItem(cacheKey(artist, title)) || 'null');
+        if (v && Date.now() - v.t < CACHE_ELET) return v;
+      } catch (e) {}
+      return null;
+    }
+    function cacheWrite(artist, title, data) {
+      try { localStorage.setItem(cacheKey(artist, title), JSON.stringify(Object.assign({ t: Date.now() }, data))); } catch (e) {}
+    }
+
+    /* soronként, egyszerre egy kéréssel — hogy ne csapódjon le az iTunes */
+    var artQueue = [], artBusy = false;
+    function enqueueArt(fn) { artQueue.push(fn); if (!artBusy) drainArt(); }
+    function drainArt() {
+      var fn = artQueue.shift();
+      if (!fn) { artBusy = false; return; }
+      artBusy = true;
+      fn();
+      setTimeout(drainArt, 900);
+    }
+
+    function itunesLookup(artist, title, cb) {
+      var hit = cacheRead(artist, title);
+      if (hit && hit.done) { cb(hit); return; }
+      enqueueArt(function () {
+        fetch('https://itunes.apple.com/search?term=' + encodeURIComponent(artist + ' ' + title) + '&media=music&limit=1')
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            var r0 = j.results && j.results[0];
+            var data = {
+              done: true,
+              artwork: r0 ? (r0.artworkUrl100 || '').replace('100x100', '300x300') : '',
+              preview: r0 ? r0.previewUrl : ''
+            };
+            cacheWrite(artist, title, data);
+            cb(data);
+          })
+          .catch(function () { cb(null); });
+      });
+    }
+
+    /* ============ Előnézet lejátszása (a forrás teljes hosszában) ============ */
+    var previewAudio = new Audio();
+    previewAudio.volume = PREVIEW_VOL;
+    var playingRow = null;       /* .pl-track elem, ami most szól */
+    var playingKey = '';         /* artist|title — hogy újrarajzolás után is visszataláljunk */
+    var radioWasPlaying = false;
+
+    var ICON_PLAY  = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+    var ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+    function setPlayIcon(row, playing) {
+      var b = row && row.querySelector('.pl-track-play');
+      if (!b) return;
+      b.innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
+      b.setAttribute('aria-label', playing ? 'Előnézet szüneteltetése' : 'Előnézet lejátszása');
+    }
+
+    function rowKey(t) { return (t.artist + '|' + t.title).toLowerCase(); }
+
+    function stopPreview() {
+      previewAudio.pause();
+      previewAudio.removeAttribute('src');
+      if (playingRow) { playingRow.classList.remove('playing'); setPlayIcon(playingRow, false); }
+      playingRow = null;
+      playingKey = '';
+      /* élő adás folytatása, ha az előnézet előtt szólt */
+      if (radioWasPlaying && window.audio && window.audio.paused) {
+        window.audio.play().catch(function () {});
+      }
+      radioWasPlaying = false;
+    }
+
+    function startPreview(row, t) {
+      if (playingKey === rowKey(t) && !previewAudio.paused) return;
+      stopPreview();
+      /* az élő adás szünetel, amíg az előnézet szól */
+      if (window.audio && !window.audio.paused) {
+        radioWasPlaying = true;
+        window.audio.pause();
+      }
+      playingRow = row;
+      playingKey = rowKey(t);
+      row.classList.add('playing');
+      setPlayIcon(row, true);
+
+      function play(url) {
+        if (!url || playingKey !== rowKey(t)) return;
+        previewAudio.src = url;
+        previewAudio.currentTime = 0;
+        previewAudio.play().catch(function () {});
+      }
+
+      var hit = cacheRead(t.artist, t.title);
+      if (hit && hit.done) { play(hit.preview); return; }
+      itunesLookup(t.artist, t.title, function (data) {
+        if (data) play(data.preview);
+      });
+    }
+
+    previewAudio.addEventListener('ended', stopPreview);
+
+    /* ============ LISTA RAJZOLÁS ============ */
+    function toMins(t) {
+      var p = String(t || '0:0').split(':');
+      return (parseInt(p[0], 10) || 0) * 60 + (parseInt(p[1], 10) || 0);
+    }
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function nowMins() { var n = new Date(); return n.getHours() * 60 + n.getMinutes(); }
+
+    function todayShows() {
+      try {
+        if (typeof SLAM_SCHEDULE !== 'undefined' && SLAM_SCHEDULE.getShowsFor) {
+          return SLAM_SCHEDULE.getShowsFor(new Date()) || [];
+        }
+      } catch (e) {}
+      try {
+        var jd = new Date().getDay();
+        return (typeof SHOWS !== 'undefined' && SHOWS[jd === 0 ? 6 : jd - 1]) || [];
+      } catch (e) { return []; }
+    }
+
+    function render(data) {
+      var items = (data && data.items || []).slice(0, MAX_SOR);
+      var now = nowMins();
+
+      /* vegyes idővonal: műsorok (kezdési idővel) + dalok (játszási idővel), csökkenő sorrendben */
+      var rows = [];
+
+      todayShows().forEach(function (s) {
+        var st = toMins(s.time), en = toMins(s.end);
+        var crosses = en <= st;                       /* éjfélt átnyúló sáv */
+        /* Csak akkor jelenik meg a műsor, amikor ELINDULT — a még
+           nem kezdődött sávok nem generálódnak (a 00:00-kor induló
+           éjszakai sáv ma reggel már lement, azért az látszik). */
+        var started = crosses ? (now >= st || now < en) : (now >= st);
+        if (!started) return;
+        var live = crosses ? (now >= st || now < en) : (now >= st && now < en);
+        rows.push({ kind: 'show', key: st, sortShow: 1, st: st, en: en, crosses: crosses, name: s.name, live: live });
+      });
+
+      items.forEach(function (t, idx) {
+        rows.push({ kind: 'track', key: toMins(t.time), sortShow: 0, time: t.time, artist: t.artist, title: t.title, live: !!t.live, idx: idx });
+      });
+
+      rows.sort(function (a, b) {
+        if (b.key !== a.key) return b.key - a.key;
+        return b.sortShow - a.sortShow;                /* azonos percnél a műsorsor jöjjön előbb */
+      });
+
+      if (!rows.length) {
+        listaEl.innerHTML = '<div class="pl-empty">Még nincs adat mára — a lista az első eljátszott szám után megjelenik.</div>';
+        return;
+      }
+
+      var html = '';
+      rows.forEach(function (r) {
+        if (r.kind === 'show') {
+          var start = String(Math.floor(r.st / 60)).padStart(2, '0') + ':' + String(r.st % 60).padStart(2, '0');
+          var end = String(Math.floor(r.en / 60)).padStart(2, '0') + ':' + String(r.en % 60).padStart(2, '0');
+          html +=
+            '<div class="pl-show">' +
+              '<span class="pl-show-time">' + start + ' – ' + end + '</span>' +
+              '<span class="pl-show-name">' + esc(r.name) + '</span>' +
+            '</div>';
+        } else {
+          html +=
+            '<div class="pl-track" data-idx="' + r.idx + '"' + (r.live ? ' data-live="1"' : '') + '>' +
+              '<span class="pl-track-time">' + esc(r.time) + '</span>' +
+              '<span class="pl-cover-wrap">' +
+                '<span class="pl-track-cover"><span class="ph">♪</span></span>' +
+                '<button class="pl-track-play" type="button" aria-label="Előnézet lejátszása">' + ICON_PLAY + '</button>' +
+              '</span>' +
+              '<span class="pl-track-info">' +
+                '<span class="pl-track-title">' + esc(r.title) + '</span>' +
+                '<span class="pl-track-artist">' + esc(r.artist) + '</span>' +
+              '</span>' +
+            '</div>';
+        }
+      });
+      listaEl.innerHTML = html;
+
+      /* dalok bekötése: hover / kattintás + borítók lusta betöltése */
+      var trackEls = listaEl.querySelectorAll('.pl-track');
+      Array.prototype.forEach.call(trackEls, function (row) {
+        var t = items[parseInt(row.getAttribute('data-idx'), 10)];
+        if (!t) return;
+
+        /* éppen szóló sor jelzése (újrarajzolás után is) */
+        if (rowKey(t) === playingKey) { row.classList.add('playing'); playingRow = row; setPlayIcon(row, true); }
+
+        /* borító — gyorsítótárból azonnal, különben soronként lekérve */
+        var coverEl = row.querySelector('.pl-track-cover');
+        var hit = cacheRead(t.artist, t.title);
+        function setCover(url) {
+          if (!url) return;
+          var img = document.createElement('img');
+          img.alt = '';
+          img.onload = function () { img.classList.add('loaded'); coverEl.innerHTML = ''; coverEl.appendChild(img); };
+          img.src = url;
+        }
+        if (hit && hit.done) { if (hit.artwork) setCover(hit.artwork); }
+        else {
+          enqueueArt(function () {
+            var again = cacheRead(t.artist, t.title);
+            if (again && again.done) { if (again.artwork) setCover(again.artwork); return; }
+            itunesLookup(t.artist, t.title, function (d) { if (d && d.artwork) setCover(d.artwork); });
+          });
+        }
+
+        /* play gomb (asztali: hover-ra jelenik meg, érintőn mindig látszik):
+           ezzel indítható / állítható le az előnézet */
+        var btn = row.querySelector('.pl-track-play');
+        if (btn) btn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (playingKey === rowKey(t) && !previewAudio.paused) stopPreview();
+          else startPreview(row, t);
+        });
+      });
+
+    }
+
+    /* ============ LEKÉRDEZÉS + ÚJRATÖLTÉS ============ */
+    function betolt() {
+      /* a Vercel-oldalon ezt a /api/tarolo végpont szolgálja ki a Blob
+         tárolóból (oda a radio-sync.js relé tölti fel); helyi
+         fejlesztésnél a relé által írt statikus playlist.json a tartalék */
+      var igerek = (window.SLAM_ADATOK && SLAM_ADATOK.fajl)
+        ? SLAM_ADATOK.fajl('playlist', LISTA_URL).then(JSON.parse)
+        : fetch(LISTA_URL + '?t=' + Date.now(), { cache: 'no-store' })
+            .then(function (r) { return r.ok ? r.json() : null; });
+      return igerek
+        .then(function (j) { if (j) render(j); })
+        .catch(function () {});
+    }
+
+    betolt();
+    setInterval(betolt, FRISSESSEGS);
+    /* a műsoradat a szerverről jön — megérkezése után újrarajzoljuk,
+       hogy a műsorsorok és a kezdési idők pontosak legyenek */
+    if (typeof SLAM_SCHEDULE !== 'undefined' && SLAM_SCHEDULE.ready) {
+      SLAM_SCHEDULE.ready.then(betolt);
+    }
+  })();
+  </script>
+
+</body>
+</html>

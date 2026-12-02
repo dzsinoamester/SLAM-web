@@ -1,0 +1,2883 @@
+  <!doctype html>
+  <html lang="hu">
+  <head>
+    <meta name="sentry-trace" content="f42e6cf71dfe2524f22cec378e121ec3-f450bf987b821312-0" />
+    <meta name="baggage"
+      content="sentry-environment=production,sentry-release=2990d533ea606fe7cf76b0747debda9010611160,sentry-public_key=5e3edfbcbec4425f9d091b34b8e625d4,sentry-trace_id=f42e6cf71dfe2524f22cec378e121ec3,sentry-sampled=false" />
+    <script>
+      const f = window.fetch;
+      if (f) {
+        window._sentryFetchProxy = function (...a) { return f(...a) }
+        window.fetch = function (...a) { return window._sentryFetchProxy(...a) }
+      }
+    </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <script type="text/javascript" src="../imasdk.googleapis.com/js/sdkloader/f.txt"></script>
+
+
+    <link href="_app/immutable/assets/0.b9ef364e.css" rel="stylesheet">
+    <title>SLAM - WE. LOVE. MUSIC</title>
+    <link rel="shortcut icon" href="/img/01/logos.png">
+    <link rel="canonical" href="index.html">
+    <meta name="description" content="SLAM rádióállomás weboldala">
+      <meta property="og:title" content="SLAM! WE. LOVE. MUSIC">
+      <meta property="og:description" content="SLAM rádióállomás weboldala">
+      <meta property="twitter:title" content="SLAM">
+      <meta property="twitter:description" content="SLAM">
+      <meta property="twitter:image" content="https://slamradio.rf.gd/img/SLAM.png">
+    <link rel="stylesheet" href="_app/immutable/assets/slamcss-all.css?v=20261025a" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@600&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;700&display=swap">
+    <script src="_app/immutable/entry/slam-all.js?v=20261025a"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+
+<style id="slam-mobile-fixes">
+  /* ── MOBIL / TABLET: élő műsor kártya ──
+     • nincs DJ-fotó (üres .slam-live-art-wrap): a fölösleges üres terület nem foglal helyet
+     • telefon (keskeny): fotó fent, laposabb arányban, alatta a tartalom
+     • tablet (közepes): két oszlop — bal oldalt a fotó, jobb oldalt a tartalom,
+       így a kártya nem nyúlik óriásira és nincs üres kék terület */
+  @container livehero (max-width: 900px) {
+    .slam-live-hero .slam-live-card > .slam-live-art-wrap:empty { display: none; }
+    .slam-live-hero .slam-live-card { padding-top: 2.4rem; }
+    .slam-live-hero .slam-live-card > .slam-live-art-wrap:empty + .slam-live-right { padding-top: 1.6rem; }
+  }
+
+  /* telefon */
+  @container livehero (max-width: 559px) {
+    .slam-live-hero .slam-live-card > .slam-live-art-wrap { aspect-ratio: 5 / 4; max-height: 46vh; }
+  }
+
+  /* tablet */
+  @container livehero (min-width: 560px) and (max-width: 900px) {
+    .slam-live-hero .slam-live-card {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      column-gap: 2rem;
+      align-items: center;
+      padding: 2.2rem 2rem 0;
+    }
+    .slam-live-hero .slam-live-card > .slam-live-art-wrap {
+      grid-column: 1; grid-row: 1; align-self: end;
+      aspect-ratio: 534 / 618; max-height: none;
+      margin: 0; border-radius: 0;           /* a fotó a kártya aljára „áll” */
+    }
+    .slam-live-hero .slam-live-card > .slam-live-right {
+      grid-column: 2; grid-row: 1; align-self: center;
+      padding: 0 0 2.2rem;
+    }
+    .slam-live-hero .slam-live-card > .slam-live-art-wrap:empty + .slam-live-right { grid-column: 1 / -1; }
+    .slam-live-hero .slam-live-card .slam-live-show-title { font-size: 2.3rem; line-height: 1.12; }
+    .slam-live-hero .slam-live-card .slam-live-track { margin-top: 1.8rem; }
+  }
+</style>
+</head>
+
+  <body data-sveltekit-preload-code="hover">
+    <svelte-app style="display: contents"> <noscript><iframe
+          src="https://www.googletagmanager.com/ns.html?id=GTM-W93TXKZ5" height="0" width="0" title=""
+          style="display: none; visibility: hidden"></iframe></noscript>
+      
+      
+          <div class="hero"></div>
+
+  <!-- ══ TRENDING SLIDER — teljes oldalas, a menü alatt (referencia: Radio 538 hero-slider) ══
+    A diák a TRENDING cikkekből épülnek. Szöveg/kép/link cseréjéhez csak az
+    egyes <article class="slam-sl-slide"> blokkokat kell szerkeszteni. -->
+  <section class="slam-slider" id="slam-slider" aria-roledescription="carousel" aria-label="Kiemelt cikkek">
+    <div class="slam-sl-rings" aria-hidden="true"></div>
+
+    <!-- <article class="slam-sl-slide is-active" aria-roledescription="slide">
+      <div class="slam-sl-text">
+        <h2 class="slam-sl-title"><a href="artikelen/welovemusic-spotify.html">Hallgasd a legjobb SLAM-es kedvenceket a Spotifyon is!</a></h2>
+        <p class="slam-sl-desc">Kövesd a SLAM-es kedvenceket a Spotifyon is, és vidd magaddal a legjobb zenéket bárhová, ahová csak mész.</p>
+      </div>
+      <a class="slam-sl-img" href="artikelen/welovemusic-spotify.html" tabindex="-1" aria-hidden="true"><img src="/img/welovemusic-spotify-header.png" alt=""></a>
+    </article>
+
+    <article class="slam-sl-slide" aria-roledescription="slide">
+      <div class="slam-sl-text">
+        <h2 class="slam-sl-title"><a href="artikelen/hetifrissmegjelenések-20250822.html">Ezen a héten is hallhatsz friss, ropogós frissességeket!</a></h2>
+        <p class="slam-sl-desc">Ismerd meg a hét legfrissebb megjelenéseit! Kapcsold be a SLAM-et, és hallgasd az új zenéket elsőként.</p>
+      </div>
+      <a class="slam-sl-img" href="artikelen/hetifrissmegjelenések-20250822.html" tabindex="-1" aria-hidden="true"><img src="/img/newmusicupdatexdance-20250822-banner.png" alt=""></a>
+    </article>
+
+    <article class="slam-sl-slide" aria-roledescription="slide">
+      <div class="slam-sl-text">
+        <h2 class="slam-sl-title"><a href="artikelen/hetikedvencek-20250815.html">Lost Frequencies és a The Chainsmokers is alkotott neked egy újabb zenét ezen a héten!</a></h2>
+        <p class="slam-sl-desc">Lost Frequencies és a The Chainsmokers is új zenével jelentkezett ezen a héten. Nézd meg, mi került a heti kedvencek közé!</p>
+      </div>
+      <a class="slam-sl-img" href="artikelen/hetikedvencek-20250815.html" tabindex="-1" aria-hidden="true"><img src="/img/newmusicupdatexdance-20250815-banner.png" alt=""></a>
+    </article>
+
+    <article class="slam-sl-slide" aria-roledescription="slide">
+      <div class="slam-sl-text">
+        <h2 class="slam-sl-title"><a href="artikelen/ujabbkedvencek-20250808.html">Mau P és Armin van Buuren újabb slágerekkel jöttek neked!</a></h2>
+        <p class="slam-sl-desc">Mau P és Armin van Buuren is friss slágerekkel érkezett. Olvasd el, mi az, ami most a legjobban szól!</p>
+      </div>
+      <a class="slam-sl-img" href="artikelen/ujabbkedvencek-20250808.html" tabindex="-1" aria-hidden="true"><img src="/img/newmusicupdate-20250808-banner.png" alt=""></a>
+    </article>
+
+    <article class="slam-sl-slide" aria-roledescription="slide">
+      <div class="slam-sl-text">
+        <h2 class="slam-sl-title"><a href="artikelen/slamsummer101-2025.html">Ez volt a SLAM SUMMER 101!</a></h2>
+        <p class="slam-sl-desc">Nézz vissza a SLAM SUMMER 101 legjobb pillanataira!</p>
+      </div>
+      <a class="slam-sl-img" href="artikelen/slamsummer101-2025.html" tabindex="-1" aria-hidden="true"><img src="/img/summer101.png" alt=""></a>
+    </article>
+
+    <article class="slam-sl-slide" aria-roledescription="slide">
+      <div class="slam-sl-text">
+        <h2 class="slam-sl-title"><a href="artikelen/nyaronisslam.html">Hallgasd nyáron is a legnagyobb kedvenceket!</a></h2>
+        <p class="slam-sl-desc">Nyáron sem áll meg a zene: hallgasd a SLAM-et, és élvezd a legnagyobb kedvenceket!</p>
+      </div>
+      <a class="slam-sl-img" href="artikelen/nyaronisslam.html" tabindex="-1" aria-hidden="true"><img src="/img/újabbak a webhez/FEJLÉC-SUMMER.png" alt=""></a>
+    </article> -->
+
+    <button type="button" class="slam-sl-arrow slam-sl-prev" aria-label="Előző">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m15 4-8 8 8 8"/></svg>
+    </button>
+    <button type="button" class="slam-sl-arrow slam-sl-next" aria-label="Következő">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4 8 8-8 8"/></svg>
+    </button>
+    <div class="slam-sl-dots" role="tablist" aria-label="Diák"></div>
+  </section>
+
+  <style>
+  /* ── TRENDING SLIDER ──
+    Minden méret a slider saját méretéhez (cqw/cqh) van kötve; az arányok a
+    beküldött referencia-képből (2880×1316) mért értékek. */
+  .slam-slider {
+    position: relative; isolation: isolate; overflow: hidden;
+    container-type: size; container-name: slamsl;
+    width: 100%;
+    height: calc(100svh - var(--slam-sl-top, var(--slam-nav-h, 6.6rem)));
+    min-height: 520px;
+    background: #0260f0;
+    color: #fff;
+    font-family: 'Outfit', 'Inter', var(--font-primary, sans-serif);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .slam-slider *, .slam-slider *::before, .slam-slider *::after { box-sizing: border-box; }
+
+  /* koncentrikus gyűrűk + lágy fehér ragyogás a bal-felső sarokban */
+  .slam-sl-rings {
+    position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none;
+    width: 30cqw; aspect-ratio: 1 / 1; transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle closest-side,
+      #1c7cf6 0 40.84%, #1b6bd2 40.84% 61.71%, #155bb4 61.71% 80.63%, #13488c 80.63% 100%);
+    box-shadow: 0 0 17cqw rgba(255, 255, 255, .55);
+  }
+
+  .slam-sl-slide {
+    position: absolute; inset: 0; z-index: 1;
+    display: flex; align-items: center;
+    opacity: 0; visibility: hidden;
+    transition: opacity .7s ease, visibility 0s linear .7s;
+  }
+  .slam-sl-slide.is-active { opacity: 1; visibility: visible; transition-delay: 0s; }
+
+  /* szöveg: cím balra, leírás középre igazítva (mint a referencián) */
+  .slam-sl-text {
+    position: relative; z-index: 2;
+    flex: 1 1 0; min-width: 0;
+    padding: 0 2.2cqw 0 7.1cqw; margin-top: 2cqh;
+    opacity: 0; transform: translateX(-3cqw);
+    transition: opacity .7s ease .12s, transform .9s cubic-bezier(.2,.7,.2,1) .12s;
+  }
+  .slam-sl-slide.is-active .slam-sl-text { opacity: 1; transform: none; }
+  .slam-slider .slam-sl-title {
+    margin: 0; padding: 0; text-align: left;
+    font: 700 clamp(26px, 3.15cqw, 104px)/1.12 'Outfit', 'Inter', sans-serif;
+    letter-spacing: -.025em; text-transform: none; color: #fff;
+    text-shadow: 0 .22cqw .4cqw rgba(0, 28, 110, .5);
+  }
+  .slam-slider .slam-sl-title a { color: inherit; text-decoration: none; }
+  .slam-slider .slam-sl-desc {
+    margin: 3cqw 0 0; padding: 0; text-align: center;
+    font: 300 clamp(15px, 1.5cqw, 42px)/1.3 'Outfit', 'Inter', sans-serif;
+    color: #fff;
+    text-shadow: 0 .12cqw .35cqw rgba(0, 28, 110, .4);
+  }
+
+  /* kép: bal oldalt teljesen lekerekített "pirula", jobbra kifut a képernyőből */
+  .slam-sl-img {
+    position: relative; flex: none; display: block; overflow: hidden;
+    width: min(53cqw, 116.1cqh); aspect-ratio: 16 / 9;
+    margin: 2cqh 0 0 auto;
+    border-radius: 9999px 0 0 9999px;
+    background: #000;
+    /* drop shadow / ragyogás a kép alatt */
+    box-shadow: 0 1.2cqw 1.9cqw rgba(255, 255, 255, .38), 0 .3cqw .9cqw rgba(255, 255, 255, .18);
+    opacity: 0; transform: translateX(8cqw);
+    transition: opacity .7s ease .05s, transform 1s cubic-bezier(.2,.7,.2,1) .05s;
+  }
+  .slam-sl-slide.is-active .slam-sl-img { opacity: 1; transform: none; }
+  .slam-sl-img img {
+    display: block; width: 100%; height: 100%; object-fit: cover;
+    transition: transform .8s cubic-bezier(.2,.7,.2,1);
+  }
+  @media (hover: hover) { .slam-sl-img:hover img { transform: scale(1.05); } }
+  /* üveges belső fény: világos perem a tetején és a görbe mentén */
+  .slam-sl-img::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+    box-shadow: inset 0 .55cqw 1cqw rgba(255, 255, 255, .42), inset 0 0 1.2cqw rgba(255, 255, 255, .22);
+  }
+
+  /* nyilak: üveges-fényes zöld gombok */
+  .slam-sl-arrow {
+    position: absolute; z-index: 6; top: 50%;
+    width: max(44px, 3.125cqw); height: max(44px, 3.125cqw);
+    margin: 0; padding: 0; transform: translateY(-50%);
+    display: flex; align-items: center; justify-content: center;
+    border: 0; border-radius: 50%; cursor: pointer; color: #fff;
+    background: #11e281;
+    box-shadow:
+      inset 0 .2cqw .3cqw rgba(255, 255, 255, .6),
+      0 .45cqw .9cqw rgba(0, 40, 125, .45),
+      0 0 .6cqw rgba(255, 255, 255, .3);
+    transition: transform .2s ease, filter .2s ease;
+  }
+  .slam-sl-arrow svg { width: 34%; height: 34%; filter: drop-shadow(0 1px 2px rgba(0, 60, 40, .35)); }
+  .slam-sl-prev { left: 1.3cqw; }
+  .slam-sl-next { right: 1.45cqw; }
+  .slam-sl-arrow:hover { filter: brightness(1.08); transform: translateY(-50%) scale(1.07); }
+  .slam-sl-arrow:active { transform: translateY(-50%) scale(.94); }
+  .slam-sl-arrow:focus-visible, .slam-sl-dot:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+  /* jelző-pirulák: üveges, jobb felül */
+  .slam-sl-dots {
+    position: absolute; z-index: 6; top: 10.6cqh; right: 4.6cqw;
+    display: flex; gap: .45cqw;
+  }
+  .slam-sl-dot {
+    position: relative; margin: 0; padding: 0; cursor: pointer;
+    width: max(24px, 3.47cqw); height: max(9px, .69cqw);
+    border-radius: 999px; color: transparent; font-size: 0;
+    background: rgba(255, 255, 255, .17);
+    border: 1px solid rgba(255, 255, 255, .38);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, .35), 0 .35cqw .75cqw rgba(255, 255, 255, .26);
+    transition: background .3s ease, border-color .3s ease;
+  }
+  .slam-sl-dot::before { content: ''; position: absolute; inset: -10px -3px; } /* nagyobb kattintható terület */
+  .slam-sl-dot[aria-selected="true"] {
+    background: #0cbba2; border-color: rgba(255, 255, 255, .28);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, .3), 0 .35cqw .75cqw rgba(255, 255, 255, .26);
+  }
+
+  /* keskeny/álló nézet: kép fent, szöveg alatta, nyilak alul */
+  @container slamsl (max-width: 820px) {
+    .slam-sl-rings { width: 62cqw; box-shadow: 0 0 30cqw rgba(255, 255, 255, .5); }
+    /* a tartalom (kép + cím + leírás) függőlegesen középre kerül, nem a tetejére tapad;
+      alul a nyilak sávja marad szabadon (nyíl: 2.4rem + 46px) */
+    .slam-sl-slide { flex-direction: column; align-items: stretch; justify-content: center; padding: 4.5rem 0 calc(2.4rem + 46px + 1.2rem); }
+    .slam-sl-img { order: 1; width: 90cqw; margin: 0 0 0 auto; box-shadow: 0 3cqw 5cqw rgba(255, 255, 255, .34); }
+    .slam-sl-img::after { box-shadow: inset 0 1.6cqw 2.6cqw rgba(255, 255, 255, .4), inset 0 0 3cqw rgba(255, 255, 255, .2); }
+    .slam-sl-text { order: 2; flex: none; margin: 5cqh 0 0; padding: 0 7cqw; }
+    .slam-slider .slam-sl-title { text-align: center; font-size: clamp(22px, 7cqw, 40px); }
+    .slam-slider .slam-sl-desc { margin-top: 3.5cqh; font-size: clamp(14px, 3.9cqw, 18px); }
+    .slam-sl-arrow { top: auto; bottom: 2.4rem; width: 46px; height: 46px; transform: none; }
+    .slam-sl-arrow:hover { transform: scale(1.07); }
+    .slam-sl-arrow:active { transform: scale(.94); }
+    .slam-sl-prev { left: 6cqw; }
+    .slam-sl-next { right: 6cqw; }
+    /* pöttyök alul, a két nyíl között (a nyíl közepével egy vonalban) */
+    .slam-sl-dots { top: auto; bottom: calc(2.4rem + 18.5px); right: auto; left: 50%; transform: translateX(-50%); gap: 6px; }
+    .slam-sl-dot { width: 26px; height: 9px; }
+    .slam-slider { min-height: 600px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .slam-sl-slide, .slam-sl-text, .slam-sl-img, .slam-sl-img img { transition: none !important; transform: none !important; }
+  }
+  </style>
+
+  <script>
+  (function () {
+    var root = document.getElementById('slam-slider');
+    if (!root) return;
+    var dotsWrap = root.querySelector('.slam-sl-dots');
+    var DELAY = 7000, idx = 0, timer = null, hover = false;
+    var slides = [], dots = [];
+
+    function go(n) {
+      if (!slides.length) return;
+      idx = (n + slides.length) % slides.length;
+      slides.forEach(function (s, i) {
+        var on = i === idx;
+        s.classList.toggle('is-active', on);
+        s.setAttribute('aria-hidden', on ? 'false' : 'true');
+        if (on) s.removeAttribute('inert'); else s.setAttribute('inert', '');
+        if (dots[i]) dots[i].setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+    }
+    function restart() {
+      clearInterval(timer);
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      timer = setInterval(function () { if (!hover && !document.hidden) go(idx + 1); }, DELAY);
+    }
+    /* a diák (<article class="slam-sl-slide">) számától és tartalmától
+      függetlenül újraépíthető — ezt hívja meg a JSONBin-betöltő is, miután
+      lecserélte a diákat, hogy a dot-ok/idx/timer szinkronban maradjanak */
+    function rebuild() {
+      slides = [].slice.call(root.querySelectorAll('.slam-sl-slide'));
+      dotsWrap.innerHTML = '';
+      dots = slides.map(function (s, i) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'slam-sl-dot'; b.setAttribute('role', 'tab');
+        b.setAttribute('aria-label', (i + 1) + '. dia');
+        b.addEventListener('click', function () { go(i); restart(); });
+        dotsWrap.appendChild(b);
+        return b;
+      });
+      idx = 0;
+      go(0);
+      restart();
+    }
+
+    root.querySelector('.slam-sl-prev').addEventListener('click', function () { go(idx - 1); restart(); });
+    root.querySelector('.slam-sl-next').addEventListener('click', function () { go(idx + 1); restart(); });
+    root.addEventListener('mouseenter', function () { hover = true; });
+    root.addEventListener('mouseleave', function () { hover = false; });
+    root.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') { go(idx - 1); restart(); }
+      else if (e.key === 'ArrowRight') { go(idx + 1); restart(); }
+    });
+    var x0 = null;
+    root.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    root.addEventListener('touchend', function (e) {
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 50) { go(idx + (dx < 0 ? 1 : -1)); restart(); }
+    }, { passive: true });
+
+    /* teljes szélesség (a tartalom paddingjéből kilépve) + a menü tényleges magassága */
+    function fit() {
+      root.style.width = ''; root.style.marginLeft = '';
+      var left = root.getBoundingClientRect().left;
+      root.style.width = document.documentElement.clientWidth + 'px';
+      root.style.marginLeft = (-left) + 'px';
+      var hdr = document.getElementById('slam-custom-header');
+      var h = hdr ? hdr.getBoundingClientRect().height : 0;
+      if (h > 0) root.style.setProperty('--slam-sl-top', h + 'px');
+    }
+    fit();
+    window.addEventListener('resize', fit);
+    window.addEventListener('load', fit);
+    setTimeout(fit, 300); setTimeout(fit, 1200);
+
+    rebuild();
+    window.__slamSliderRebuild = rebuild; /* a JSONBin-betöltő ezt hívja meg a diák cseréje után */
+  })();
+  </script>
+
+
+  <!-- ══ LIVE HERO (musorrend.html-ről átemelve) + PROGRAMMERING ══ -->
+  <!-- ÚJ, KÉK KINÉZET: a beküldött referencia-kép (ASOT BY WEEKENDER)
+    alapján — a régi, kétosztatú fekete kártya helyett tömör kék
+    háttér, koncentrikus gyűrű-dísz, a DJ-fotó a bal oldalon,
+    fent play-gomb + idősáv-pill, alatta nagy cím, majd egy
+    "MOST SZÓL" pirula a (jelenleg statikus) szám-adatokkal,
+    és jobb alul egy PLAYLIST gomb a régi "következik" blokk helyén. -->
+  <div class="slam-live-hero" id="live-hero">
+    <div class="slam-live-card">
+
+      <!-- koncentrikus gyűrű-dísz a bal-felső sarokban -->
+      <div class="slam-live-rings" aria-hidden="true"></div>
+
+      <!-- ÉLŐBEN jelvény (a referencián nem szerepel, de funkcionálisan
+        hasznos marad — finoman, jobb felül) -->
+      <span class="slam-live-badge" id="live-hero-badge">
+        <span class="slam-live-badge-dot"></span>
+        Élőben
+      </span>
+
+      <!-- DJ-fotó / monogram, a kártya bal szélén -->
+      <div class="slam-live-art-wrap" id="live-hero-art"></div>
+
+      <!-- tartalom: play + idősáv, cím, "most szól" pirula, playlist -->
+      <div class="slam-live-right">
+        <div class="slam-live-eyebrow">
+          <button type="button" class="slam-live-play" id="live-hero-play" aria-label="Lejátszás / szünet">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg>
+          </button>
+          <span class="slam-live-eyebrow-label">Most szól</span>
+          <span class="slam-live-time-pill" id="live-hero-duration"></span>
+        </div>
+
+        <h2 class="slam-live-show-title" id="live-hero-show" aria-live="polite">SLAM Non-Stop</h2>
+
+        <div class="slam-live-dj-row" id="live-hero-dj-row">
+          <div class="slam-live-dj-avatar" id="live-hero-dj-avatar">S</div>
+          <span class="slam-live-dj-name" id="live-hero-dj"></span>
+        </div>
+
+        <div class="slam-live-sep"></div>
+
+        <!-- "MOST SZÓL" pirula: a mostszol.txt-ből frissül (PlayIt Live
+             NowPlaying > TextFile cél írja), a slam-all.js kezeli -->
+        <div class="slam-live-track">
+          <span class="slam-live-track-label">Most<br>szól</span>
+          <div class="slam-live-track-art" id="live-hero-track-art">
+            <img src="/img/01/logos.png" alt="">
+          </div>
+          <div class="slam-live-track-info">
+            <span class="slam-live-track-title" id="live-hero-track-title">Zene címe</span>
+            <span class="slam-live-track-artist" id="live-hero-track-artist">Zene előadója</span>
+          </div>
+        </div>
+
+        <div class="slam-live-bottom">
+          <div class="slam-live-next-block" id="live-hero-next">
+            <span class="slam-live-next-label">Következik</span>
+            <div class="slam-live-next-info">
+              <span class="slam-live-next-name" id="live-hero-next-name"></span>
+              <span class="slam-live-next-time" id="live-hero-next-meta"></span>
+            </div>
+          </div>
+          <a class="slam-live-more" href="playlist.html">
+            Playlist
+            <span class="slam-live-more-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"></path></svg>
+            </span>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <style>
+  /* ── HÁTTÉR FEKETE ── */
+
+    body{
+        /* background-image: url('img/01/bg.jpg');
+        background-repeat: no-repeat;
+        background-size: cover; */
+    }
+  /* ── PROGRAMMERING szekció ── */
+  /* ── pontosan a TRENDING szekció (.header/.padded.svelte-15jgfdb)
+    gutterjával megegyező vízszintes margó, hogy a hero és a
+    programmering kártyák ne lógjanak ki a tartalom paddingjéből ── */
+  .slam-live-hero,
+  .slam-prog-wrap {
+    padding-left: 2rem;
+    padding-right: 2rem;
+    box-sizing: border-box;
+  }
+  @media (min-width: 700.02px) {
+    .slam-live-hero,
+    .slam-prog-wrap {
+      padding-left: 3.2rem;
+      padding-right: 3.2rem;
+    }
+  }
+
+  /* ── LIVE HERO: a kártya teljesen középen, két oldalt egyforma térközzel.
+    A referencia-képen (1900px széles nézet) a kártya 1236px széles, bal és
+    jobb oldalt ~333px üres tér → a nézet 65%-a, 17,5%-os oldali térköz.
+    A térközt a .slam-live-hero paddingja adja (nem a kártya width-je), mert
+    a kártya méretezése (--u = 100cqw/1440) a hero tartalom-szélességéből
+    számolódik — így minden belső elem arányosan skálázódik.
+    Keskenyebb nézeten visszavált a szokásos gutterre, hogy a kártya ne
+    zsugorodjon túl kicsire. */
+  .slam-live-hero {
+    margin-left: auto;
+    margin-right: auto;
+  }
+  @media (min-width: 1100px) {
+    .slam-live-hero {
+      padding-left: 17.5%;
+      padding-right: 17.5%;
+    }
+  }
+
+  .slam-prog-wrap { margin: 3.6rem 0 1.6rem; }
+  .slam-prog-header {
+    display: flex; align-items: baseline;
+    justify-content: space-between; margin-bottom: 1.8rem;
+  }
+  .slam-prog-overzicht {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    padding: .6rem 1.4rem;
+    font: 900 1.6rem/1.5 'Satoshi', var(--font-primary,sans-serif);
+    text-transform: uppercase;
+    letter-spacing: .02em;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 100px;
+    transition: background-color .25s ease, transform .2s ease;
+  }
+  .slam-prog-overzicht:hover {
+    text-decoration: none;
+    background-color: rgba(255, 255, 255, .12);
+    transform: translateY(-1px);
+  }
+  .slam-prog-title {
+    font: 800 2rem/1 var(--font-hackney, var(--font-primary,sans-serif));
+    color: #fff; letter-spacing: .01em; margin: 0;
+  }
+
+  .slam-prog-track {
+    display: flex; gap: 1.2rem;
+    overflow-x: auto; scroll-snap-type: x mandatory;
+    scrollbar-width: none; padding-bottom: .4rem; cursor: grab;
+  }
+  .slam-prog-track::-webkit-scrollbar { display: none; }
+  .slam-prog-track.grabbing { cursor: grabbing; }
+
+  /* kártya — kerekített téglalap, kék→türkiz gradiens háttér, bal-fent idő-badge,
+    show-név alatta, opcionális fotó a kártya alján, jobb-fent élő-badge.
+    --pch = a kártya magassága; minden elem ebből van kiszámolva (calc). */
+  .slam-prog-track { align-items: center; padding-top: 1rem; gap: 1.5rem; }
+
+  /* Inter Black a műsornévhez és az ÉLŐBEN jelzéshez */
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@900&display=swap');
+
+  .slam-prog-card2 {
+    /* --pch = a kártya magassága; 444px-nél a kártya pontosan 347 x 444px
+      (444 * 0.78 = 346.32 ≈ 347), kisebb kijelzőn arányosan zsugorodik */
+    --pch: calc(clamp(200px, 21vw, 444px) * var(--slam-k, 1));
+    position: relative; flex-shrink: 0; display: block;
+    width: calc(var(--pch) * 0.78); height: var(--pch);
+    border-radius: calc(var(--pch) * 0.018);
+    overflow: hidden; box-sizing: border-box;
+    background-image: url('./img/01/alt.png');
+    background-size: cover;
+    background-position-x: center;
+    /* background: linear-gradient(165deg, #0260F0 40%, #11E281 120%); */
+    text-decoration: none; scroll-snap-align: start;
+    transition: transform .3s cubic-bezier(.16,1,.3,1);
+  }
+  .slam-prog-card2:hover { transform: translateY(-4px); }
+
+  .slam-prog-card2-photo {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    width: 100%; height: 64%; object-fit: cover; object-position: top center;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 20%);
+    mask-image: linear-gradient(to bottom, transparent 0%, black 20%);
+  }
+
+  /* időpont — Agootack Regular, 24px @347x444, mögötte lekerekített
+    sötétkék pill, azon egy kis FEHÉR drop shadow */
+  .slam-prog-card2-time {
+    position: absolute; left: calc(var(--pch) * 0.034); top: calc(var(--pch) * 0.03);
+    z-index: 2;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: rgba(4,40,110,.6);
+    color: #fff;
+    font: 400 calc(var(--pch) * 0.0541)/1 agootack, var(--font-primary,sans-serif);
+    padding: calc(var(--pch) * 0.022) calc(var(--pch) * 0.045);
+    border-radius: 100px; white-space: nowrap; text-align: center;
+    box-shadow: 0 2px 6px rgba(255,255,255,.35);
+  }
+  .slam-prog-card2-time .t {
+    display: inline-block;
+    transform: translate(0px, 4px); /* ide jön a nudge */
+    text-shadow: 0 calc(var(--pch) * 0.007) calc(var(--pch) * 0.016) rgba(0, 0, 0, .4);
+  }
+
+
+  /* ÉLŐBEN jelzés — Inter Black, 13px @347x444, minimális drop shadow */
+  .slam-prog-card2-live {
+    position: absolute; right: calc(var(--pch) * 0.034); top: calc(var(--pch) * 0.023);
+    z-index: 2;
+    background: var(--brand-secondary,#27dc54); color: #06210f;
+    font: 900 calc(var(--pch) * 0.0293)/1 'Inter', var(--font-primary,sans-serif);
+    letter-spacing: .03em; text-transform: uppercase;
+    text-align: center;
+    /* pontos középre igazítás (vízszintesen és függőlegesen is):
+      · vízszintes: a letter-spacing az utolsó betű UTÁN is hagy .03em
+        üres helyet, ezért a jobb padding pont ennyivel kisebb, így a
+        betűk (nem a doboz) esnek középre
+      · függőleges: a betű-sor a betűtípus ascent/descent értékei miatt
+        magasabban ül a dobozban — ezt a tartalék (lásd lentebb, @supports)
+        a nagybetű-magasságra vágással oldja meg, ahol a böngésző tudja;
+        máshol egy .127em-es, mért eltolás (padding-top/bottom) pótolja */
+    padding: calc(var(--pch) * 0.02 + .127em) calc(var(--pch) * 0.045 - .03em) calc(var(--pch) * 0.02 - .127em) calc(var(--pch) * 0.045);
+    border-radius: 100px; white-space: nowrap;
+    box-shadow: 0 1px 3px rgba(0,0,0,.25);
+  }
+  @supports (text-box: trim-both cap alphabetic) {
+    .slam-prog-card2-live {
+      /* a sor felső széle a nagybetű tetejéig, az alsó az alapvonalig
+        vágódik → a felirat a padding-ek között PONTOSAN középen áll,
+        betűtípustól függetlenül. A (1em − 1cap)/2 visszaadja a levágott
+        részt, így a jelvény magassága pixelre ugyanakkora marad. */
+      text-box: trim-both cap alphabetic;
+      padding-top: calc(var(--pch) * 0.02 + (1em - 1cap) / 2);
+      padding-bottom: calc(var(--pch) * 0.02 + (1em - 1cap) / 2);
+    }
+  }
+
+  /* műsornév — Inter Black, 32px @347x444, minimális drop shadow */
+  .slam-prog-card2-name {
+    position: absolute; z-index: 2;
+    left: calc(var(--pch) * 0.047); right: calc(var(--pch) * 0.047);
+    top: calc(var(--pch) * 0.17);
+    color: #fff; text-transform: uppercase;
+    font: 900 calc(var(--pch) * 0.0721)/1.08 'Inter', var(--font-hackney,sans-serif);
+    text-shadow: 0 1px 3px rgba(0,0,0,.25);
+    overflow: hidden; text-overflow: ellipsis;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
+
+  /* napelválasztó — ugyanakkora, mint a műsor-kártyák, sima kék háttérrel,
+    közepén (nem csak felül) a nap 2-betűs rövidítésével */
+  .slam-prog-daysep2 {
+    --pch: calc(clamp(200px, 21vw, 444px) * var(--slam-k, 1));
+    flex-shrink: 0; box-sizing: border-box;
+    width: calc(var(--pch) * 0.2545); height: var(--pch);
+    border-radius: calc(var(--pch) * 0.018);
+    background: #0645a8;
+    display: flex; align-items:flex-start; justify-content: center;
+    padding-top: 70px;
+    scroll-snap-align: start;
+    f
+  }
+  .slam-prog-daysep2 span {
+    color: #fff; text-transform: uppercase;
+    font: 800 clamp(3.0rem,1.7vw,1.6rem)/1 var(--font-hackney,sans-serif);
+  }
+
+  /* ── kocsi (track + nyíl-gombok) ── */
+  .slam-prog-carousel { position: relative; }
+
+  .slam-prog-arrow {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    z-index: 3;
+    display: flex; align-items: center; justify-content: center;
+    width: 4rem; height: 4rem;
+    border-radius: 50%; border: none; cursor: pointer;
+    color: #fff;
+    background: #11e281;
+    font-size: 4rem; /* az em-alapú árnyékok a gomb méretéhez igazodnak */
+    box-shadow:
+      inset 0 .064em .096em rgba(255, 255, 255, .6),
+      0 .144em .288em rgba(0, 40, 125, .45),
+      0 0 .192em rgba(255, 255, 255, .3);
+    transition: transform .2s ease, filter .2s ease, opacity .2s ease;
+  }
+  .slam-prog-arrow svg { width: 34%; height: 34%; filter: drop-shadow(0 1px 2px rgba(0, 60, 40, .35)); }
+  .slam-prog-arrow.prev { left: -1.4rem; }
+  .slam-prog-arrow.next { right: -1.4rem; }
+  .slam-prog-arrow:hover { filter: brightness(1.08); transform: translateY(-50%) scale(1.07); }
+  .slam-prog-arrow:active { transform: translateY(-50%) scale(.94); }
+  .slam-prog-arrow:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  .slam-prog-arrow:disabled,
+  .slam-prog-arrow[hidden] { opacity: 0; pointer-events: none; }
+
+  @media (max-width: 900px) {
+    .slam-prog-arrow { display: none; }
+  }
+
+  /* ── ÁLLOMÁSOK / Műsorok szekciók — ugyanaz a "kép-teli kártya, lent
+    átfedő felirat, kör alakú nyíl-gombok" minta, mint a PROGRAM kocsinál,
+    csak a meglévő Swiper-jelölésre ráépítve (nincs Swiper.js-függőség) ── */
+  .slam-swim-carousel { position: relative; }
+
+  .slam-swim-arrow {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    z-index: 3;
+    display: flex; align-items: center; justify-content: center;
+    width: 4rem; height: 4rem;
+    border-radius: 50%; border: none; cursor: pointer;
+    color: #fff;
+    background: #0260f0;
+    font-size: 4rem; /* az em-alapú árnyékok a gomb méretéhez igazodnak */
+    box-shadow:
+      inset 0 .064em .096em rgba(255, 255, 255, .6),
+      0 .144em .288em rgba(0, 40, 125, .45),
+      0 0 .192em rgba(255, 255, 255, .3);
+    transition: transform .2s ease, filter .2s ease, opacity .2s ease;
+  }
+  .slam-swim-arrow svg { width: 34%; height: 34%; filter: drop-shadow(0 1px 2px rgba(0, 20, 80, .35)); }
+  /* A .slam-swim-carousel a TELJES szekció-szélességet kitölti (a kártyák
+    3.2rem-mel beljebb kezdődnek), a szekciót viszont overflow-x:hidden
+    vágja — ezért a régi -1.4rem miatt a nyíl fele kilógott és levágódott.
+    1.8rem = 3.2rem (kártya-margó) − 1.4rem: pontosan ugyanoda esik, mint
+    a PROGRAM nyilai, de teljesen a szekción belül marad. */
+  .slam-swim-arrow.prev { left: 1.8rem; }
+  .slam-swim-arrow.next { right: 1.8rem; }
+  .slam-swim-arrow:hover { filter: brightness(1.08); transform: translateY(-50%) scale(1.07); }
+  .slam-swim-arrow:active { transform: translateY(-50%) scale(.94); }
+  .slam-swim-arrow:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  .slam-swim-arrow:disabled,
+  .slam-swim-arrow[hidden] { opacity: 0; pointer-events: none; }
+  @media (max-width: 900px) {
+    .slam-swim-arrow { display: none; }
+  }
+
+  /* natív görgetősáv elrejtése maszkolással — ez böngésző-függetlenül működik,
+    ellentétben a scrollbar-width/-webkit-scrollbar szabályokkal, amiket egyes
+    böngészők (pl. "mindig látszó sáv" rendszerbeállítás mellett) figyelmen
+    kívül hagynak: a .swiper-wrapper lejjebb nyúlik a saját sávjával együtt,
+    a .swiper pedig overflow:hidden-nel levágja azt a részt */
+  .carousel-section.svelte-ywik3x .swiper.svelte-ywik3x {
+    overflow: hidden;
+  }
+  .carousel-section.svelte-ywik3x .swiper-wrapper {
+    padding-bottom: 2.4rem !important;
+    margin-bottom: -2.4rem !important;
+  }
+
+  /* PONTOSAN ugyanaz a méret-képlet, mint a PROGRAM kártyáknál
+    (--pch: clamp(200px,21vw,444px); szélesség = --pch * 0.78) —
+    így ez a két sor mindig pixelre ugyanakkora lesz, mint a PROGRAM */
+  .slam-swim-carousel { --pch: calc(clamp(200px, 21vw, 444px) * var(--slam-k, 1)); }
+  .slam-swim-carousel .swiper-wrapper { gap: 1.6rem; }
+  .slam-swim-carousel .swiper-slide.svelte-ywik3x {
+    flex: 0 0 auto; width: calc(var(--pch) * 0.78);
+  }
+
+  /* ÁLLOMÁSOK kártya — kép teli kitöltés + lent átfedő felirat */
+  .slam-swim-carousel .theme-channel.svelte-1i8lkzp {
+    position: relative; display: block;
+    width: calc(var(--pch) * 0.78); height: var(--pch);
+    overflow: hidden; border-radius: 1.2rem;
+  }
+  .slam-swim-carousel .theme-channel.svelte-1i8lkzp > a {
+    display: block; width: 100%; height: 100%;
+  }
+  .slam-swim-carousel .theme-channel.svelte-1i8lkzp .image.svelte-1i8lkzp {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    -o-object-fit: cover; object-fit: cover; border-radius: 0;
+  }
+  .slam-swim-carousel .theme-channel-title {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: 1.6rem 1.4rem;
+    color: #fff; font-weight: 800; text-transform: uppercase;
+    text-align: left;
+    font-size: 2rem; line-height: 1.15;
+    background: linear-gradient(to top, rgba(0,0,0,.72), rgba(0,0,0,0) 65%);
+    pointer-events: none;
+  }
+
+  /* Műsorok kártya — ugyanaz a minta, a cím felkerül a kép fölé */
+  .slam-swim-carousel .program-teaser.svelte-2ssfne {
+    position: relative; display: block;
+    width: calc(var(--pch) * 0.78); height: var(--pch);
+    overflow: hidden; border-radius: 1.2rem;
+    padding: 0; border: none; background: none; gap: 0;
+  }
+  .slam-swim-carousel .program-teaser.svelte-2ssfne .image.svelte-2ssfne {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    aspect-ratio: auto; -o-object-fit: cover; object-fit: cover; border-radius: 0;
+  }
+  .slam-swim-carousel .program-teaser.svelte-2ssfne .title.svelte-2ssfne {
+    position: absolute; left: 0; right: 0; bottom: 0; margin: 0;
+    padding: 1.6rem 1.4rem;
+    color: #fff; font-weight: 800; text-transform: uppercase;
+    font-size: 1.9rem; line-height: 1.15;
+    background: linear-gradient(to top, rgba(0,0,0,.75), rgba(0,0,0,0) 65%);
+  }
+  .slam-swim-carousel .program-teaser.svelte-2ssfne .subtitle.svelte-2ssfne { display: none; }
+
+  /* DJ-kártya — ugyanaz a stadion-forma és felirat-stílus, mint az
+    ÁLLOMÁSOK / Műsorok kártyáknál (--pch alapú szélesség/magasság,
+    uppercase, félkövér, lent átfedő felirat), a meglévő .dj-teaser
+    szerkezetére (kép + gradient + name) ráépítve */
+  .slam-swim-carousel .dj-teaser.svelte-6faf97 {
+    position: relative; display: block;
+    width: calc(var(--pch) * 0.78); height: var(--pch);
+    overflow: hidden; border-radius: 1.2rem;
+  }
+  .slam-swim-carousel .dj-teaser.svelte-6faf97 .image.svelte-6faf97 {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    aspect-ratio: auto; -o-object-fit: cover; object-fit: cover;
+    border-radius: 0;
+  }
+  .slam-swim-carousel .dj-teaser.svelte-6faf97 .gradient.svelte-6faf97 {
+    padding: 1.6rem 1.4rem;
+    background: linear-gradient(to top, rgba(0,0,0,.75), rgba(0,0,0,0) 65%);
+  }
+  .slam-swim-carousel .dj-teaser.svelte-6faf97 .name.svelte-6faf97 {
+    color: #fff; font-weight: 800; text-transform: uppercase;
+    font-size: 1.9rem; line-height: 1.15;
+  }
+
+  /* ── MŰSORVEZETŐK kártya — teljes kártyát kitöltő fotó kék háttéren,
+    a név nagy, fehér betűkkel bal alul, a fotóra fedve. A méret a kocsi
+    többi kártyájával azonos (--pch), a betű ebből arányosan számolódik. ── */
+  .slam-swim-carousel .slam-host-card {
+    position: relative; isolation: isolate; display: block; box-sizing: border-box;
+    width: 100%; height: var(--pch);
+    overflow: hidden; border-radius: calc(var(--pch) * 0.03);
+    background: radial-gradient(120% 90% at 50% 0%, #0a55c9 0%, #0645a8 60%, #053b92 100%);
+    box-shadow: 0 20px 44px -20px rgba(0,0,0,.55);
+    text-decoration: none; color: #fff;
+  }
+  .slam-host-card-photo {
+    position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%;
+    -o-object-fit: cover; object-fit: cover;
+    -o-object-position: center top; object-position: center top;
+    pointer-events: none; -webkit-user-select: none; user-select: none;
+  }
+  .slam-host-card-name {
+    position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; margin: 0;
+    padding: 0 calc(var(--pch) * 0.07) calc(var(--pch) * 0.075);
+    font-family: 'Inter', var(--font-primary, sans-serif);
+    font-weight: 800; font-size: max(17px, calc(var(--pch) * 0.072)); line-height: 1.08;
+    text-transform: uppercase; color: #fff; text-align: left;
+    text-shadow: 0 2px 4px rgba(0,0,0,.6), 0 4px 12px rgba(0,0,0,.6), 0 8px 26px rgba(0,0,0,.5);
+  }
+
+  /* ── HOVER-ANIMÁCIÓ: MŰSOROK / MŰSORVEZETŐK / ÁLLOMÁSAINK kártyák ──
+    Kép-ráközelítés, fényes csík átfutása, erősebb árnyék, kék ragyogó
+    keret és a név finom felcsúszása. Csak egérrel (hover) rendelkező
+    eszközön fut, és a "csökkentett mozgás" beállítást is tiszteletben tartja. ── */
+  .slam-swim-carousel .slam-host-card,
+  .slam-swim-carousel .slam-show-card {
+    transition: box-shadow .35s ease, filter .35s ease, outline-color .35s ease;
+    outline: 3px solid transparent; outline-offset: -3px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .slam-host-card-photo,
+  .slam-show-card-bg {
+    transition: transform .6s cubic-bezier(.22,.61,.36,1);
+    will-change: transform;
+  }
+  .slam-host-card-name,
+  .slam-show-card-title {
+    transition: transform .4s cubic-bezier(.22,.61,.36,1);
+  }
+  /* fényes csík */
+  .slam-swim-carousel .slam-host-card::after,
+  .slam-swim-carousel .slam-show-card::after {
+    content: ''; position: absolute; z-index: 2; top: 0; bottom: 0; left: -70%;
+    width: 45%; pointer-events: none;
+    background: linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.28) 50%, rgba(255,255,255,0) 100%);
+    transform: skewX(-18deg);
+    opacity: 0;
+  }
+  @media (hover: hover) {
+    .slam-swim-carousel .slam-host-card:hover,
+    .slam-swim-carousel .slam-host-card:focus-visible,
+    .slam-swim-carousel .slam-show-card:hover,
+    .slam-swim-carousel .slam-show-card:focus-visible {
+      box-shadow: 0 26px 50px -18px rgba(0,0,0,.7), 0 0 28px 2px rgba(2,96,240,.55);
+      filter: brightness(1.06) saturate(1.08);
+      outline: 3px solid rgba(255,255,255,.85); outline-offset: -3px; /* belső keret: nem vágja le a kocsi */
+    }
+    .slam-swim-carousel .slam-host-card:hover .slam-host-card-photo,
+    .slam-swim-carousel .slam-host-card:focus-visible .slam-host-card-photo,
+    .slam-swim-carousel .slam-show-card:hover .slam-show-card-bg,
+    .slam-swim-carousel .slam-show-card:focus-visible .slam-show-card-bg {
+      transform: scale(1.08);
+    }
+    .slam-swim-carousel .slam-host-card:hover .slam-host-card-name,
+    .slam-swim-carousel .slam-host-card:focus-visible .slam-host-card-name,
+    .slam-swim-carousel .slam-show-card:hover .slam-show-card-title,
+    .slam-swim-carousel .slam-show-card:focus-visible .slam-show-card-title {
+      transform: translateY(-.35rem);
+    }
+    .slam-swim-carousel .slam-host-card:hover::after,
+    .slam-swim-carousel .slam-host-card:focus-visible::after,
+    .slam-swim-carousel .slam-show-card:hover::after,
+    .slam-swim-carousel .slam-show-card:focus-visible::after {
+      animation: slam-card-shine .85s ease forwards;
+    }
+    .slam-swim-carousel .slam-host-card:active,
+    .slam-swim-carousel .slam-show-card:active { filter: brightness(.97); }
+  }
+  @keyframes slam-card-shine {
+    0%   { left: -70%; opacity: 0; }
+    20%  { opacity: 1; }
+    100% { left: 130%; opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .slam-swim-carousel .slam-host-card,
+    .slam-swim-carousel .slam-show-card,
+    .slam-host-card-photo, .slam-show-card-bg,
+    .slam-host-card-name, .slam-show-card-title { transition: none; }
+    .slam-swim-carousel .slam-host-card::after,
+    .slam-swim-carousel .slam-show-card::after { display: none; }
+    .slam-swim-carousel .slam-host-card:hover .slam-host-card-photo,
+    .slam-swim-carousel .slam-show-card:hover .slam-show-card-bg,
+    .slam-swim-carousel .slam-host-card:hover .slam-host-card-name,
+    .slam-swim-carousel .slam-show-card:hover .slam-show-card-title { transform: none; }
+  }
+
+  /* ── MŰSOROK kártya — a schedule-data.js műsoraiból generált, váltakozó
+    kék / zöld koncentrikus-köröses háttérkártya (img/01/player-bg.png /
+    player-bg2.png), a műsor neve bal alul. Mérete a kocsi többi kártyájáéval
+    azonos (--pch), a betű ebből arányosan számolódik. ── */
+  .slam-swim-carousel .slam-show-card {
+    position: relative; display: block; box-sizing: border-box;
+    width: 100%; height: var(--pch);
+    overflow: hidden; border-radius: calc(var(--pch) * 0.03);
+    background: #0260f0; color: #fff; text-decoration: none;
+  }
+  .slam-swim-carousel .slam-show-card.alt { background: #0a6a38; }
+  .slam-show-card-bg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    -o-object-fit: cover; object-fit: cover; pointer-events: none;
+    -webkit-user-select: none; user-select: none;
+  }
+  .slam-show-card-title {
+    position: absolute; left: 0; right: 0; bottom: 0; margin: 0;
+    padding: 0 calc(var(--pch) * 0.07) calc(var(--pch) * 0.075);
+    font-family: 'Inter', var(--font-primary, sans-serif);
+    font-weight: 800; font-size: max(16px, calc(var(--pch) * 0.06)); line-height: 1.1;
+    text-transform: uppercase; color: #fff; text-align: left;
+    text-shadow: 0 4px 8px rgba(0,0,0,.35);
+  }
+
+  /* ── ÁLLOMÁSAINK kártya — ugyanaz a stílus, mint a MŰSORVEZETŐK kártyánál:
+    a kép teljes kártyát kitöltő, kék háttéren, a név nagy, fehér betűkkel
+    bal alul, erős árnyékkal, gradiens-sötétítés nélkül. ── */
+  .slam-swim-carousel .theme-channel.svelte-1i8lkzp {
+    isolation: isolate; box-sizing: border-box;
+    border-radius: calc(var(--pch) * 0.03);
+    background: radial-gradient(120% 90% at 50% 0%, #0a55c9 0%, #0645a8 60%, #053b92 100%);
+    box-shadow: 0 20px 44px -20px rgba(0,0,0,.55);
+  }
+  .slam-swim-carousel .theme-channel.svelte-1i8lkzp .image.svelte-1i8lkzp {
+    -o-object-position: center top; object-position: center top;
+  }
+  .slam-swim-carousel .theme-channel.svelte-1i8lkzp .theme-channel-title {
+    z-index: 1;
+    padding: 0 calc(var(--pch) * 0.07) calc(var(--pch) * 0.075);
+    font-family: 'Inter', var(--font-primary, sans-serif);
+    font-weight: 800; font-size: max(17px, calc(var(--pch) * 0.072)); line-height: 1.08;
+    background: none; text-align: left;
+    text-shadow: 0 2px 4px rgba(0,0,0,.6), 0 4px 12px rgba(0,0,0,.6), 0 8px 26px rgba(0,0,0,.5);
+  }
+
+  /* nagyobb hézag a szekció-fejléc (pl. "TRENDING") és a rács között —
+    az eredeti .8rem túl szorosnak tűnt */
+  .section.svelte-15jgfdb .header.svelte-15jgfdb {
+    margin-bottom: 2.4rem !important;
+  }
+
+  /* alap — más szekciók (pl. ACTIONS), amik ugyanezt az osztályt használják,
+    megtartják az eredeti egyenletes 3-oszlopos rácsot.
+    FONTOS: minmax(0,1fr), különben a kép természetes mérete kitolja
+    a rácsot a viewport-on túlra és vízszintes görgetést okoz. */
+  .teaser-list.svelte-qd8xu {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0,1fr)) !important;
+    grid-auto-rows: 20rem;
+    gap: 1.6rem !important;
+    width: 100% !important; max-width: 100% !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+  }
+  .teaser-list.svelte-qd8xu > :nth-child(n) {
+    display: flex !important;
+    grid-column: span 1 !important;
+    grid-row: auto !important;
+    min-width: 0 !important; min-height: 0 !important;
+  }
+
+  /* ── TRENDING szekció — nagy "hero" kártya (2×2), mellette 2 egymásra
+    pakolt kisebb kártya, alatta a többi elem egyenletes 3-oszlopos rácsban.
+    Arányok a referenciaképből pixelre lemérve: oszlop:sor = 812:449. ── */
+  .teaser-list.svelte-qd8xu.slam-trending-grid {
+    grid-auto-rows: auto;
+    gap: 2.8rem !important;
+  }
+  .teaser-list.svelte-qd8xu.slam-trending-grid > :nth-child(n) {
+    aspect-ratio: 812 / 449;
+  }
+  /* 1. elem — nagy hero kártya: 2 oszlop × 2 sor */
+  .teaser-list.svelte-qd8xu.slam-trending-grid > :nth-child(1) {
+    grid-column: span 2 !important;
+    grid-row: span 2 !important;
+    aspect-ratio: 1656 / 930 !important;
+  }
+  /* 2. és 3. elem — a hero mellett, egymás alatt, a 3. oszlopban */
+  .teaser-list.svelte-qd8xu.slam-trending-grid > :nth-child(2) {
+    grid-column: 3 !important; grid-row: 1 !important;
+  }
+  .teaser-list.svelte-qd8xu.slam-trending-grid > :nth-child(3) {
+    grid-column: 3 !important; grid-row: 2 !important;
+  }
+
+  .teaser-list.svelte-qd8xu .teaser.svelte-1n3lwzt,
+  .teaser-list.svelte-qd8xu .teaser.svelte-1n3lwzt:hover,
+  .teaser-list.svelte-qd8xu .teaser.svelte-1n3lwzt:focus-visible {
+    border: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+    /* a 8px padding + áttetsző fehér háttér + a ::before gradiens
+       (mix-blend-mode: multiply) összesen egy ~8px kék-türkiz KERETET
+       rajzolt a kép köré — ez a "keret-rész" a referencián nincs meg */
+    padding: 0 !important;
+    background: none !important;
+  }
+  .teaser.svelte-1n3lwzt {
+    position: relative !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+    width: 100% !important; height: 100% !important;
+    min-width: 0 !important;
+    border-radius: 2rem;
+    overflow: hidden !important;
+    isolation: isolate;
+  }
+    /* a .teaser-list.svelte-qd8xu .teaser.svelte-1n3lwzt (slamcss-all.css-ben) */
+    .teaser.svelte-1n3lwzt::before {
+      content: "";
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(0deg, rgba(2,10,30,.82) 0%, rgba(2,10,30,0) 45%),
+      linear-gradient(165deg, rgba(5,121,219,.55) 0%, rgba(10,165,180,.35) 55%, rgba(2,10,30,.15) 100%);
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+  /* nincs kategória-címke, ahogy a mintán sincs */
+  .category-tablet-and-larger.svelte-1n3lwzt,
+  .category-phone.svelte-1n3lwzt,
+  .date.svelte-1n3lwzt { display: none !important; }
+
+  /* a szöveg-doboz FIX a kártya ALJÁN — abszolút pozicióval, nem
+    flex+margin-top:auto trükkel, hogy garantáltan alul maradjon */
+  .body.svelte-1n3lwzt {
+    position: absolute !important; z-index: 2 !important;
+    left: 0 !important; right: 0 !important; bottom: 0 !important; top: auto !important;
+    margin: 0 !important;
+    padding: 2rem 2.2rem !important;
+    gap: 0 !important;
+    background: none !important;
+    border-bottom: none !important;
+  }
+  .title.svelte-1n3lwzt {
+    color: #fff !important;
+    font: 900 1.7rem/1.25 var(--font-primary) !important;
+    text-transform: uppercase;
+    -webkit-line-clamp: 2;
+    text-shadow: 0 2px 14px rgba(0,0,0,.5);
+  }
+  /* a hero kártya (1. elem) címe legyen nagyobb, arányban a kártya méretével */
+  .teaser-list.svelte-qd8xu.slam-trending-grid > :nth-child(1) .title.svelte-1n3lwzt {
+    font-size: 2.3rem !important;
+  }
+
+  /* ── TRENDING fejléc a rácson BELÜL, a hero-pár (1-3. elem) és az
+    alatta lévő 3-as sor (4-6. elem) közé, DOM-mozgatás NÉLKÜL ──
+    A .padded és a .teaser-list dobozait "display:contents"-szel
+    megszüntetjük, így a valódi grid-konténer a <section> lesz, és a
+    fejléc (ami a DOM-ban a .padded ELŐTT, változatlan helyén marad)
+    explicit grid-row-t kap — a Svelte hidratáció ezáltal nem törik el,
+    mert egyetlen elemet sem mozgatunk vagy törlünk a DOM-fában. */
+  .slam-trending-section {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0,1fr)) !important;
+    grid-auto-rows: auto;
+    gap: 2.8rem !important;
+    /* a .padded doboz (ami eredetileg ezt a gutter-t adta) most
+      display:contents, ezért a paddingot ide, a grid-konténerre
+      kell tenni — pontosan ugyanazokkal az értékekkel */
+    padding-left: 2rem; padding-right: 2rem; box-sizing: border-box;
+    /* extra hely a PROGRAM kocsi és a "TRENDING" felirat között —
+      a külső stíluslapból örökölt margin-top:4rem a szomszédos
+      .slam-prog-wrap margin-bottom:1.6rem-ével összecsuklik (margin
+      collapse), ezért a ténylegesen látható rés csak 4rem volt;
+      ez a padding-top NEM csuklik össze, garantáltan hozzáadódik */
+    padding-top: 2rem;
+  }
+  @media (min-width: 700.02px) {
+    .slam-trending-section { padding-left: 3.2rem; padding-right: 3.2rem; }
+  }
+  .slam-trending-section > .padded.svelte-15jgfdb,
+  .slam-trending-section .teaser-list.svelte-qd8xu.slam-trending-grid {
+    display: contents !important;
+  }
+  .slam-trending-section > .header.svelte-15jgfdb {
+    /* a fejlécnek eredetileg saját bal/jobb paddingja volt (a .padded-től
+      függetlenül) — mivel most a section már ad gutter-t, ezt itt
+      kikapcsoljuk, nehogy duplázódjon */
+    padding-left: 0 !important; padding-right: 0 !important;
+    grid-column: 1 / -1;
+    grid-row: 3;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .slam-trending-more {
+    /* a slam-trending-section maga is grid-konténer (ld. fent), így ez a
+      div is grid-item lett, és explicit grid-column nélkül csak az 1.
+      oszlopot foglalta el — ezért ült a gomb bal-középen a teljes szélesség
+      helyett. A teljes szélesség elfoglalásával a belső flex+justify-content:
+      center már valóban középre teszi a gombot. */
+    grid-column: 1 / -1 !important;
+    display: flex; justify-content: center; margin-top: 2.4rem;
+  }
+  .slam-trending-more a {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 1.1rem 3.2rem;
+    font: 900 1.5rem/1 var(--font-primary,sans-serif);
+    letter-spacing: .01em; text-transform: uppercase;
+    color: #fff; text-decoration: none;
+    background: #0260f0;
+    border-radius: 100rem;
+    box-shadow: 0 12px 28px -10px rgba(2,96,240,.65);
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .slam-trending-more a:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 32px -10px rgba(2,96,240,.8);
+  }
+
+  /* ── ACTIONS szekció — pontosan 1239:470 arányú kártya.
+    FONTOS VÁLTÁS: NEM aspect-ratio-t használunk egy flex-gyerekelemen
+    (az korábban NEM adott megbízhatóan definit magasságot ennek a
+    flex-konténerben-lévő-flex-elem konstrukciónak — emiatt esett vissza
+    a kártya "auto" magasságra, és emiatt ugrott a "buborék" kép a kártya
+    tetejére statikus pozícióba, mert a benne lévő top:50% csak egy
+    TÉNYLEGESEN definit magasságú szülőn belül érvényes).
+    Helyette a klasszikus, évtizedek óta minden böngészőben megbízhatóan
+    működő "padding-top arány" trükköt használjuk: a százalékos
+    padding-top mindig a SZÜLŐ SZÉLESSÉGÉHEZ képest számolódik, flex/grid/
+    aspect-ratio-függetlenül — ez garantáltan definit magasságot ad. ── */
+  .slam-actions-section > .padded.svelte-15jgfdb {
+    padding-left: 2rem; padding-right: 2rem; box-sizing: border-box;
+  }
+  @media (min-width: 700.02px) {
+    .slam-actions-section > .padded.svelte-15jgfdb { padding-left: 3.2rem; padding-right: 3.2rem; }
+  }
+  .teaser-list.svelte-qd8xu.slam-actions-grid {
+    display: block !important;
+    position: relative;
+    width: 100% !important; max-width: 100% !important;
+    height: 0 !important;
+    padding-top: 37.934% !important; /* 470 / 1239 */
+    box-sizing: border-box !important;
+    overflow: visible !important;
+  }
+  .teaser-list.svelte-qd8xu.slam-actions-grid > :nth-child(n) {
+    position: absolute !important; inset: 0 !important;
+    grid-column: unset !important;
+    min-width: 0 !important; min-height: 0 !important;
+    width: 100% !important; height: 100% !important;
+    aspect-ratio: auto !important;
+    margin: 0 !important;
+  }
+  @media (max-width: 780px) {
+    /* keskeny nézeten a szűk 1239:470 arány túl alacsony kártyát adna a
+      tartalomnak, ezért itt visszaváltunk rugalmas magasságra */
+    .teaser-list.svelte-qd8xu.slam-actions-grid {
+      height: auto !important;
+      padding-top: 0 !important;
+    }
+    .teaser-list.svelte-qd8xu.slam-actions-grid > :nth-child(n) {
+      position: relative !important; inset: auto !important;
+      width: 100% !important; height: auto !important;
+    }
+  }
+
+  /* ── ACTIONS banner — kék gradiens ALAPSZÍN (csak ha nincs kép),
+    a fotó TELJES MÉRETBEN kitölti a kártyát háttérként, rá egy
+    sötétítő átfedés, ezen a nagy fehér uppercase cím, leírás,
+    pirula-körvonal gomb — a referenciakép alapján, csak a
+    slam-actions-grid-en belül. NINCS TÖBBÉ kör/ovál kivágás. ── */
+  .slam-actions-grid .teaser.svelte-1n3lwzt {
+    /* FONTOS: a .teaser MÁR NEM <a> (ld. index.html — csak a
+      "További információk" gomb maga <a> most), ezért a kártya
+      egészére kattintva nincs navigáció, csak a gombra. */
+    position: relative;
+    display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: flex-start !important;
+    width: 100% !important; height: 100% !important;
+    background: linear-gradient(135deg, #072e91 0%, #0260f0 55%, #2f8bff 100%) !important;
+    border: none !important;
+    border-radius: 1.6rem;
+    overflow: hidden;
+    padding: 3.2rem 3.6rem !important;
+    box-sizing: border-box !important;
+  }
+  /* a kép a TELJES kártyát kitöltő háttérré válik */
+  .slam-actions-grid .teaser.svelte-1n3lwzt .container.svelte-1n3lwzt {
+    position: absolute !important; inset: 0 !important;
+    width: 100% !important; height: 100% !important;
+    max-width: none !important; aspect-ratio: auto !important;
+    margin: 0 !important;
+    background: none;
+    border-radius: 0;
+    overflow: hidden;
+    z-index: 0;
+  }
+  .slam-actions-grid .teaser.svelte-1n3lwzt .container.svelte-1n3lwzt::before {
+    /* sötétítő átfedés balra, hogy a fehér szöveg bármilyen fotó
+      felett is jól olvasható maradjon */
+    content: "";
+    position: absolute; inset: 0; z-index: 1;
+    background: linear-gradient(90deg, rgba(4,10,30,.8) 0%, rgba(4,10,30,.55) 32%, rgba(4,10,30,.1) 60%, rgba(4,10,30,0) 75%);
+  }
+  .slam-actions-grid .teaser.svelte-1n3lwzt .image.svelte-1n3lwzt {
+    position: absolute !important; inset: 0 !important; top: auto; right: auto; left: auto; transform: none;
+    width: 100% !important; height: 100% !important; padding-top: 0;
+    border-radius: 0; overflow: hidden;
+  }
+  .slam-actions-grid .teaser.svelte-1n3lwzt .image.svelte-1n3lwzt::after { display: none; }
+  .slam-actions-grid .teaser.svelte-1n3lwzt .image.svelte-1n3lwzt img {
+    position: absolute !important; inset: 0 !important;
+    width: 100% !important; height: 100% !important; object-fit: cover !important; border-radius: inherit;
+  }
+  .slam-actions-grid .teaser.svelte-1n3lwzt .body.svelte-1n3lwzt {
+    position: relative !important; z-index: 2 !important;
+    left: auto !important; right: auto !important; bottom: auto !important; top: auto !important;
+    order: 0;
+    flex: 0 1 auto !important;
+    min-width: 0;
+    align-self: center !important;
+    margin: auto 0 !important;
+    display: flex; flex-direction: column; align-items: flex-start;
+    gap: 1.2rem !important;
+    max-width: 44%;
+    padding: 0 !important; background: none !important;
+  }
+  .slam-actions-grid .teaser.svelte-1n3lwzt .category-phone.svelte-1n3lwzt { display: none; }
+  .slam-actions-grid .teaser.svelte-1n3lwzt .title.svelte-1n3lwzt {
+    color: #fff !important; font-weight: 800 !important; text-transform: uppercase;
+    font: 800 2.6rem/1.15 var(--font-primary) !important;
+    margin: 0 !important; text-shadow: none;
+    -webkit-line-clamp: unset;
+  }
+  .slam-actions-grid .slam-action-desc {
+    color: rgba(255,255,255,.88); font-size: 1.4rem; line-height: 1.4; margin: 0;
+  }
+  /* a gomb most már valódi <a href> — ezért kell neki saját
+    text-decoration:none + cursor:pointer, és a hover is közvetlenül
+    saját magára megy (nem a szülő .teaser:hover-jén keresztül) */
+  .slam-actions-grid .slam-action-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    margin-top: .8rem;
+    padding: 1.1rem 2.6rem;
+    border: 2px solid rgba(255,255,255,.75); border-radius: 100rem;
+    color: #fff; font-weight: 800; text-transform: uppercase; font-size: 1.2rem;
+    letter-spacing: .02em;
+    text-decoration: none; cursor: pointer;
+    transition: background .2s ease, border-color .2s ease;
+  }
+  .slam-actions-grid .slam-action-btn:hover {
+    background: rgba(255,255,255,.14);
+    border-color: #fff;
+  }
+  .slam-actions-grid .teaser.svelte-1n3lwzt .category-tablet-and-larger.svelte-1n3lwzt { display: none; }
+
+
+  /* ── AKCIÓINK: a nagy banner alatti további akciók (kártyarács) ── */
+  .slam-actions-more {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.4rem;
+    margin-top: 2.4rem;
+  }
+  .slam-actions-more:empty { display: none; }
+  .slam-actions-more .slam-am-card {
+    display: block; min-width: 0;
+    color: #fff; text-decoration: none;
+  }
+  .slam-actions-more .slam-am-media {
+    display: block; position: relative;
+    aspect-ratio: 16 / 9;
+    border-radius: 1.6rem; overflow: hidden;
+    background: linear-gradient(135deg, #072e91 0%, #0260f0 55%, #2f8bff 100%);
+  }
+  .slam-actions-more .slam-am-media img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    transition: transform .4s cubic-bezier(.16, 1, .3, 1);
+  }
+  .slam-actions-more a.slam-am-card:hover .slam-am-media img { transform: scale(1.04); }
+  .slam-actions-more .slam-am-title {
+    display: block; margin: 1.4rem 0 0;
+    font: 800 1.8rem/1.25 var(--font-primary, 'Inter', sans-serif);
+    text-transform: uppercase; color: #fff;
+  }
+  .slam-actions-more .slam-am-date {
+    display: block; margin-top: .8rem;
+    font: 600 1.4rem/1.2 var(--font-primary, 'Inter', sans-serif);
+    color: rgba(255,255,255,.55);
+  }
+  @media (max-width: 900px) {
+    .slam-actions-more { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.8rem; }
+  }
+  @media (max-width: 560px) {
+    .slam-actions-more { grid-template-columns: 1fr; }
+    .slam-actions-more .slam-am-title { font-size: 1.6rem; }
+  }
+
+  @media (max-width: 780px) {
+    .slam-actions-grid .teaser.svelte-1n3lwzt { height: auto !important; padding: 2.4rem; text-align: left; }
+    .slam-actions-grid .teaser.svelte-1n3lwzt .body.svelte-1n3lwzt { max-width: 100%; }
+    .slam-actions-grid .teaser.svelte-1n3lwzt .container.svelte-1n3lwzt::before {
+      background: linear-gradient(180deg, rgba(4,10,30,.35) 0%, rgba(4,10,30,.7) 55%, rgba(4,10,30,.85) 100%);
+    }
+  }
+
+
+  /* ══════════════════════════════════════════════════════════════
+    RESZPONZÍV FINOMHANGOLÁS — mobil (≤700px) és tablet (701–900px)
+    PROGRAM · TRENDING · MŰSORVEZETŐK · MŰSOROK · ÁLLOMÁSAINK
+
+    Töréspontok (a meglévő kódhoz igazítva):
+      ≤ 700px   telefon
+      701–900   tablet álló (a nyíl-gombok 900px alatt amúgy is el vannak
+                rejtve, ott ujjal húzható a sor)
+      ≥ 901px   asztali — semmi nem változik, kivéve a TRENDING kártyák
+                betűmérete 901–1100px között
+    ══════════════════════════════════════════════════════════════ */
+
+  /* ── 1) kártyaméret (--pch) — a PROGRAMMERING referencia-képek alapján:
+        · telefon: a kártya a képernyő ~61%-a (0.78 × 78vw), 300px körüli
+          magasság, a következő kártya kilátszik → egyértelmű, hogy húzható
+        · tablet: a kártya a képernyő ~1/3-a, ~3 kártya látszik egyszerre
+        A PROGRAM kártyák és a swim-sorok (MŰSORVEZETŐK / MŰSOROK /
+        ÁLLOMÁSAINK) ugyanazt a --pch változót használják, ezért együtt
+        nőnek, és a PROGRAM betűi is arányosan (mind --pch-ból számolódnak).
+        Ha a swim-sorokat kisebbre akarod: a .slam-swim-carousel sort vedd ki
+        a két lenti szabályból. ── */
+  @media (max-width: 700px) {
+    .slam-prog-card2,
+    .slam-prog-daysep2,
+    .slam-swim-carousel { --pch: calc(clamp(240px, 78vw, 340px) * var(--slam-k, 1)); }
+  }
+  @media (min-width: 700.02px) and (max-width: 1000px) {
+    .slam-prog-card2,
+    .slam-prog-daysep2,
+    .slam-swim-carousel { --pch: calc(clamp(300px, 42vw, 380px) * var(--slam-k, 1)); }
+  }
+
+  /* a "TELJES MŰSORREND" pirula belső margója miatt a szöveg 14px-szel
+    beljebb végződött, mint a többi szekció fejléc-linkje (TRENDING stb.) —
+    a negatív jobb margó a szöveget a közös jobb szélre igazítja */
+  .slam-prog-overzicht { margin-right: -1.4rem; }
+
+  /* az "ÉLŐBEN" jelvény a kisebb kijelzőn ne legyen olvashatatlanul apró */
+  @media (max-width: 1000px) {
+    .slam-prog-card2-live { font-size: max(1.1rem, calc(var(--pch) * 0.0293)); }
+  }
+
+  /* telefonon szorosabb rés a kártyák között, mint a referencián */
+  @media (max-width: 700px) {
+    .slam-prog-track { gap: .8rem; }
+  }
+
+  /* tableten a sor két szélén finoman elhalványul a kártya (ahogy a
+    referencián) — a halványítás keskenyebb, mint a 3.2rem-es margó, így
+    a legelső kártyát nem érinti */
+  @media (min-width: 700.02px) and (max-width: 900px) {
+    .slam-prog-track,
+    .slam-swim-carousel .swiper {
+      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 2.4rem, #000 calc(100% - 2.4rem), transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0, #000 2.4rem, #000 calc(100% - 2.4rem), transparent 100%);
+    }
+  }
+
+  /* ── 2) PROGRAM sor: a kártyák a képernyő széléig érjenek (ne vágódjanak
+        le a 2rem-es margónál), az első kártya viszont a cím alá igazodik ── */
+  @media (max-width: 900px) {
+    .slam-prog-carousel { margin-left: -2rem; margin-right: -2rem; }
+    .slam-prog-track {
+      padding-left: 2rem; padding-right: 2rem;
+      scroll-padding-left: 2rem; scroll-padding-right: 2rem;
+    }
+  }
+  @media (min-width: 700.02px) and (max-width: 900px) {
+    .slam-prog-carousel { margin-left: -3.2rem; margin-right: -3.2rem; }
+    .slam-prog-track {
+      padding-left: 3.2rem; padding-right: 3.2rem;
+      scroll-padding-left: 3.2rem; scroll-padding-right: 3.2rem;
+    }
+  }
+
+  /* ── PROGRAM sor — ASZTALI nézet (≥ 901px): mindkét szélen mask-image
+    fade (átlátszóba → a teljesen fekete háttér látszik, nem fehér), és a
+    következő kártya mindig kilóg drag-hintként.
+    · a sor 3.2rem-mel kilóg a tartalom margójába (mint tableten), a
+      padding ugyanannyi → az első kártya a cím alá igazodik, és pont
+      ott ér véget a fade, ahol a kártya kezdődik (a kártyát nem érinti)
+    · a fade szélessége = a padding (3.2rem); a JS-es kilátszás-számító
+      (--slam-k) ezt a sávot nem számolja „kilátszó" résznek, így a
+      szomszéd kártyából a halványuló sáv UTÁN is látszik ≥ 20% ── */
+  @media (min-width: 900.02px) {
+    .slam-prog-carousel { margin-left: -3.2rem; margin-right: -3.2rem; }
+    .slam-prog-track {
+      padding-left: 3.2rem; padding-right: 3.2rem;
+      scroll-padding-left: 3.2rem; scroll-padding-right: 3.2rem;
+      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 3.2rem, #000 calc(100% - 3.2rem), transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0, #000 3.2rem, #000 calc(100% - 3.2rem), transparent 100%);
+    }
+    /* a nyilak a régi helyükön maradnak (a kártya-szélnél 1.4rem-mel kijjebb) */
+    .slam-prog-arrow.prev { left: 1.8rem; }
+    .slam-prog-arrow.next { right: 1.8rem; }
+  }
+
+  /* ── 3) swim-sorok (MŰSORVEZETŐK / MŰSOROK / ÁLLOMÁSAINK) ── */
+
+  /* a kártyák címe: több sorba törhet (eddig 1 sorra levágta "SLAM AFTE…"),
+    és a mérete a kártyához (--pch) igazodik, mint a PROGRAM kártyáknál */
+  .slam-swim-carousel .theme-channel-title,
+  .slam-swim-carousel .program-teaser.svelte-2ssfne .title.svelte-2ssfne,
+  .slam-swim-carousel .dj-teaser.svelte-6faf97 .name.svelte-6faf97 {
+    font-size: clamp(1.4rem, calc(var(--pch) * .075), 2rem);
+    line-height: 1.12;
+    white-space: normal;
+    overflow: hidden;
+    text-overflow: clip;
+    overflow-wrap: break-word;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  /* (max-width:none: az eredeti CSS 700px alatt a slide-ot 19rem-re korlátozta,
+    ami a nagyobb kártyáknál — és 320px-en, ahol a rem is összemegy — a
+    kártyák egymásra csúszását okozta) */
+  /* telefonon/tableten a kártyák között eddig dupla rés volt (a slide
+    padding-right + a wrapper gap = 32px, a PROGRAM sorban 15px) — most
+    egyforma, a sor végén marad a képernyő-margó */
+  @media (max-width: 1000px) {
+    .slam-swim-carousel .swiper-wrapper { gap: 1.5rem; }
+    .slam-swim-carousel .swiper-slide.svelte-ywik3x { padding-right: 0; max-width: none; }
+    .slam-swim-carousel .swiper-slide.svelte-ywik3x:last-child { padding-right: 2rem; }
+    /* a DJ-kártya felirata 10px-szel beljebb kezdődött, és a kártya 8px-szel
+      magasabb volt, mint az ÁLLOMÁSOK / Műsorok kártyák */
+    .slam-swim-carousel .dj-teaser.svelte-6faf97 { padding: 0; }
+    .slam-swim-carousel .dj-teaser.svelte-6faf97 .name.svelte-6faf97 { padding: 0; }
+  }
+  @media (min-width: 700.02px) and (max-width: 1000px) {
+    .slam-swim-carousel .swiper-slide.svelte-ywik3x:last-child { padding-right: 3.2rem; }
+  }
+  /* telefonon a swim-soroknál is a szorosabb rés (a fenti 1.5rem után!) */
+  @media (max-width: 700px) {
+    .slam-swim-carousel .swiper-wrapper { gap: .8rem; }
+  }
+
+  /* ── 4) TRENDING: 900px alatt 2 oszlopos "mozaik" a szűk 3 oszlop helyett
+        (a fejléc ugyanúgy a hero-blokk és a többi kártya között marad):
+
+          ┌──────────────┐
+          │     hero     │
+          ├───────┬──────┤
+          │   2.  │  3.  │
+          ├───────┴──────┤
+          │  TRENDING …  │
+          ├───────┬──────┤
+          │   4.  │  5.  │
+          ├───────┴──────┤
+          │      6.      │   (ha egyedül maradna a sorában)
+          └──────────────┘                                        ── */
+  @media (max-width: 900px) {
+    .slam-trending-section {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 1.6rem !important;
+    }
+    .teaser-list.svelte-qd8xu.slam-trending-grid > :nth-child(n) {
+      aspect-ratio: 16 / 10;
+    }
+    .teaser-list.svelte-qd8xu.slam-trending-grid > :nth-child(1) {
+      grid-column: 1 / -1 !important; grid-row: 1 !important;
+      aspect-ratio: 16 / 9 !important;
+    }
+    .teaser-list.svelte-qd8xu.slam-trending-grid > :nth-child(2) {
+      grid-column: 1 !important; grid-row: 2 !important;
+    }
+    .teaser-list.svelte-qd8xu.slam-trending-grid > :nth-child(3) {
+      grid-column: 2 !important; grid-row: 2 !important;
+    }
+    .teaser-list.svelte-qd8xu.slam-trending-grid > :nth-child(n+4):last-child:nth-child(even) {
+      grid-column: 1 / -1 !important;
+      aspect-ratio: 2.4 / 1 !important;
+    }
+    .section.svelte-15jgfdb.slam-trending-section > .header.svelte-15jgfdb { margin-top: 1.6rem; margin-bottom: .4rem !important; }
+    .slam-trending-grid .teaser.svelte-1n3lwzt { border-radius: 1.6rem; }
+    .slam-trending-grid .teaser.svelte-1n3lwzt .title.svelte-1n3lwzt {
+      font-size: 1.7rem !important;
+      line-height: 1.2 !important;
+      -webkit-line-clamp: 4;
+    }
+    .slam-trending-grid .teaser.svelte-1n3lwzt:nth-child(1) .title.svelte-1n3lwzt {
+      font-size: 2.6rem !important;
+    }
+  }
+  /* tablet: a hero ne legyen túl magas, az utolsó széles kártya is laposabb */
+  @media (min-width: 700.02px) and (max-width: 900px) {
+    .teaser-list.svelte-qd8xu.slam-trending-grid > :nth-child(1) { aspect-ratio: 2 / 1 !important; }
+    .teaser-list.svelte-qd8xu.slam-trending-grid > :nth-child(n+4):last-child:nth-child(even) {
+      aspect-ratio: 3 / 1 !important;
+    }
+  }
+  @media (max-width: 700px) {
+    .slam-trending-section { gap: 1.2rem !important; }
+    .teaser-list.svelte-qd8xu.slam-trending-grid > :nth-child(n) { aspect-ratio: 1 / 1; }
+    .teaser-list.svelte-qd8xu.slam-trending-grid > :nth-child(n+4):last-child:nth-child(even) {
+      aspect-ratio: 16 / 8 !important;
+    }
+    .slam-trending-grid .teaser.svelte-1n3lwzt .body.svelte-1n3lwzt { padding: 1.2rem 1.3rem !important; }
+    .slam-trending-grid .teaser.svelte-1n3lwzt .title.svelte-1n3lwzt {
+      font-size: 1.3rem !important;
+      line-height: 1.2 !important;
+      -webkit-line-clamp: 4;
+    }
+    .slam-trending-grid .teaser.svelte-1n3lwzt:nth-child(1) .title.svelte-1n3lwzt {
+      font-size: 1.9rem !important;
+      -webkit-line-clamp: 3;
+    }
+    .slam-trending-grid .teaser.svelte-1n3lwzt:last-child:nth-child(even) .title.svelte-1n3lwzt {
+      font-size: 1.6rem !important;
+      -webkit-line-clamp: 2;
+    }
+    .slam-trending-more { margin-top: 1.2rem; }
+  }
+  /* kisebb asztali/nagy tablet: a 3 oszlopos rács kártyái még keskenyek,
+    ezért kisebb betű + 3 sor */
+  @media (min-width: 900.02px) and (max-width: 1100px) {
+    .slam-trending-grid .teaser.svelte-1n3lwzt .title.svelte-1n3lwzt {
+      font-size: 1.5rem !important;
+      -webkit-line-clamp: 3;
+    }
+    .slam-trending-grid .teaser.svelte-1n3lwzt:nth-child(1) .title.svelte-1n3lwzt {
+      font-size: 2.1rem !important;
+    }
+  }
+
+  /* ── AKCIÓINK kártya belső tere — a teljes tartalom (cím, leírás,
+     gomb) beljebb tolva, mint a referencián. A legvégén van, így az
+     azonos specifitású szabályok közül ez nyer (sorrend-specifitás). ── */
+  .slam-actions-section .slam-actions-grid .teaser.svelte-1n3lwzt {
+    padding: 3.4rem 3.6rem 3.4rem 6rem !important;
+  }
+  .slam-actions-section .slam-actions-grid .teaser.svelte-1n3lwzt .body.svelte-1n3lwzt {
+    padding: 0 !important;
+    max-width: 46% !important;
+  }
+  @media (max-width: 780px) {
+    .slam-actions-section .slam-actions-grid .teaser.svelte-1n3lwzt {
+      padding: 2.4rem !important;
+    }
+    .slam-actions-section .slam-actions-grid .teaser.svelte-1n3lwzt .body.svelte-1n3lwzt {
+      max-width: 100% !important;
+    }
+  }
+
+  /* ── HOVER = UGYANAZ, MINT AZ ALAPÁLLAPOT ──
+     A külső stíluslapok három hover-szabálya "szétcsavarta" a kártyát
+     ráhúzott egérrel:
+       1. .teaser-list…:hover  →  padding: 0 !important  (a szöveg a
+          kártya széléhez tapadt, mint a 2. képen)
+       2. .teaser:hover img    →  scale(1.08)  (a háttér SLAM-logó
+          felnagyult és kilógott)
+       3. .teaser:hover        →  translateY(-6px) + zöld címszín
+     Ezeket itt, a lap végén, azonos vagy nagyobb specifitással
+     visszavonjuk — a kártya egér fölött is pontosan úgy néz ki, mint
+     nyugalmi állapotban (3. kép). ── */
+  .slam-actions-section .slam-actions-grid .teaser.svelte-1n3lwzt:hover,
+  .slam-actions-section .slam-actions-grid .teaser.svelte-1n3lwzt:focus-visible {
+    padding: 3.4rem 3.6rem 3.4rem 6rem !important;
+    transform: none !important;
+    background: linear-gradient(135deg, #072e91 0%, #0260f0 55%, #2f8bff 100%) !important;
+  }
+  .slam-actions-section .slam-actions-grid .teaser.svelte-1n3lwzt:hover .image.svelte-1n3lwzt img,
+  .slam-actions-section .slam-actions-grid .teaser.svelte-1n3lwzt:focus-visible .image.svelte-1n3lwzt img {
+    transform: none !important;
+  }
+  .slam-actions-section .slam-actions-grid .teaser.svelte-1n3lwzt:hover .title.svelte-1n3lwzt,
+  .slam-actions-section .slam-actions-grid .teaser.svelte-1n3lwzt:focus-visible .title.svelte-1n3lwzt {
+    color: #fff !important;
+  }
+  @media (max-width: 780px) {
+    .slam-actions-section .slam-actions-grid .teaser.svelte-1n3lwzt:hover {
+      padding: 2.4rem !important;
+    }
+  }
+  </style>
+
+  <script src="slam-adatok.js"></script>
+  <script src="schedule-data.js"></script>
+  <script>
+  (function(){
+
+
+
+    var DAY_HU = ['H','K','SZ','CS','P','SZ','V'];
+    var DAY_HU_FULL = ['HÉTFŐ','KEDD','SZERDA','CSÜTÖRTÖK','PÉNTEK','SZOMBAT','VASÁRNAP'];
+    var DAY_HU_SHORT = ['HÉ','KE','SZE','CSÜ','PÉ','SZO','VA'];
+
+    function toMins(t){ var p=t.split(':').map(Number); return p[0]*60+p[1]; }
+    function nowMins(){ var n=new Date(); return n.getHours()*60+n.getMinutes(); }
+
+    /* ── dátum szerinti (naptári) műsorrend-lekérdezés ──
+      A schedule-data.js-ben lévő SLAM_SCHEDULE.getShowsFor(dateObj) adja
+      vissza egy adott naptári napra a műsorokat: ha az admin felületen
+      arra a konkrét napra egyedi műsorrendet vittek fel, azt; egyébként
+      a heti sablont (SHOWS[a nap hétköznapja]). Mindig frissen számoljuk
+      ki a "ma"/"holnap" dátumot, hogy éjfél után (ha az oldal nyitva
+      marad) is helyesen váltson. */
+    function todayDate(){ var d=new Date(); d.setHours(0,0,0,0); return d; }
+    function addDays(d,n){ var r=new Date(d); r.setDate(r.getDate()+n); return r; }
+    var todayIdx=(function(){ var jd=new Date().getDay(); return jd===0?6:jd-1; })();
+
+    function isLive(s){
+      var nm=nowMins(), st=toMins(s.time), en=toMins(s.end);
+      if(en<=st) en+=1440;
+      var nma=nm; if(en>1440&&nm<st) nma+=1440;
+      return nma>=st&&nma<en;
+    }
+
+    function esc(s){
+      return String(s||'').replace(/[&<>"']/g,function(c){
+        return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+      });
+    }
+
+    function fmtDuration(startStr,endStr){
+      return startStr+' - '+endStr;
+    }
+
+    /* a következő, még nem aktuális műsor megkeresése — ha mára nincs
+      már több, a következő nap első műsorát adja vissza */
+    function findNextShow(){
+      var now=new Date();
+      var nowM=now.getHours()*60+now.getMinutes();
+      var list=SLAM_SCHEDULE.getShowsFor(todayDate())||[];
+      for(var i=0;i<list.length;i++){
+        if(toMins(list[i].time)>nowM) return list[i];
+      }
+      var nextList=SLAM_SCHEDULE.getShowsFor(addDays(todayDate(),1))||[];
+      return nextList[0]||null;
+    }
+
+    /* ── élő-sáv hero frissítése (musorrend.html-ről átemelt logika) ── */
+    function updateLiveHero(){
+      var todays=SLAM_SCHEDULE.getShowsFor(todayDate())||[];
+      var current=null;
+      for(var i=0;i<todays.length;i++){
+        if(isLive(todays[i])){ current=todays[i]; break; }
+      }
+
+      var heroEl      = document.getElementById('live-hero');
+      var badgeEl     = document.getElementById('live-hero-badge');
+      var showEl      = document.getElementById('live-hero-show');
+      var durationEl  = document.getElementById('live-hero-duration');
+      var artEl       = document.getElementById('live-hero-art');
+      var avatarEl    = document.getElementById('live-hero-dj-avatar');
+      var djRowEl     = document.getElementById('live-hero-dj-row');
+      var djEl        = document.getElementById('live-hero-dj');
+      var nextNameEl  = document.getElementById('live-hero-next-name');
+      var nextMetaEl  = document.getElementById('live-hero-next-meta');
+
+      var next=findNextShow();
+      if(nextNameEl&&nextMetaEl){
+        if(next){
+          nextNameEl.textContent=next.name;
+          nextMetaEl.textContent=(next.dj?next.dj+' · ':'')+next.time;
+        } else {
+          nextNameEl.textContent='';
+          nextMetaEl.textContent='';
+        }
+      }
+
+      if(current){
+        heroEl.classList.remove('is-offline');
+        badgeEl.innerHTML='<span class="slam-live-badge-dot"></span>Élőben';
+        showEl.textContent=current.name;
+        durationEl.innerHTML='<span class="t">'+fmtDuration(current.time,current.end)+'</span>';
+        durationEl.style.display='';
+
+        /* bal panel: DJ_PHOTOS > show.photo > PROGRAM sáv aktuális
+          kártyájának fotója > monogram.
+          A PROGRAM kártyák (buildProg()) ugyanezzel a DJ_PHOTOS-
+          lookuppal épülnek fel; ha ott már megvan a mai élő műsor
+          fotója, azt újrahasznosítjuk itt is, hogy ne kelljen
+          külön adatot karbantartani két helyen.
+          ESEMÉNY-nél (pl. SLAM DANCE 1000) viszont NINCS fotó:
+          a referencián a kártya fekete, csak a cím + a lejátszó
+          elemek látszanak (a kinézetet a slamcss-all.css esemény-rétege adja) */
+        var djPhoto = (current.dj && DJ_PHOTOS[current.dj]) || current.photo || '';
+        if(!djPhoto && !current.event){
+          var liveProgCard = document.querySelector('#slam-prog-track .slam-prog-card2-live');
+          liveProgCard = liveProgCard && liveProgCard.closest('.slam-prog-card2');
+          var liveProgImg = liveProgCard && liveProgCard.querySelector('.slam-prog-card2-photo');
+          if(liveProgImg) djPhoto = liveProgImg.getAttribute('src') || '';
+        }
+        if(djPhoto){
+          artEl.innerHTML='<img src="'+djPhoto+'" alt="'+(current.dj||current.name)+'">';
+        } else {
+          /* nincs fotó: nem jelenítünk meg semmilyen monogramot/pótlékot
+            (korábban egy nagy, halvány "S" betű jelent meg) — a bal
+            oldal ilyenkor egyszerűen üres marad */
+          artEl.innerHTML='';
+          var init=(current.initial||current.name).charAt(0);
+          if(avatarEl) avatarEl.textContent=init;
+        }
+
+        /* DJ sor */
+        if(djEl&&djRowEl){
+          if(current.dj){
+            djEl.textContent=current.dj;
+            if(avatarEl) avatarEl.textContent=current.dj.charAt(0);
+            djRowEl.style.display='';
+          } else {
+            djRowEl.style.display='none';
+          }
+        }
+      } else {
+        heroEl.classList.add('is-offline');
+        badgeEl.innerHTML='<span class="slam-live-badge-dot"></span>Most szól';
+        showEl.textContent='SLAM Non-Stop';
+        durationEl.textContent='';
+        durationEl.style.display='none';
+        /* nincs élő adat: itt sem jelenítünk meg monogramot (ugyanaz a
+          döntés, mint a fenti djPhoto-ágban) */
+        artEl.innerHTML='';
+        if(djRowEl) djRowEl.style.display='none';
+      }
+
+      /* ---- a most szóló műsor adatainak továbbküldése a mini- és a
+        teljes képernyős lejátszónak (a slam-all.js küldi) */
+      var realPhoto = (djPhoto && djPhoto !== '.' && djPhoto) ? djPhoto : null;
+      var progressPct = null, remainMin = null;
+      if (current) {
+        var startM = toMins(current.time), endM = toMins(current.end);
+        if (endM < startM) endM += 1440;
+        var liveNowM = nowMins();
+        if (endM > 1440 && liveNowM < startM) liveNowM += 1440;
+        progressPct = Math.max(0, Math.min(100, ((liveNowM - startM) / (endM - startM)) * 100));
+        remainMin = Math.max(0, Math.round(endM - liveNowM));
+      }
+      document.dispatchEvent(new CustomEvent('slam:now-playing', {
+        detail: {
+          current: !!current,
+          name: current ? current.name : 'SLAM Non-Stop',
+          dj: (current && current.dj && current.dj !== '.') ? current.dj : 'SLAM Radio',
+          photo: realPhoto,
+          time: current ? current.time : null,
+          end: current ? current.end : null,
+          initial: (current && current.initial) || (current ? current.name.charAt(0) : 'S'),
+          progressPct: progressPct,
+          remainMin: remainMin,
+          next: next ? { name: next.name, dj: (next.dj && next.dj !== '.') ? next.dj : '', time: next.time } : null,
+          schedule: todays.map(function (s) {
+            return { time: s.time, end: s.end, name: s.name, current: s === current };
+          })
+        }
+      }));
+    }
+
+    /* ---- élő-sáv hero play-gomb a meglévő stream-lejátszóhoz kötve
+      (csak akkor csinál bármit, ha a markupban szerepel #live-hero-play) ---- */
+    (function bindLiveHeroPlay(){
+      var btn=document.getElementById('live-hero-play');
+      if(!btn) return;
+      var icon=btn.querySelector('svg');
+
+      function setIcon(playing){
+        icon.innerHTML=playing
+          ? '<rect x="6" y="5" width="4" height="14"></rect><rect x="14" y="5" width="4" height="14"></rect>'
+          : '<path d="M8 5v14l11-7z"></path>';
+        btn.classList.toggle('playing',playing);
+      }
+
+      btn.addEventListener('click',function(){
+        if(typeof window.playPause==='function'){
+          window.playPause();
+        } else if(window.audio){
+          window.audio.paused?window.audio.play():window.audio.pause();
+        }
+      });
+
+      function bindAudio(){
+        if(!window.audio) return false;
+        window.audio.addEventListener('play',function(){setIcon(true);});
+        window.audio.addEventListener('pause',function(){setIcon(false);});
+        setIcon(!window.audio.paused);
+        return true;
+      }
+
+      if(!bindAudio()){
+        var tries=0;
+        var iv=setInterval(function(){
+          tries+=1;
+          if(bindAudio()||tries>20) clearInterval(iv);
+        },250);
+      }
+    })();
+
+    /* ── PROGRAMMERING kártyák ── */
+    function buildProg(){
+      var track=document.getElementById('slam-prog-track');
+      if(!track) return;
+
+      /* HÉT NAPRA ELŐRE: ma + a következő 6 nap, mindegyik nap
+        teljes műsorával — a napokat rövid névvel (HÉ, KE, …) jelölő
+        elválasztó kártya választja el, ahogy a "holnap" elválasztó
+        is kinézett. A dátumokat mindig frissen számoljuk, így éjfél
+        után vagy napokig nyitva tartott oldalnál is csúszik a ablak. */
+      var dates=[];
+      for(var k=0;k<7;k++) dates.push(addDays(todayDate(),k));
+      var html='', nm=nowMins();
+
+      dates.forEach(function(dayDate,di){
+        var dayIdx=SLAM_SCHEDULE.weekdayIdx(dayDate);
+        var shows=SLAM_SCHEDULE.getShowsFor(dayDate)||[];
+        if(di>0){
+          html+='<div class="slam-prog-daysep2"><span>'+DAY_HU_SHORT[dayIdx]+'</span></div>';
+        }
+        shows.forEach(function(s){
+          if(di===0){
+            var en=toMins(s.end);
+            if(s.end!=='00:00'&&en<nm-15) return;
+          }
+
+          var live=di===0&&isLive(s);
+          /* ESEMÉNY-sáv: az esemény saját arculata (fekete + minta háttér,
+             esemény-logó a DJ-fotó helyén) — a kinézetet a slamcss-all.css esemény-rétege vezérli */
+          var evCls = s.event ? ' is-event slam-ev-'+s.event : '';
+          var evDef = s.event && window.SLAM_EVENTS ? SLAM_EVENTS[s.event] : null;
+          var photo=DJ_PHOTOS[s.dj]||s.photo||'';
+          var photoHtml;
+          if (photo) {
+            /* műsorvezetős eseménysáv: a műsorvezető fotója, mint a rendes kártyáknál */
+            photoHtml='<img class="slam-prog-card2-photo" src="'+esc(photo)+'" alt="'+esc(s.dj||s.name)+'">';
+          } else {
+            /* esemény-kártya a referencia (4. kép) szerint: csak csillagos
+               háttér + kék idő-pirula + zöld ÉLŐBEN + cím — nincs logó/fotó */
+            photoHtml='';
+          }
+
+          html+=
+            '<a class="slam-prog-card2'+evCls+'" href="musorrend.html">'+
+  '<span class="slam-prog-card2-time"><span class="t">'+esc(s.time)+' - '+esc(s.end)+'</span></span>'            
+  +(live?'<span class="slam-prog-card2-live">Élőben</span>':'')+
+              '<span class="slam-prog-card2-name">'+esc(s.name)+'</span>'+
+              photoHtml+
+            '</a>';
+        });
+      });
+
+      track.innerHTML=html;
+
+
+      var prevBtn=document.querySelector('.slam-prog-arrow.prev');
+      var nextBtn=document.querySelector('.slam-prog-arrow.next');
+      function cardStep(){
+        var first=track.querySelector('.slam-prog-card2, .slam-prog-daysep2');
+        var w=first?first.getBoundingClientRect().width:260;
+        return w*2+24; 
+      }
+      function updateArrowState(){
+        if(!prevBtn||!nextBtn) return;
+        var max=track.scrollWidth-track.clientWidth-2;
+        prevBtn.disabled=track.scrollLeft<=2;
+        nextBtn.disabled=track.scrollLeft>=max;
+      }
+      if(prevBtn) prevBtn.addEventListener('click',function(){ track.scrollBy({left:-cardStep(),behavior:'smooth'}); });
+      if(nextBtn) nextBtn.addEventListener('click',function(){ track.scrollBy({left:cardStep(),behavior:'smooth'}); });
+      track.addEventListener('scroll',updateArrowState,{passive:true});
+      setTimeout(updateArrowState,300);
+
+      // drag-to-scroll
+      var isDown=false,startX,scrollLeft;
+      track.addEventListener('mousedown',function(e){isDown=true;track.classList.add('grabbing');startX=e.pageX-track.offsetLeft;scrollLeft=track.scrollLeft;});
+      track.addEventListener('mouseleave',function(){isDown=false;track.classList.remove('grabbing');});
+      track.addEventListener('mouseup',function(){isDown=false;track.classList.remove('grabbing');});
+      track.addEventListener('mousemove',function(e){if(!isDown)return;e.preventDefault();track.scrollLeft=scrollLeft-(e.pageX-track.offsetLeft-startX)*1.2;});
+
+      // scroll az élő kártyára — IDEIGLENESEN KIKAPCSOLVA tesztelés céljából
+      // (gyanú: ez okozhatja az "1 mp múlva visszaugrás" jelenséget)
+      // var liveCard=track.querySelector('.is-live');
+      // if(liveCard) setTimeout(function(){liveCard.scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'});},400);
+    }
+
+    /* FONTOS: buildProg() előbb fusson, mint updateLiveHero(), mert
+      utóbbi fallbackként a PROGRAM sáv aktuális kártyájának fotóját
+      keresi meg a DOM-ban (lásd fentebb) — ha fordítva lenne, még
+      nem létezne a kártya, amikor a hero rákeresne. */
+    function refreshAll(){ buildProg(); updateLiveHero(); }
+
+    /* az első kirajzolás megvárja a műsorrend-felülírások (JSONBin)
+      betöltését, hogy ne a heti sablon villanjon fel egy pillanatra egy
+      olyan napon, amire admin felületen egyedi műsorrendet vittek fel */
+    function start(){ SLAM_SCHEDULE.ready.then(refreshAll); }
+    if(document.readyState!=='loading'){start();}
+    else document.addEventListener('DOMContentLoaded',start);
+
+    setInterval(refreshAll,60000); /* percenkénti újrarajzolás (élő sáv, "most szól") */
+    setInterval(function(){ SLAM_SCHEDULE.refresh().then(refreshAll); },300000); /* 5 percenként újraolvassuk a felülírásokat is, hogy egy admin-szerkesztés a nyitva hagyott oldalon is megjelenjen */
+  })();
+  </script>
+
+  <!-- PROGRAMMERING szekció HTML -->
+  <div class="slam-prog-wrap">
+    <div class="slam-prog-header">
+      <h2 class="slam-prog-title">PROGRAM</h2>
+      <a class="slam-prog-overzicht" href="musorrend.html">TELJES MŰSORREND</a>
+    </div>
+    <div class="slam-prog-carousel">
+      <button type="button" class="slam-prog-arrow prev" aria-label="Előző műsorok">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m15 4-8 8 8 8"/></svg>
+      </button>
+      <div class="slam-prog-track" id="slam-prog-track"></div>
+      <button type="button" class="slam-prog-arrow next" aria-label="Következő műsorok">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4 8 8-8 8"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <script>
+  (function(){
+    // ── ÁLLOMÁSOK / Műsorok kocsik nyíl-gombjai ──
+    // ugyanaz a logika, mint a PROGRAM kocsinál, csak több példányra
+    // (data-swiper-ssr jelölésen ülő .swiper-wrapper-t használja track-ként,
+    // nem függ a Swiper.js betöltésétől/inicializálásától)
+    function initSwimCarousels(){
+      document.querySelectorAll('.slam-swim-carousel').forEach(function(car){
+        if (car.__slamSwimInit) return;
+        var track = car.querySelector('.swiper-wrapper');
+        if (!track) return;
+        car.__slamSwimInit = true;
+        var prev = car.querySelector('.slam-swim-arrow.prev');
+        var next = car.querySelector('.slam-swim-arrow.next');
+        function step(){
+          var first = track.firstElementChild;
+          var w = first ? first.getBoundingClientRect().width : 260;
+          var gap = parseFloat(getComputedStyle(track).columnGap) || 16;
+          return (w + gap) * 2;
+        }
+        function updateState(){
+          var max = track.scrollWidth - track.clientWidth - 2;
+          if (prev) prev.disabled = track.scrollLeft <= 2;
+          if (next) next.disabled = track.scrollLeft >= max;
+        }
+        if (prev) prev.addEventListener('click', function(){ track.scrollBy({ left: -step(), behavior: 'smooth' }); });
+        if (next) next.addEventListener('click', function(){ track.scrollBy({ left: step(), behavior: 'smooth' }); });
+        track.addEventListener('scroll', updateState, { passive: true });
+        window.addEventListener('resize', updateState);
+        setTimeout(updateState, 300);
+      });
+    }
+    if (document.readyState !== 'loading') initSwimCarousels();
+    else document.addEventListener('DOMContentLoaded', initSwimCarousels);
+  })();
+  </script>
+
+                <!-- ══ KÖZÉPRE IGAZÍTOTT OSZLOP: TRENDING → AKCIÓINK (ugyanaz az oszlop, mint a PROGRAM) ══ -->
+                <div class="slam-center-col">
+                <section class="section svelte-15jgfdb slam-trending-section">
+                  <div class="header svelte-15jgfdb">
+                    <h2 class="title svelte-15jgfdb">TRENDING</h2> <a class="button    svelte-3awqp0"
+                      data-variant="tertiary" href="blogs.html" type="button"> További tartalmaink </a>
+                  </div>
+                  <div class="svelte-15jgfdb padded">
+                    <div class="teaser-list svelte-qd8xu slam-trending-grid" data-sveltekit-preload-data="hover">
+                      <a href="artikelen/hetifrissmegjelenések-20250822.html"
+                        class="teaser svelte-1n3lwzt">
+                        <figure class="container svelte-1n3lwzt">
+                          <div class="image svelte-1n3lwzt"><img
+                              class="umbraco-image svelte-1k6vkv6 stretch"
+                              alt="SLAM Hidp XXL Header 1920X1080 V1"
+                              sizes="(max-width: 700px) 120px, (max-width: 1000px) 50vw, 370px"
+                              src="/img/newmusicupdatexdance-20250822-banner.png"
+                              loading="lazy"></div>
+                          <div class="category-tablet-and-larger svelte-1n3lwzt">
+                            <div class="badge svelte-19qe02l">MUSIC </div>
+                          </div>
+                        </figure>
+                        <div class="body svelte-1n3lwzt">
+                          <div class="category-phone svelte-1n3lwzt">MUSIC</div>
+                          <h3 class="title svelte-1n3lwzt">Ezen a héten is hallhatsz friss, ropogós frissességeket!</h3>
+                        </div>
+                      </a> 
+                      <a href="artikelen/welovemusic-spotify.html"
+                        class="teaser svelte-1n3lwzt">
+                        <figure class="container svelte-1n3lwzt">
+                          <div class="image svelte-1n3lwzt"><img
+                              class="umbraco-image svelte-1k6vkv6 stretch"
+                              alt="SLAM Hidp XXL Header 1920X1080 V1"
+                              sizes="(max-width: 700px) 120px, (max-width: 1000px) 50vw, 370px"
+                              src="/img/welovemusic-spotify-header.png"
+                              loading="lazy"></div>
+                          <div class="category-tablet-and-larger svelte-1n3lwzt">
+                            <div class="badge svelte-19qe02l">MUSIC </div>
+                          </div>
+                        </figure>
+                        <div class="body svelte-1n3lwzt">
+                          <div class="category-phone svelte-1n3lwzt">MUSIC</div>
+                          <h3 class="title svelte-1n3lwzt">Hallgasd a legjobb SLAM-es kedvenceket a Spotifyon is!</h3>
+                        </div>
+                      </a> 
+                      <a href="artikelen/hetikedvencek-20250815.html"
+                        class="teaser svelte-1n3lwzt">
+                        <figure class="container svelte-1n3lwzt">
+                          <div class="image svelte-1n3lwzt"><img
+                              class="umbraco-image svelte-1k6vkv6 stretch"
+                              alt="SLAM Hidp XXL Header 1920X1080 V1"
+                              sizes="(max-width: 700px) 120px, (max-width: 1000px) 50vw, 370px"
+                              src="/img/newmusicupdatexdance-20250815-banner.png"
+                              loading="lazy"></div>
+                          <div class="category-tablet-and-larger svelte-1n3lwzt">
+                            <div class="badge svelte-19qe02l">MUSIC </div>
+                          </div>
+                        </figure>
+                        <div class="body svelte-1n3lwzt">
+                          <div class="category-phone svelte-1n3lwzt">MUSIC</div>
+                          <h3 class="title svelte-1n3lwzt">Lost Frequencies és a The Chainsmokers is alkotott neked egy újabb zenét ezen a héten!</h3>
+                        </div>
+                      </a> 
+                      <a href="artikelen/ujabbkedvencek-20250808.html"
+                        class="teaser svelte-1n3lwzt">
+                        <figure class="container svelte-1n3lwzt">
+                          <div class="image svelte-1n3lwzt"><img
+                              class="umbraco-image svelte-1k6vkv6 stretch"
+                              alt="SLAM Hidp XXL Header 1920X1080 V1"
+                              sizes="(max-width: 700px) 120px, (max-width: 1000px) 50vw, 370px"
+                              src="/img/newmusicupdate-20250808-banner.png"
+                              loading="lazy"></div>
+                          <div class="category-tablet-and-larger svelte-1n3lwzt">
+                            <div class="badge svelte-19qe02l">MUSIC </div>
+                          </div>
+                        </figure>
+                        <div class="body svelte-1n3lwzt">
+                          <div class="category-phone svelte-1n3lwzt">MUSIC</div>
+                          <h3 class="title svelte-1n3lwzt">Mau P és Armin van Buuren újabb slágerekkel jöttek neked!</h3>
+                        </div>
+                      </a> 
+                      <a
+                        href="artikelen/slamsummer101-2025.html"
+                        class="teaser svelte-1n3lwzt">
+                        <figure class="container svelte-1n3lwzt">
+                          <div class="image svelte-1n3lwzt"><img
+                              class="umbraco-image svelte-1k6vkv6 stretch"
+                              alt="1920X1080 KKD (1)"
+                              sizes="(max-width: 700px) 120px, (max-width: 1000px) 50vw, 370px"
+                              src="/img/summer101.png"
+                              loading="lazy"></div>
+                        </figure>
+                        <div class="body svelte-1n3lwzt">
+                          <h3 class="title svelte-1n3lwzt">Ez volt a SLAM SUMMER 101!</h3> <time
+                            class="date svelte-1n3lwzt">
+                        </div>
+                      </a> 
+                      <a href="artikelen/nyaronisslam.html"
+                        class="teaser svelte-1n3lwzt">
+                        <figure class="container svelte-1n3lwzt">
+                          <div class="image svelte-1n3lwzt"><img
+                              class="umbraco-image svelte-1k6vkv6 stretch"
+                              alt="SLAM Hidp XXL Header 1920X1080 V1"
+                              sizes="(max-width: 700px) 120px, (max-width: 1000px) 50vw, 370px"
+                              src="/img/újabbak a webhez/FEJLÉC-SUMMER.png"
+                              loading="lazy"></div>
+                        </figure>
+                        <div class="body svelte-1n3lwzt">
+                          <h3 class="title svelte-1n3lwzt">Hallgasd nyáron is a legnagyobb kedvenceket!</h3>
+                        </div>
+                      </a> 
+                  </div>
+                  
+                  <div class="slam-trending-more">
+                    <a href="blogs.html">További bejegyzéseink</a>
+                  </div>
+                </section>
+                
+                
+                <div class="swimlane-module svelte-1ue1rl7">
+                  <section class="carousel-section svelte-ywik3x">
+                    <div class="header svelte-ywik3x">
+                      <h2 class="title svelte-ywik3x">ÁLLOMÁSAINK</h2> <a class="button    svelte-3awqp0"data-variant="tertiary" href="hallgatas.html" type="button">
+                  Hallgatás </a>
+                      
+                    </div>
+                    <div class="slam-swim-carousel">
+                      <button type="button" class="slam-swim-arrow prev" aria-label="Előző állomások">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m15 4-8 8 8 8"/></svg>
+                      </button>
+                      <div class="swiper svelte-ywik3x" data-swiper-ssr>
+                        <div class="swiper-wrapper" id="slam-stations-track">
+                          <!-- az állomás-kártyák a lenti script STATIONS listájából generálódnak (ugyanúgy, mint a műsorvezetők) -->
+                        </div>
+                      </div>
+                      <button type="button" class="slam-swim-arrow next" aria-label="Következő állomások">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4 8 8-8 8"/></svg>
+                      </button>
+                    </div>
+                  </section>
+                </div>
+                <script>
+                /* ── ÁLLOMÁSAINK: ugyanaz a kártya, mint a MŰSORVEZETŐK-nél ──
+                   Új állomás felvételéhez elég egy új sort írni a STATIONS listába:
+                   { name: 'NÉV', photo: 'kép elérési útja', href: 'link' } */
+                (function () {
+                  var STATIONS = [
+                    { name: 'SLAM', photo: '/img/01/SLAM shows pic.png', href: 'hallgatas.html' }
+                  ];
+
+                  function esc(t) {
+                    return String(t).replace(/[&<>"']/g, function (c) {
+                      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+                    });
+                  }
+
+                  function renderStations() {
+                    var track = document.getElementById('slam-stations-track');
+                    if (!track) return;
+                    var html = '';
+                    var stationsList = (window.SLAM_RECORD && Array.isArray(SLAM_RECORD.allomasok))
+                      ? SLAM_RECORD.allomasok : STATIONS;
+                    stationsList.forEach(function (st) {
+                      html +=
+                        '<div class="swiper-slide svelte-ywik3x">' +
+                          '<a class="slam-host-card" href="' + esc(st.href || 'hallgatas.html') + '">' +
+                            (st.photo ? '<img class="slam-host-card-photo" src="' + esc(st.photo) + '" alt="' + esc(st.name) + '" loading="lazy" onerror="this.remove()">' : '') +
+                            '<h3 class="slam-host-card-name">' + esc(String(st.name).toUpperCase()) + '</h3>' +
+                          '</a>' +
+                        '</div>';
+                    });
+                    track.innerHTML = html;
+                    window.dispatchEvent(new Event('resize')); /* nyíl-állapot + kártyaméret frissítése */
+                  }
+
+                  renderStations();
+                  /* az admin rekord betöltése után újrarajzoljuk (admin → Állomások) */
+                  if (typeof SLAM_SCHEDULE !== 'undefined' && SLAM_SCHEDULE.ready) {
+                    SLAM_SCHEDULE.ready.then(renderStations);
+                  }
+                })();
+                </script>
+                <div class="swimlane-module svelte-1ue1rl7">
+                  <section class="carousel-section svelte-ywik3x">
+                    <div class="header svelte-ywik3x">
+                      <h2 class="title svelte-ywik3x">MŰSOROK</h2> <a
+                        class="button    svelte-3awqp0" data-variant="tertiary" href="musorok.html"
+                        type="button"> További műsorok </a>
+                      
+                    </div>
+                    <div class="slam-swim-carousel">
+                      <button type="button" class="slam-swim-arrow prev" aria-label="Előző műsorok">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m15 4-8 8 8 8"/></svg>
+                      </button>
+                      <div class="swiper svelte-ywik3x" data-swiper-ssr>
+                        <div class="swiper-wrapper" id="slam-shows-track">
+                          <!-- a műsor-kártyák a schedule-data.js-ből generálódnak (lásd a modul alatti script) -->
+                        </div>
+                      </div>
+                      <button type="button" class="slam-swim-arrow next" aria-label="Következő műsorok">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4 8 8-8 8"/></svg>
+                      </button>
+                    </div>
+                  </section>
+                </div>
+                <script>
+                /* ── MŰSOROK: automatikusan a schedule-data.js-ből ──
+                   Minden különböző műsornév (heti sablon + a következő 60 nap
+                   dátum szerinti felülírásai) egyszer jelenik meg, az első
+                   előfordulás sorrendjében. A háttér kékről zöldre váltakozik. */
+                (function () {
+                  var BGS = ['img/01/player-bg.png', 'img/01/player-bg2.png'];
+                  var MAX_SHOWS = 10; /* legfeljebb ennyi kártya jelenik meg */
+
+                  function esc(t) {
+                    return String(t).replace(/[&<>"']/g, function (c) {
+                      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+                    });
+                  }
+
+                  function collectShows() {
+                    var out = [], seen = {};
+                    function scan(list) {
+                      (list || []).forEach(function (s) {
+                        if (!s || !s.name) return;
+                        var key = String(s.name).trim().toLowerCase();
+                        if (seen[key]) return;
+                        seen[key] = true;
+                        out.push(s);
+                      });
+                    }
+                    /* előre az ESEMÉNY-napok műsorai: a MAX_SHOWS-korlátnál
+                       különben az esemény neve (ami csak ezeken a napokon
+                       jelenik meg) sosem férne be az első 10 kártyába */
+                    if (typeof SLAM_SCHEDULE !== 'undefined' && SLAM_SCHEDULE.getShowsFor && SLAM_SCHEDULE.eventFor) {
+                      for (var e = 0; e < 60; e++) {
+                        var edt = new Date(); edt.setDate(edt.getDate() + e);
+                        try {
+                          if (SLAM_SCHEDULE.eventFor(edt)) {
+                            scan((SLAM_SCHEDULE.getShowsFor(edt) || []).filter(function (s) { return !!s.event; }));
+                          }
+                        } catch (err) {}
+                      }
+                    }
+                    if (typeof SHOWS !== 'undefined') {
+                      for (var d = 0; d < 7; d++) scan(SHOWS[d]);
+                    }
+                    if (typeof SLAM_SCHEDULE !== 'undefined' && SLAM_SCHEDULE.getShowsFor) {
+                      for (var i = 0; i < 60; i++) {
+                        var dt = new Date(); dt.setDate(dt.getDate() + i);
+                        try { scan(SLAM_SCHEDULE.getShowsFor(dt)); } catch (e) {}
+                      }
+                    }
+                    return out;
+                  }
+
+                  function renderShows() {
+                    var track = document.getElementById('slam-shows-track');
+                    if (!track) return;
+                    var html = '';
+                    /* admin katalógus (admin.html → Műsorok) + az esemény-műsorok */
+                    function slugLocal(t) {
+                      var s = String(t == null ? '' : t).toLowerCase();
+                      if (s.normalize) s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                      return s.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+                    }
+                    function showsListFor() {
+                      var adminList = (window.SLAM_RECORD && Array.isArray(SLAM_RECORD.musorok))
+                        ? SLAM_RECORD.musorok : null;
+                      if (!adminList) return collectShows();
+                      var list = adminList.filter(function (s) { return s && s.name; }).map(function (s) {
+                        var valid = s.url && s.url !== '.' && s.url !== '#';
+                        return {
+                          name: s.name,
+                          url: valid ? s.url : 'musor-reszlet.html?nev=' + encodeURIComponent(slugLocal(s.name)),
+                          event: ''
+                        };
+                      });
+                      var seenN = {};
+                      list.forEach(function (s) { seenN[String(s.name).trim().toLowerCase()] = true; });
+                      try {
+                        if (typeof SLAM_SCHEDULE !== 'undefined' && SLAM_SCHEDULE.eventFor) {
+                          for (var e = 0; e < 60; e++) {
+                            var edt = new Date(); edt.setDate(edt.getDate() + e);
+                            if (SLAM_SCHEDULE.eventFor(edt)) {
+                              (SLAM_SCHEDULE.getShowsFor(edt) || []).forEach(function (s) {
+                                if (!s || !s.name || !s.event) return;
+                                var kk = String(s.name).trim().toLowerCase();
+                                if (seenN[kk]) return;
+                                seenN[kk] = true;
+                                list.push({ name: s.name, url: (s.url && s.url !== '.' && s.url !== '#') ? s.url : '', event: s.event });
+                              });
+                            }
+                          }
+                        }
+                      } catch (err) {}
+                      return list;
+                    }
+                    showsListFor().slice(0, MAX_SHOWS).forEach(function (s, i) {
+                      var alt = i % 2 === 1;
+                      var href = (s.url && s.url !== '.' && s.url !== '#') ? s.url : 'musorrend.html';
+                      /* ESEMÉNY-műsor: a kártya az esemény SAJÁT logóját mutatja
+                         fekete alapon (a kinézetet a slamcss-all.css esemény-rétege adja) */
+                      var evDef = (s.event && typeof SLAM_EVENTS !== 'undefined' && SLAM_EVENTS[s.event]) ? SLAM_EVENTS[s.event] : null;
+                      var cls = 'slam-show-card' + (alt ? ' alt' : '') + (evDef ? ' is-event' : '');
+                      var bg = (evDef && evDef.logo) ? evDef.logo : BGS[i % 2];
+                      html +=
+                        '<div class="swiper-slide svelte-ywik3x">' +
+                          '<a class="' + cls + '" href="' + esc(href) + '">' +
+                            '<img class="slam-show-card-bg" src="' + bg + '" alt="" loading="lazy" onerror="this.remove()">' +
+                            '<h3 class="slam-show-card-title">' + esc(s.name) + '</h3>' +
+                          '</a>' +
+                        '</div>';
+                    });
+                    track.innerHTML = html;
+                    window.dispatchEvent(new Event('resize')); /* nyíl-állapot + kártyaméret frissítése */
+                  }
+
+                  renderShows();
+                  /* a dátum szerinti felülírások megérkezése után újra */
+                  if (typeof SLAM_SCHEDULE !== 'undefined' && SLAM_SCHEDULE.ready) {
+                    SLAM_SCHEDULE.ready.then(renderShows);
+                  }
+                })();
+                </script>
+                <div class="swimlane-module svelte-1ue1rl7">
+                  <section class="carousel-section svelte-ywik3x">
+                    <div class="header svelte-ywik3x">
+                      <h2 class="title svelte-ywik3x">MŰSORVEZETŐK</h2> <a class="button    svelte-3awqp0"
+                        data-variant="tertiary" href="djs.html" type="button"> További DJ-k </a>
+                      
+                    </div>
+                    <div class="slam-swim-carousel">
+                      <button type="button" class="slam-swim-arrow prev" aria-label="Előző műsorvezetők">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m15 4-8 8 8 8"/></svg>
+                      </button>
+                      <div class="swiper svelte-ywik3x" data-swiper-ssr>
+                        <div class="swiper-wrapper" id="slam-hosts-track">
+                          <!-- a műsorvezető-kártyák a schedule-data.js-ből generálódnak (lásd a modul alatti script) -->
+                        </div>
+                      </div>
+                      <button type="button" class="slam-swim-arrow next" aria-label="Következő műsorvezetők">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4 8 8-8 8"/></svg>
+                      </button>
+                    </div>
+                  </section>
+                </div>
+                <script>
+                /* ── MŰSORVEZETŐK: automatikusan a schedule-data.js-ből ──
+                   A DJ_PHOTOS-ban szereplő nevek közül azok jelennek meg,
+                   akik a HOST_NAMES listában vannak (ugyanaz a lista, mint a
+                   djs.html-en). Új műsorvezetőt elég a schedule-data.js
+                   DJ_PHOTOS-ába felvenni + a nevét ide/SLAM_HOST_NAMES-be írni. */
+                (function () {
+                  var HOST_NAMES = window.SLAM_HOST_NAMES || ['Kalla Dzsínó', 'Rázga Zsombor'];
+
+                  function esc(t) {
+                    return String(t).replace(/[&<>"']/g, function (c) {
+                      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+                    });
+                  }
+
+                  /* szlög a műsorvezető aloldalához (dj-reszlet.html?nev=...)
+                     — ugyanaz a szabály, mint a djs.html-en és a slam-all.js-ben */
+                  function slug(t) {
+                    var s = String(t == null ? '' : t).toLowerCase();
+                    if (s.normalize) s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                    return s.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+                  }
+
+                  function renderHosts() {
+                    var track = document.getElementById('slam-hosts-track');
+                    if (!track) return;
+                    var photos = (typeof DJ_PHOTOS !== 'undefined') ? DJ_PHOTOS : {};
+                    var html = '';
+                    var adminPeople = (window.SLAM_RECORD && Array.isArray(SLAM_RECORD.musorvezetok))
+                      ? SLAM_RECORD.musorvezetok : null;
+                    var hostCards = adminPeople
+                      ? adminPeople.filter(function (p) { return p && p.name && p.role === 'host'; })
+                          .map(function (p) { return { name: String(p.name), photo: p.photo || '' }; })
+                      : HOST_NAMES.map(function (n) { return { name: n, photo: photos[n] || '' }; });
+                    hostCards.forEach(function (h) {
+                      var photo = h.photo || '';
+                      html +=
+                        '<div class="swiper-slide svelte-ywik3x">' +
+                          '<a class="slam-host-card" href="dj-reszlet.html?nev=' + encodeURIComponent(slug(h.name)) + '">' +
+                            (photo ? '<img class="slam-host-card-photo" src="' + esc(photo) + '" alt="' + esc(h.name) + '" loading="lazy" onerror="this.remove()">' : '') +
+                            '<h3 class="slam-host-card-name">' + esc(String(h.name).toUpperCase()) + '</h3>' +
+                          '</a>' +
+                        '</div>';
+                    });
+                    track.innerHTML = html;
+                    window.dispatchEvent(new Event('resize')); /* nyíl-állapot + kártyaméret frissítése */
+                  }
+
+                  renderHosts();
+                  /* az admin rekord betöltése után újrarajzoljuk (admin → Műsorvezetők) */
+                  if (typeof SLAM_SCHEDULE !== 'undefined' && SLAM_SCHEDULE.ready) {
+                    SLAM_SCHEDULE.ready.then(renderHosts);
+                  }
+                })();
+                </script>
+                <section class="section svelte-15jgfdb slam-actions-section">
+                  <div class="header svelte-15jgfdb">
+                    <h2 class="title svelte-15jgfdb">AKCIÓINK</h2> <a class="button    svelte-3awqp0"
+                      data-variant="tertiary" href="action.html" type="button">
+                      TOVÁBBI AKCIÓK </a>
+                  </div>
+                  <div class="svelte-15jgfdb padded">
+                    <div class="teaser-list svelte-qd8xu slam-actions-grid" data-sveltekit-preload-data="hover">
+                      <div class="teaser svelte-1n3lwzt">
+                        <figure class="container svelte-1n3lwzt">
+                          <div class="image svelte-1n3lwzt"><img
+                              class="umbraco-image svelte-1k6vkv6 stretch"
+                              alt="SLAM SUMMER HEADER"
+                              sizes="(max-width: 700px) 120px, (max-width: 1000px) 50vw, 370px"
+                              src="/img/újabbak a webhez/FEJLÉC-SUMMER.png"
+                              loading="lazy"></div>
+                          <div class="category-tablet-and-larger svelte-1n3lwzt">
+                            <div class="badge svelte-19qe02l">AKCIÓINK </div>
+                          </div>
+                        </figure>
+                        <div class="body svelte-1n3lwzt">
+                          <div class="category-phone svelte-1n3lwzt">TEVÉKENYSÉGEINK</div>
+                          <h3 class="title svelte-1n3lwzt">Hallgasd nyáron is a legnagyobb kedvenceket!</h3>
+                          <p class="slam-action-desc">Ide kerülhet egy rövid leírás az akcióról.</p>
+                          <a href="artikelen/nyaronisslam.html" class="slam-action-btn">További információk</a>
+                        </div>
+                      </div> 
+                    </div>
+                    
+                  </div>
+                  
+                  
+                </section>
+                </div><!-- /.slam-center-col -->
+              </div>
+            </main>
+            <div id="slam-footer-mount"></div>
+          </div>
+          
+        </div>
+      </div>
+      
+    </svelte-app>
+    <style>
+      /* Menüpontok mindig láthatók */
+      @media (max-width: 1000px) {
+        .header-item.svelte-1rklruc {
+          display: flex !important;
+        }
+        .header-left.svelte-1we88o3 {
+          flex-wrap: wrap;
+          gap: 1.2rem;
+        }
+      }
+    </style>
+    <style>
+      /* ── Végleges, megerősített görgetősáv-elrejtés az ÁLLOMÁSOK / DJ's /
+        Műsorok kocsiknál. A korábbi próbálkozás (slamcss-all.css-ben "mindig látszó" görgetősávot ír elő —
+        nem volt elég erős. Ez a blokk a lap legvégén áll, így a CSS
+        cascade-ben mindenképp felülír minden korábbi, ütköző szabályt,
+        és mindhárom elrejtési technikát egyszerre, !important-tal
+        alkalmazza (böngésző-natív elrejtés + maszkolós tartalék). */
+      .carousel-section.svelte-ywik3x .swiper.svelte-ywik3x,
+      .carousel-section .swiper {
+        overflow: hidden !important;
+      }
+      .carousel-section.svelte-ywik3x .swiper-wrapper,
+      .carousel-section .swiper-wrapper {
+        scrollbar-width: none !important;
+        -ms-overflow-style: none !important;
+        padding-bottom: 2.4rem !important;
+        margin-bottom: -2.4rem !important;
+      }
+      .carousel-section.svelte-ywik3x .swiper.svelte-ywik3x::-webkit-scrollbar,
+      .carousel-section .swiper::-webkit-scrollbar,
+      .carousel-section.svelte-ywik3x .swiper-wrapper::-webkit-scrollbar,
+      .carousel-section .swiper-wrapper::-webkit-scrollbar {
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
+      }
+
+      /* ── Végleges javítás asztali nézetre (ÁLLOMÁSOK / Műsorok kocsik) ──
+        Ezeknél a kocsiknál a nyílgombok JS-ből (track.scrollBy(...))
+        görgetnek, ami overflow:hidden mellett is tökéletesen működik,
+        hiszen a görgetés programozott, nem natív felhasználói húzás.
+        Ezért 901px-től egyszerűen letiltjuk a natív görgethetőséget:
+        így fizikailag sem tud megjelenni semmilyen böngésző-natív sáv,
+        függetlenül attól, hogy az adott gép/böngésző hogyan rajzolná ki
+        (ez a jelenség oka volt: asztali Chrome-on mindig látható,
+        klasszikus sávot rajzol, amit a scrollbar-width/-webkit-scrollbar
+        szabályok nem tudtak megbízhatóan minden gépen elrejteni).
+        900px alatt (mobil) nincs nyílgomb, ott az ujjal-húzós natív
+        görgetésre van szükség, ezért ott marad az eredeti overflow-x:auto.
+
+        FONTOS: a DJ's kocsi nincs .slam-swim-carousel-lel becsomagolva
+        (nincs nyílgomb-wrappere sem), ezért az eredeti szabály, ami csak
+        .slam-swim-carousel .swiper-wrapper-re vonatkozott, a DJ's részt
+        kihagyta — emiatt maradt ott is látható a sáv asztali nézetben.
+        Kiterjesztve minden .carousel-section .swiper-wrapper-re, hogy
+        az ÁLLOMÁSOK / DJ's / Műsorok mindegyike egyformán viselkedjen. */
+      @media (min-width: 901px) {
+        .slam-swim-carousel .swiper-wrapper,
+        .carousel-section.svelte-ywik3x .swiper-wrapper {
+          overflow-x: hidden !important;
+        }
+      }
+
+      /* ── A tényleges bűnös: a .carousel-section maga is overflow-x: auto-t
+        kap a generált SvelteKit CSS-ből (0.b9ef364e.css, .carousel-section.
+        svelte-ywik3x.svelte-ywik3x szabály), FÜGGETLENÜL a .swiper / 
+        .swiper-wrapper elrejtésektől. Emiatt maradt látható a natív sáv
+        minden korábbi próbálkozás után. Ez nem nyúl a swiper belső
+        görgetéséhez (azt a nyílgombok JS-e és a .swiper-wrapper intézi).
+        Class-alapú szabály, tehát az ÁLLOMÁSOK, a DJ's és a Műsorok
+        kocsira egyaránt vonatkozik (mindhárom section ugyanezt a két
+        class-t kapja: carousel-section svelte-ywik3x). */
+      .carousel-section.svelte-ywik3x {
+        overflow-x: hidden !important;
+      }
+    </style>
+  <script>
+  (function(){
+    /* ── Végső, JS-ből kikényszerített görgetősáv-tiltás ──
+      Ez közvetlenül az elemre írja rá a stílust "important"
+      prioritással (element.style.setProperty(..., 'important')),
+      ami a legerősebb lehetséges CSS-forrás: felülír bármilyen
+      stíluslapot, sorrendet, specifikusságot, sőt egy esetleges
+      bővítmény által befecskendezett stílust is — semmilyen
+      külső <style> szabály nem tudja felülbírálni. */
+    function enforceNoScrollbar(){
+      var isDesktop = window.innerWidth > 900;
+      document.querySelectorAll('.slam-swim-carousel .swiper-wrapper, .carousel-section.svelte-ywik3x .swiper-wrapper').forEach(function(track){
+        track.style.setProperty('overflow-x', isDesktop ? 'hidden' : 'auto', 'important');
+        track.style.setProperty('scrollbar-width', 'none', 'important');
+      });
+      document.querySelectorAll('.carousel-section .swiper').forEach(function(sw){
+        sw.style.setProperty('overflow', 'hidden', 'important');
+      });
+    }
+    enforceNoScrollbar();
+    window.addEventListener('resize', enforceNoScrollbar);
+    document.addEventListener('DOMContentLoaded', enforceNoScrollbar);
+    // biztonsági háló: néhány másodpercig újra próbáljuk, ha valami
+    // (pl. kiegészítő, késleltetett hidratáció) menet közben visszaírná
+    var tries = 0;
+    var iv = setInterval(function(){
+      enforceNoScrollbar();
+      tries++;
+      if (tries > 20) clearInterval(iv);
+    }, 250);
+  })();
+  </script>
+  <script>
+    function wireBurger(burgerId, drawerId, closeId, backdropId){
+      var burger = document.getElementById(burgerId);
+      var drawer = drawerId ? document.getElementById(drawerId) : null;
+      var closeBtn = closeId ? document.getElementById(closeId) : null;
+      var backdrop = backdropId ? document.getElementById(backdropId) : null;
+      if(!burger) return;
+      function close(){
+        burger.classList.remove('is-open');
+        if(drawer) drawer.classList.remove('is-open');
+        if(backdrop) backdrop.classList.remove('is-open');
+        document.body.classList.remove('no-scroll');
+      }
+      burger.addEventListener('click', function(){
+        var open = burger.classList.toggle('is-open');
+        if(drawer){
+          drawer.classList.toggle('is-open', open);
+          document.body.classList.toggle('no-scroll', open);
+        }
+        if(backdrop) backdrop.classList.toggle('is-open', open);
+      });
+      if(closeBtn) closeBtn.addEventListener('click', close);
+      if(backdrop) backdrop.addEventListener('click', close);
+    }
+    wireBurger('burgerBtn', 'drawer', 'drawerClose', 'backdrop');
+  </script>
+
+  <script>
+  /* =========================================================
+    SLAM — a KÖVETKEZŐ KÁRTYA MINDEN NÉZETBEN KILÁTSZIK
+    (PROGRAM + ÁLLOMÁSOK / MŰSORVEZETŐK / MŰSOROK sorok)
+
+    A kártyaméret (--pch) a képernyő-szélességből jön, a sor
+    szélessége viszont máshogy változik (a tartalom max. 130rem,
+    a margók is lépcsősek) — ezért egyes szélességeken (pl. 1000,
+    ~1220–1320, ~1700–1800, ~580–620px) a kártyák pontosan
+    kifutottak a sorba, és a következő nem látszott ki.
+
+    Itt az aktuális szélességen kiszámoljuk, mekkora rész látszik ki
+    a következő kártyából. Ha ez nincs / túl kevés / szinte a teljes
+    kártya, akkor az összes kártyát EGY közös arányszámmal (--slam-k)
+    minimálisan összébb húzzuk. Csak kicsinyít (k ≤ 1), és ott, ahol
+    eddig is szépen kilátszott, k = 1 marad → semmi nem változik.
+    A kártyák belseje (betűk, jelvények) a --pch-ból számolódik,
+    ezért arányosan követi a méretet, a 0.78-as oldalarány marad.
+    ========================================================= */
+  (function(){
+    var MIN_FR = 0.20;      /* a kilátszó rész min. ennyi a kártya szélességéből */
+    var MAX_FR = 0.90;      /* és max. ennyi (különben már majdnem egész kártya) */
+    var MIN_PX = 40;        /* abszolút minimum (keskeny kártyánál a 45%-a) */
+    var MAX_SHRINK = 0.15;  /* legfeljebb ennyivel kicsinyíthet (0.15 = 15%) */
+    var STEP = 0.0025;
+
+    var root = document.documentElement;
+
+    function carousels(){
+      var list = [];
+      var pt = document.getElementById('slam-prog-track');
+      if (pt) list.push({ track: pt, items: function(){ return [].slice.call(pt.children); } });
+      [].forEach.call(document.querySelectorAll('.slam-swim-carousel .swiper-wrapper'), function(tk){
+        list.push({ track: tk, items: function(){
+          return [].slice.call(tk.children).map(function(s){ return s.firstElementChild || s; });
+        }});
+      });
+      return list;
+    }
+
+    /* a sor "modellje" az aktuális méretnél: a kártyák bal széle és szélessége
+      a sor elejéhez képest (görgetés nélkül), plusz a kártyák közti fix rés */
+    /* asztali PROGRAM sor: a jobb szélső halványuló sáv (= a track jobb
+      paddingje) nem számít „kilátszó" résznek — a kilógó kártyából a
+      fade UTÁN is látszania kell legalább MIN_FR-nyinek */
+    function fadePx(tr){
+      if (tr.id !== 'slam-prog-track') return 0;
+      if (!window.matchMedia('(min-width: 900.02px)').matches) return 0;
+      return parseFloat(getComputedStyle(tr).paddingRight) || 0;
+    }
+
+    function model(c){
+      var tr = c.track;
+      var V = tr.clientWidth - fadePx(tr);
+      if (!V || !tr.offsetParent) return null;
+      var els = c.items();
+      if (els.length < 2) return null;
+      var tb = tr.getBoundingClientRect(), sl = tr.scrollLeft, base = tb.left + tr.clientLeft;
+      var items = els.map(function(el){
+        var r = el.getBoundingClientRect();
+        return { left: r.left - base + sl, w: r.width };
+      });
+      var gaps = [];
+      for (var i = 0; i < items.length - 1; i++) gaps.push(items[i+1].left - items[i].left - items[i].w);
+      return { V: V, items: items, gaps: gaps };
+    }
+
+    /* ratio = az új / a mostani méret; igaz, ha a következő kártyából
+      megfelelő rész látszik ki (vagy a sor amúgy sem görgethető) */
+    function peekOk(m, ratio){
+      var left = m.items[0].left, V = m.V;
+      for (var i = 0; i < m.items.length; i++){
+        var w = m.items[i].w * ratio;
+        if (left + w > V + 0.5){
+          var vis = V - left;
+          if (vis <= 0) return false;
+          var fr = vis / w;
+          return vis >= Math.min(MIN_PX, w * 0.45) && fr >= MIN_FR && fr <= MAX_FR;
+        }
+        left += w + (m.gaps[i] || 0);
+      }
+      return true;
+    }
+
+    function solve(){
+      var k0 = parseFloat(root.style.getPropertyValue('--slam-k')) || 1;
+      var models = carousels().map(model).filter(Boolean);
+      var best = 1;
+      if (models.length){
+        var bestScore = -1;
+        for (var k = 1; k >= 1 - MAX_SHRINK - 1e-9; k -= STEP){
+          var score = 0;
+          for (var j = 0; j < models.length; j++) if (peekOk(models[j], k / k0)) score++;
+          if (score > bestScore){ bestScore = score; best = k; }
+          if (score === models.length) break;
+        }
+      }
+      if (Math.abs(best - k0) > 0.0005) root.style.setProperty('--slam-k', best.toFixed(4));
+    }
+
+    var raf = 0;
+    function schedule(){
+      if (raf) return;
+      raf = requestAnimationFrame(function(){ raf = 0; solve(); });
+    }
+
+    window.addEventListener('resize', schedule);
+    window.addEventListener('load', schedule);
+    window.addEventListener('orientationchange', schedule);
+    if (document.readyState !== 'loading') schedule();
+    else document.addEventListener('DOMContentLoaded', schedule);
+
+    /* sávszélesség-változás (görgetősáv, oldalsáv stb.) + a PROGRAM sor
+      újraépülése (percenként) + a swim-sorok kártyáinak betöltése */
+    function watch(){
+      carousels().forEach(function(c){
+        if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(c.track);
+        if ('MutationObserver' in window) new MutationObserver(schedule).observe(c.track, { childList: true });
+      });
+    }
+    if (document.readyState !== 'loading') watch();
+    else document.addEventListener('DOMContentLoaded', watch);
+  })();
+  </script>
+
+  <!-- ══ TRENDING rács + hero-csúszka tartalma az admin.html-ből (JSONBin) ══
+    Az admin felületen felvitt/szerkesztett bejegyzések (ugyanaz a JSONBin,
+    amit az admin.html ír) írják felül induláskor a fent lévő statikus
+    TRENDING kártyákat és hero-csúszka diákat. Ha a betöltés bármi okból
+    (hálózat, üres Bin, hiba) nem sikerül, a statikus, kézzel beírt tartalom
+    marad látható — sosem tűnik el semmi. -->
+  <script>
+  (function () {
+    'use strict';
+
+    /* A blogok/akciók/műsorrend a SAJÁT szerverről jönnek (adatok.php) —
+      csak olvasunk belőle (GET), a mentés az admin.html-ből történik. */
+    var ADATOK_URL = window.SLAM_ADATOK_URL || 'adatok.php?f=tarolo';
+
+    /* Minden bejegyzésnek saját, önálló cikkoldala van: blogs/<cím-szlög>.html
+      (kivéve, ha a "Link" mezőben egyedi/külső URL van megadva).
+      A fájlokat a blog-generalo.js készíti:  node blog-generalo.js
+      FONTOS: ez a slugify UGYANAZ, mint a blog-generalo.js-ben, a blogs.html-ben
+      és az admin.html-ben — ha módosítod, mindenhol ugyanúgy módosítsd! */
+    function slugify(str) {
+      var s = String(str == null ? '' : str);
+      if (s.normalize) s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      return s.toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 72)
+        .replace(/-+$/, '');
+    }
+    function articleFile(p) {
+      return 'blogs/' + (slugify(p && p.cim) || slugify(p && p.id) || ('cikk-' + (p && p.id || ''))) + '.html';
+    }
+    function linkFor(p) {
+      return (p && p.link) ? p.link : articleFile(p);
+    }
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function sortByDate(list) {
+      return list.slice().sort(function (a, b) {
+        return String(b.datum || '').localeCompare(String(a.datum || ''));
+      });
+    }
+
+    /* .slam-trending-grid kártya — pontosan a meglévő teaser-jelölés (svelte
+      class-nevek) szerint épül fel, hogy a CSS (hero 2×2 + a mellette lévő
+      2 kártya) változtatás nélkül működjön tovább. */
+    function teaserHtml(p) {
+      var cat = String(p.kategoria || '').trim();
+      var cim = esc(p.cim || '');
+      return (
+        '<a href="' + esc(linkFor(p)) + '" class="teaser svelte-1n3lwzt">' +
+          '<figure class="container svelte-1n3lwzt">' +
+            '<div class="image svelte-1n3lwzt">' +
+              (p.kep
+                ? '<img class="umbraco-image svelte-1k6vkv6 stretch" alt="' + cim + '" ' +
+                  'sizes="(max-width: 700px) 120px, (max-width: 1000px) 50vw, 370px" ' +
+                  'src="' + esc(p.kep) + '" loading="lazy">'
+                : '') +
+            '</div>' +
+            (cat ? '<div class="category-tablet-and-larger svelte-1n3lwzt"><div class="badge svelte-19qe02l">' + esc(cat) + '</div></div>' : '') +
+          '</figure>' +
+          '<div class="body svelte-1n3lwzt">' +
+            (cat ? '<div class="category-phone svelte-1n3lwzt">' + esc(cat) + '</div>' : '') +
+            '<h3 class="title svelte-1n3lwzt">' + cim + '</h3>' +
+          '</div>' +
+        '</a>'
+      );
+    }
+
+    /* hero-csúszka dia — a #slam-slider saját JS-e (lásd feljebb) építi újra
+      a pöttyöket/aktív állapotot, ha meghívjuk a window.__slamSliderRebuild()-et. */
+    function slideHtml(p) {
+      return (
+        '<article class="slam-sl-slide" aria-roledescription="slide">' +
+          '<div class="slam-sl-text">' +
+            '<h2 class="slam-sl-title"><a href="' + esc(linkFor(p)) + '">' + esc(p.cim || '') + '</a></h2>' +
+            (p.leiras ? '<p class="slam-sl-desc">' + esc(p.leiras) + '</p>' : '') +
+          '</div>' +
+          '<a class="slam-sl-img" href="' + esc(linkFor(p)) + '" tabindex="-1" aria-hidden="true">' +
+            (p.kep ? '<img src="' + esc(p.kep) + '" alt="">' : '') +
+          '</a>' +
+        '</article>'
+      );
+    }
+
+    function renderTrending(posts) {
+      var grid = document.querySelector('.slam-trending-grid');
+      if (!grid || !posts.length) return;
+      grid.innerHTML = posts.map(teaserHtml).join('');
+    }
+
+    function renderSlider(posts) {
+      var root = document.getElementById('slam-slider');
+      if (!root || !posts.length) return;
+      var prevBtn = root.querySelector('.slam-sl-prev');
+      if (!prevBtn) return;
+      [].slice.call(root.querySelectorAll('.slam-sl-slide')).forEach(function (s) {
+        s.parentNode.removeChild(s);
+      });
+      var tmp = document.createElement('div');
+      tmp.innerHTML = posts.map(slideHtml).join('');
+      var frag = document.createDocumentFragment();
+      [].slice.call(tmp.children).forEach(function (el) { frag.appendChild(el); });
+      root.insertBefore(frag, prevBtn);
+      if (typeof window.__slamSliderRebuild === 'function') window.__slamSliderRebuild();
+    }
+
+    function apply(posts) {
+      if (!Array.isArray(posts) || !posts.length) return; /* üres/hibás adat esetén marad a statikus tartalom */
+      var sorted = sortByDate(posts);
+      renderTrending(sorted);
+      var kiemelt = sorted.filter(function (p) { return !!p.kiemelt; });
+      renderSlider(kiemelt.length ? kiemelt : sorted);
+    }
+
+    /* ── AKCIÓINK (admin.html → Akciók fül) ──
+      record.actions hiányzik → marad a kézzel írt banner.
+      record.actions tömb     → a kiemelt (vagy legfrissebb) akció a nagy banner,
+                                a többi alatta kártyákban; üres tömb → a szekció elrejtődik. */
+    var AM_MONTHS = ['január', 'február', 'március', 'április', 'május', 'június',
+      'július', 'augusztus', 'szeptember', 'október', 'november', 'december'];
+    function amDate(raw) {
+      if (!raw) return '';
+      var d = new Date(String(raw).replace(' ', 'T'));
+      if (isNaN(d.getTime())) return '';
+      return d.getFullYear() + '. ' + AM_MONTHS[d.getMonth()] + ' ' + d.getDate() + '.';
+    }
+    /* Link nélküli akció → saját, generált oldal: blogs/actions/<cím-szlög>.html
+      (a blog-generalo.js készíti; ugyanaz a logika, mint ott és az admin.html-ben) */
+    function actionHref(a) {
+      var l = String((a && a.link) || '').trim();
+      if (l) return l;
+      return 'blogs/actions/' + (slugify(a && a.cim) || slugify(a && a.id) || ('akcio-' + (a && a.id || ''))) + '.html';
+    }
+    function actionBannerHtml(a) {
+      var cim = esc(a.cim || '');
+      var link = actionHref(a);
+      return (
+        '<div class="teaser svelte-1n3lwzt">' +
+          '<figure class="container svelte-1n3lwzt">' +
+            '<div class="image svelte-1n3lwzt">' +
+              (a.kep ? '<img class="umbraco-image svelte-1k6vkv6 stretch" alt="' + cim + '" src="' + esc(a.kep) + '" loading="lazy">' : '') +
+            '</div>' +
+            '<div class="category-tablet-and-larger svelte-1n3lwzt"><div class="badge svelte-19qe02l">AKCIÓINK </div></div>' +
+          '</figure>' +
+          '<div class="body svelte-1n3lwzt">' +
+            '<div class="category-phone svelte-1n3lwzt">TEVÉKENYSÉGEINK</div>' +
+            '<h3 class="title svelte-1n3lwzt">' + cim + '</h3>' +
+            (a.leiras ? '<p class="slam-action-desc">' + esc(a.leiras) + '</p>' : '') +
+            '<a href="' + esc(link) + '" class="slam-action-btn">' + esc(a.gomb || 'További információk') + '</a>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+    function actionCardHtml(a) {
+      var link = actionHref(a);
+      var date = amDate(a.datum);
+      return (
+        '<a class="slam-am-card" href="' + esc(link) + '">' +
+          '<span class="slam-am-media">' +
+            (a.kep ? '<img src="' + esc(a.kep) + '" alt="" loading="lazy" onerror="this.remove()">' : '') +
+          '</span>' +
+          '<span class="slam-am-title">' + esc(a.cim || '') + '</span>' +
+          (date ? '<span class="slam-am-date">' + esc(date) + '</span>' : '') +
+        '</a>'
+      );
+    }
+    function applyActions(list) {
+      if (!Array.isArray(list)) return;               /* nincs adat → marad a statikus banner */
+      var section = document.querySelector('.slam-actions-section');
+      var grid = section && section.querySelector('.slam-actions-grid');
+      if (!section || !grid) return;
+      list = list.filter(function (a) { return a && a.cim; });
+      if (!list.length) { section.style.display = 'none'; return; }
+      section.style.display = '';
+      var sorted = sortByDate(list);
+      var main = sorted.filter(function (a) { return !!a.kiemelt; })[0] || sorted[0];
+      var rest = sorted.filter(function (a) { return a !== main; });
+      grid.innerHTML = actionBannerHtml(main);
+      var more = section.querySelector('.slam-actions-more');
+      if (!more) {
+        more = document.createElement('div');
+        more.className = 'slam-actions-more';
+        grid.parentNode.appendChild(more);
+      }
+      more.innerHTML = rest.map(actionCardHtml).join('');
+    }
+
+    function start() {
+      /* a slam-adatok.js automatikusan a legjobban elérhető forrást választja
+        (Vercel /api/tarolo → régi PHP → statikus JSON) */
+      SLAM_ADATOK.get()
+        .then(function (record) {
+          var posts = Array.isArray(record) ? record : (record && Array.isArray(record.posts) ? record.posts : []);
+          apply(posts);
+          applyActions(record && Array.isArray(record.actions) ? record.actions : null);
+        })
+        .catch(function (err) {
+          console.error('SLAM: nem sikerült a bejegyzéseket betölteni (slam-adatok), a statikus tartalom marad látható.', err);
+        });
+    }
+
+    if (document.readyState !== 'loading') start();
+    else document.addEventListener('DOMContentLoaded', start);
+  })();
+  </script>
+  
+</body>
+  </html>

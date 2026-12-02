@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SLAM — Adásarchívum</title>
+  <link rel="shortcut icon" href="/img/ooslam-removebg-preview.png">
+
+  <!-- Közös fejléc / footer / lejátszó: ugyanazok a fájlok, mint a többi oldalon -->
+  <link rel="stylesheet" href="theme.css">
+  <link href="_app/immutable/assets/0.b9ef364e.css" rel="stylesheet">
+  <link rel="stylesheet" href="_app/immutable/assets/slamcss-all.css?v=20261025a">
+  <script src="_app/immutable/entry/slam-all.js?v=20261025a"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      --bg: #0a0a0a;
+      --text: #ffffff;
+      --muted: rgba(255,255,255,.55);
+      --header-h: 7.2rem;
+      --hs-green: #11e281;
+    }
+
+    /* ── ugyanaz a sötét alap + klub-fény izzás, mint a musorrenden ── */
+    html, body {
+      background:
+        radial-gradient(56rem 56rem at 12% -8%,  rgba(39,220,84,.22), transparent 60%),
+        radial-gradient(48rem 48rem at 108% 18%, rgba(2,96,240,.18), transparent 60%),
+        radial-gradient(64rem 64rem at 50% 115%, rgba(39,220,84,.12), transparent 60%),
+        var(--bg) !important;
+      background-attachment: fixed;
+    }
+    body {
+      margin: 0;
+      color: var(--text);
+      font-family: var(--font-primary, lato, sans-serif);
+    }
+
+    /* ── HERO — a musorrend/musorok mintájára ── */
+    .arc-hero {
+      position: relative; isolation: isolate; overflow: hidden;
+      padding: clamp(4rem, 8vw, 7rem) clamp(1.6rem, 5vw, 4rem) clamp(2.6rem, 5vw, 4rem);
+      text-align: left;
+    }
+    .arc-hero::after {
+      content: ''; position: absolute; z-index: -1; right: -14%; top: -45%;
+      width: 58vw; height: 58vw; border-radius: 50%;
+      background: radial-gradient(circle, rgba(39,220,84,.26) 0%, rgba(39,220,84,0) 65%);
+      pointer-events: none;
+    }
+    .arc-eyebrow {
+      margin: 0 0 .8rem;
+      font: 800 max(11px, 1.1rem)/1 'Inter', sans-serif;
+      letter-spacing: .22em; text-transform: uppercase; color: var(--green, #27dc54);
+    }
+    .arc-title {
+      margin: 0;
+      font: 900 clamp(2.6rem, 6vw, 5rem)/1.02 'Inter', sans-serif;
+      text-transform: uppercase; letter-spacing: -.01em;
+    }
+    .arc-title span { color: var(--green, #27dc54); }
+    .arc-title { text-shadow: 0 0 70px rgba(39,220,84,.45); }
+    .arc-desc { margin: 1.2rem 0 0; max-width: 48rem; color: rgba(255,255,255,.72); font-size: clamp(1.35rem, 1.5vw, 1.6rem); line-height: 1.55; }
+
+    /* ── statisztika-chipek a hero alatt (felvételek száma, összes hossz) ── */
+    .arc-stats { display: flex; flex-wrap: wrap; gap: .9rem; margin: 1.7rem 0 0; }
+    .arc-stats[hidden] { display: none; }
+    .arc-chip {
+      display: inline-flex; align-items: center; gap: .7rem;
+      padding: .8rem 1.6rem; border-radius: 100rem;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.16);
+      font: 800 1.15rem/1 'Inter', sans-serif;
+      letter-spacing: .16em; text-transform: uppercase;
+      color: rgba(255,255,255,.85);
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    }
+    .arc-chip::before {
+      content: ''; width: .7rem; height: .7rem; border-radius: 50%;
+      background: var(--green, #27dc54); box-shadow: 0 0 8px rgba(39,220,84,.8);
+    }
+    .arc-chip--time::before { background: var(--blue, #0260f0); box-shadow: 0 0 8px rgba(2,96,240,.8); }
+
+    /* ── LISTA — a musorrend .show-row ritmusára: kék→zöld gradiens
+          sor, időpirula balra, nagybetűs név, nyíl jobbra ── */
+    .arc-wrap { max-width: 110rem; margin: 0 auto; padding: 1rem clamp(1.6rem, 4vw, 2.4rem) 16rem; }
+    .arc-list { display: grid; gap: 1.2rem; }
+
+    .arc-card {
+      display: flex; align-items: center; gap: 2.2rem;
+      min-height: 8.5rem; padding: 1.6rem 1.8rem;
+      background: linear-gradient(120deg, #0260F0 55%, #11E281 145%);
+      border: none; border-radius: 1.6rem;
+      color: #fff; cursor: pointer; text-align: left; width: 100%;
+      font: inherit; appearance: none;
+      transition: transform .25s ease, box-shadow .25s ease, filter .25s ease;
+    }
+    .arc-card:hover { transform: translateY(-2px); box-shadow: 0 18px 40px -18px rgba(2,96,240,.55); filter: brightness(1.05); }
+    .arc-card:focus-visible { outline: 2px solid var(--green, #27dc54); outline-offset: 2px; }
+    .arc-card.is-playing { box-shadow: 0 0 0 2px var(--green, #27dc54), 0 18px 40px -18px rgba(17,226,129,.5); }
+
+    .arc-hossz {
+      flex: none; display: inline-flex; align-items: center;
+      font: 400 1.8rem/1 var(--font-hackney, agootack, var(--font-primary, sans-serif));
+      color: #fff; letter-spacing: .01em;
+      background: rgba(4,40,110,.6);
+      padding: 1rem 2.1rem; border-radius: 100rem;
+      white-space: nowrap;
+    }
+    .arc-card.is-playing .arc-hossz { background: rgba(4,60,20,.55); }
+
+    /* ── borító a kártyán ── */
+    .arc-kep {
+      flex: none; width: 7.4rem; height: 7.4rem; border-radius: 1.2rem;
+      object-fit: cover; background: rgba(255,255,255,.12);
+      box-shadow: 0 10px 22px -10px rgba(0,0,0,.55);
+      transition: transform .25s ease;
+    }
+    .arc-card:hover .arc-kep { transform: scale(1.05) rotate(-1deg); }
+    .arc-card.is-playing .arc-kep { box-shadow: 0 0 0 2px rgba(255,255,255,.85), 0 10px 22px -10px rgba(0,0,0,.55); }
+
+    .arc-body { flex: 1; min-width: 0; }
+    .arc-cim { display: block; font: 800 clamp(1.6rem, 2vw, 2.1rem)/1.2 'Inter', sans-serif; text-transform: uppercase; }
+    .arc-meta { display: block; margin-top: .5rem; color: rgba(255,255,255,.82); font-size: 1.3rem; }
+    .arc-leiras { margin: .5rem 0 0; color: rgba(255,255,255,.6); font-size: 1.25rem; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+    .arc-play-ico {
+      flex: none; width: 4rem; height: 4rem; border-radius: 50%;
+      background: rgba(255,255,255,.16);
+      border: 1px solid rgba(255,255,255,.4);
+      display: flex; align-items: center; justify-content: center;
+      transition: background .2s ease, transform .2s ease;
+    }
+    .arc-card:hover .arc-play-ico { background: rgba(255,255,255,.28); transform: scale(1.05); }
+    .arc-play-ico svg { width: 1.7rem; height: 1.7rem; fill: #fff; }
+    /* szóló kártya: fehér kör + pulzáló gyűrű a play gomb körül */
+    .arc-card.is-playing .arc-play-ico {
+      background: #fff; border-color: #fff;
+      animation: arc-pulse 1.5s ease-in-out infinite;
+    }
+    .arc-card.is-playing .arc-play-ico svg { fill: #0a2f14; }
+    @keyframes arc-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255,255,255,.55); }
+      70%      { box-shadow: 0 0 0 12px rgba(255,255,255,0); }
+    }
+
+    /* ── betöltés / üres állapot ── */
+    .arc-ures {
+      display: inline-block; padding: 2.4rem .4rem;
+      color: rgba(255,255,255,.75); font-size: 1.4rem;
+      letter-spacing: .14em; text-transform: uppercase; font-weight: 800;
+    }
+    .arc-ures.arc-tolt {
+      background: linear-gradient(90deg, rgba(255,255,255,.22) 30%, rgba(255,255,255,.65) 50%, rgba(255,255,255,.22) 70%);
+      background-size: 200% 100%;
+      -webkit-background-clip: text; background-clip: text;
+      color: transparent;
+      animation: arc-shimmer 1.4s linear infinite;
+    }
+    @keyframes arc-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+    /* a mini player sáv ne takarja az utolsó sort */
+    .arc-list { margin-bottom: 4rem; }
+
+    @media (max-width: 640px) {
+      .arc-card { flex-wrap: wrap; gap: 1.2rem; padding: 1.4rem 1.5rem; }
+      .arc-hossz { font-size: 1.4rem; padding: .8rem 1.6rem; order: 2; }
+      .arc-kep { width: 5.6rem; height: 5.6rem; order: 3; }
+      .arc-body { flex-basis: 100%; order: 1; }
+      .arc-play-ico { order: 4; margin-left: auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .arc-card, .arc-play-ico, .arc-kep { transition: none; }
+      .arc-card:hover, .arc-card:hover .arc-kep { transform: none; }
+      .arc-card.is-playing .arc-play-ico { animation: none; }
+      .arc-ures.arc-tolt { animation: none; }
+    }
+
+    /* ---------- HERO: ugyanaz a minta, mint a műsorok/DJ-k oldalon ---------- */
+    .hs-hero {
+      position: relative;
+      isolation: isolate;
+      width: 100%;
+      height: clamp(24rem, 20.16vw, 42rem);
+      background: linear-gradient(180deg, #0062f2 0%, #0545a8 100%);
+      color: #fff;
+      overflow: hidden;
+    }
+    .hs-hero-rings {
+      position: absolute;
+      z-index: 1;
+      right: -8%;
+      top: -55%;
+      width: 46%;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background: radial-gradient(circle closest-side,
+        rgba(255,255,255,.16) 0 40.84%,
+        rgba(255,255,255,.11) 40.84% 61.71%,
+        rgba(255,255,255,.07) 61.71% 80.63%,
+        rgba(255,255,255,.04) 80.63% 100%);
+      pointer-events: none;
+    }
+    .hs-hero-inner {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      max-width: 130rem;
+      margin: 0 auto;
+      padding: 0 var(--hs-gut);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .hs-hero-title {
+      margin: 0 0 clamp(.8rem, 1.2vw, 1.6rem);
+      font: 800 clamp(2.2rem, 2.2vw, 3.6rem)/1.15 'Inter', var(--font-primary, sans-serif);
+      text-transform: uppercase;
+      color: #fff;
+    }
+    .hs-hero-title::after {
+      content: '';
+      display: block;
+      width: 3.2rem;
+      height: .3rem;
+      margin-top: 1rem;
+      border-radius: 1rem;
+      background: var(--hs-green);
+    }
+    .hs-hero-desc {
+      margin: 0;
+      max-width: min(60%, 72rem);
+      font: 400 clamp(1.4rem, 1.25vw, 2rem)/1.5 'Inter', var(--font-primary, sans-serif);
+      color: #fff;
+    }
+    .hs-hero-title, .hs-hero-desc { animation: hs-rise .7s cubic-bezier(.2,.7,.2,1) both; }
+    .hs-hero-desc { animation-delay: .08s; }
+    @keyframes hs-rise { from { opacity: 0; transform: translateY(1.4rem); } }
+    @media (prefers-reduced-motion: reduce) { .hs-hero-title, .hs-hero-desc { animation: none !important; } }
+    @media (max-width: 700px) {
+      .hs-hero { height: auto; min-height: 20rem; padding: 3.2rem 0; }
+      .hs-hero-inner { height: auto; }
+      .hs-hero-desc { max-width: 100%; }
+      .hs-hero-rings { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="arc-page">
+     <section class="hs-hero">
+    <div class="hs-hero-rings" aria-hidden="true"></div>
+    <div class="hs-hero-inner">
+      <h1 class="hs-hero-title">Adásarchívum</h1>
+      <p class="hs-hero-desc">Hallgasd vissza a SLAM műsorainak felvételeit — a lejátszás az oldal alsó lejátszójában megy, idővonallal, lépkedhetsz is benne.</p>
+    </div>
+  </section>
+
+    <section class="arc-wrap">
+      <div class="arc-list" id="arcLista" aria-live="polite"></div>
+      <p class="arc-ures arc-tolt" id="arcUres">Betöltés…</p>
+    </section>
+  </main>
+
+  <div id="slam-footer-mount"></div>
+
+  <script>
+  /* ============================================================
+     SLAM — Adásarchívum
+     Forrás: helyi szerver → /api/archivum (élő szken),
+             tartalék → musor/index.json (statikus tárhely).
+     A lejátszás a KÖZÖS lejátszón megy (window.SLAM_ARCHIVE a
+     slam-all.js-ben): átállítja
+     a hangot a felvételre, és vissza az élő adásra.
+     ============================================================ */
+  (function () {
+    'use strict';
+    var BASE = (function () {
+      var segments = window.location.pathname.split('/').filter(Boolean);
+      var depth = Math.max(0, segments.length - 1);
+      return depth > 0 ? new Array(depth + 1).join('../') : '';
+    })();
+
+    var listaEl = document.getElementById('arcLista');
+    var uresEl  = document.getElementById('arcUres');
+    var TETELEK = [];
+    var aktualisIndex = -1;   /* kijelölt kártya (nem keverendő a lejátszással) */
+
+    var ICO_PLAY  = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+    var ICO_PAUSE = '<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+    function perc(mp) {
+      if (!isFinite(mp) || mp < 0) mp = 0;
+      mp = Math.round(mp);
+      return Math.floor(mp / 60) + ':' + (mp % 60 < 10 ? '0' : '') + (mp % 60);
+    }
+
+    /* hero-chipek: hány felvétel van, és összesen mennyi idő */
+    function statsFrissit() {
+      var el = document.getElementById('arcStats');
+      if (!el || !TETELEK.length) return;
+      var totalMp = 0;
+      TETELEK.forEach(function (t) { totalMp += (t.hossz || 0); });
+      el.innerHTML = '<span class="arc-chip">' + TETELEK.length + ' felvétel</span>' +
+        (totalMp > 0 ? '<span class="arc-chip arc-chip--time">összesen ' + perc(totalMp) + '</span>' : '');
+      el.hidden = false;
+    }
+
+    /* az üzenet-sor: a betöltés shimmer-optikája, a valós üzenet sima */
+    function uzenet(szoveg) {
+      uresEl.textContent = szoveg;
+      uresEl.classList.remove('arc-tolt');
+      uresEl.hidden = false;
+    }
+
+    /* ---------- betöltés ---------- */
+    function indexLekerdez() {
+      var helyi = 'http://127.0.0.1:8099/api/archivum';
+      var lokal = false;
+      try {
+        var h = location.hostname;
+        lokal = location.protocol === 'file:' || h === 'localhost' || h === '127.0.0.1' || h === '::1';
+      } catch (e) {}
+      var sor = (lokal && location.port !== '8099')
+        ? [helyi, BASE + 'musor/index.json']
+        : [BASE + 'musor/index.json', helyi];
+      var i = 0;
+      function next() {
+        if (i >= sor.length) return Promise.reject(new Error('nincs archívum-forrás'));
+        var url = sor[i++];
+        return fetch(url, { cache: 'no-store' }).then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        }).catch(next);
+      }
+      return next();
+    }
+
+    function megjelenit(index) {
+      TETELEK = (index && index.tetelek) || [];
+      if (!TETELEK.length) {
+        uzenet('Még nincs felvétel az archívumban — hamarosan jönnek az adások!');
+        listaEl.innerHTML = '';
+        return;
+      }
+      uresEl.hidden = true;
+      listaEl.innerHTML = TETELEK.map(function (t, i) {
+        var meta = [t.musor, t.dj, t.datum].filter(Boolean).join(' · ');
+        return '<button type="button" class="arc-card" data-i="' + i + '"' +
+          ' aria-label="' + esc(t.cim) + ' — lejátszás">' +
+          '<span class="arc-hossz" data-hossz="' + i + '">' + (t.hossz ? perc(t.hossz) : '…') + '</span>' +
+          '<img class="arc-kep" src="' + esc(BASE + (t.kep || 'img/01/logomenuhoz.png')) + '" alt="" loading="lazy"' +
+          ' onerror="this.onerror=null;this.src=\'' + esc(BASE + 'img/01/logomenuhoz.png') + '\'">' +
+          '<span class="arc-body">' +
+            '<span class="arc-cim">' + esc(t.cim) + '</span>' +
+            (meta ? '<span class="arc-meta">' + esc(meta) + '</span>' : '') +
+            (t.leiras ? '<span class="arc-leiras">' + esc(t.leiras) + '</span>' : '') +
+          '</span>' +
+          '<span class="arc-play-ico" data-ico="' + i + '">' + ICO_PLAY +        '</span>' +
+      '</button>';
+      }).join('');
+      statsFrissit();
+
+      /* a böngésző a metadata betöltésével pontos hosszt ad —
+         a becsült értéket felülírjuk vele (az első pár kártyánál) */
+      TETELEK.slice(0, 4).forEach(function (t, i) {
+        var a = new Audio();
+        a.preload = 'metadata';
+        a.src = BASE + 'musor/' + t.fajl;
+        a.addEventListener('loadedmetadata', function () {
+          var el = listaEl.querySelector('[data-hossz="' + i + '"]');
+          if (el && isFinite(a.duration)) {
+            el.textContent = perc(a.duration);
+            t.hossz = Math.round(a.duration);
+            statsFrissit();
+          }
+        });
+      });
+    }
+
+    /* ---------- lejátszás a KÖZÖS playeren ---------- */
+    function jatszas(i) {
+      var t = TETELEK[i];
+      if (!t) return;
+      if (i === aktualisIndex) {          /* ugyanaz a sor → szünet/vissza a sávval */
+        if (typeof window.playPause === 'function') window.playPause();
+        return;
+      }
+      aktualisIndex = i;
+      var adat = {
+        src: BASE + 'musor/' + t.fajl,
+        title: t.cim,
+        sub: [t.musor, t.dj].filter(Boolean).join(' · '),
+        art: BASE + (t.kep || 'img/01/logomenuhoz.png'),
+        info: [t.datum, t.hossz ? perc(t.hossz) : ''].filter(Boolean).join(' · ')
+      };
+      if (window.SLAM_ARCHIVE) {
+        window.SLAM_ARCHIVE.play(adat);
+      } else {
+        /* tartalék: nincs stream-motor (pl. nincs beállítva stream URL) —
+           saját Audio, de ugyanaz a sáv-értesítés */
+        console.warn('[SLAM archívum] nincs SLAM_ARCHIVE — saját lejátszó indul');
+        window.audio = window.audio || new Audio();
+        window.audio.src = adat.src;
+        window.audio.play().catch(function () {});
+      }
+      jelolKartya();
+    }
+
+    function jelolKartya() {
+      var jatszik = !!(window.audio && !window.audio.paused);
+      Array.prototype.forEach.call(listaEl.querySelectorAll('.arc-card'), function (c) {
+        var i = Number(c.dataset.i);
+        var on = (i === aktualisIndex);
+        c.classList.toggle('is-playing', on && jatszik);
+        var ico = c.querySelector('[data-ico]');
+        if (ico) ico.innerHTML = (on && jatszik) ? ICO_PAUSE : ICO_PLAY;
+      });
+    }
+
+    /* ---------- események ---------- */
+    listaEl.addEventListener('click', function (e) {
+      var kartya = e.target.closest && e.target.closest('.arc-card');
+      if (!kartya) return;
+      jatszas(Number(kartya.dataset.i));
+    });
+
+    /* a sáv play/pause gombjai is frissítik a kártya állapotát */
+    if (window.audio) {
+      window.audio.addEventListener('play', jelolKartya);
+      window.audio.addEventListener('pause', jelolKartya);
+    } else {
+      var tries = 0;
+      var iv = setInterval(function () {
+        tries += 1;
+        if (window.audio) {
+          window.audio.addEventListener('play', jelolKartya);
+          window.audio.addEventListener('pause', jelolKartya);
+          clearInterval(iv);
+        } else if (tries > 40) clearInterval(iv);
+      }, 250);
+    }
+
+    /* ---------- init + deep link (?felvetel=<fájlnév>) ---------- */
+    indexLekerdez().then(function (index) {
+      megjelenit(index);
+      var p = new URLSearchParams(location.search).get('felvetel');
+      if (p) {
+        for (var i = 0; i < TETELEK.length; i++) {
+          if (TETELEK[i].fajl === p) {
+            var k = listaEl.querySelector('[data-i="' + i + '"]');
+            if (k) k.scrollIntoView({ block: 'center' });
+            jatszas(i);
+            break;
+          }
+        }
+      }
+    }).catch(function (err) {
+      console.error('SLAM archívum:', err);
+      uzenet('Az archívum jelenleg nem elérhető — próbáld újra később!');
+    });
+  })();
+  </script>
+</body>
+</html>

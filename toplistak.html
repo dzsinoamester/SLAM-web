@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SLAM — Toplisták</title>
+  <link rel="shortcut icon" href="/img/ooslam-removebg-preview.png">
+  <link rel="canonical" href="toplistak.html">
+  <meta name="description" content="A SLAM toplistái egy helyen: Non-Stop TOP 40 és további listák — automatikusan frissülve.">
+  <meta property="og:title" content="SLAM — Toplisták">
+  <meta property="og:description" content="A SLAM toplistái egy helyen: Non-Stop TOP 40 és további listák.">
+
+  <!-- Közös fejléc / footer / lejátszó: ugyanazok a fájlok, mint a kezdő oldalon -->
+  <link href="_app/immutable/assets/0.b9ef364e.css" rel="stylesheet">
+  <link rel="stylesheet" href="_app/immutable/assets/slamcss-all.css?v=20261025a">
+  <script src="_app/immutable/entry/slam-all.js?v=20261025a"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      --tl-gut: clamp(1.6rem, 4vw, 3.2rem);
+      --tl-green: #11e281;
+      --tl-blue: #0260f0;
+      --tl-ink: #050708;
+    }
+
+    .tl-page { display: block; width: 100%; overflow-x: clip; }
+
+    /* ---------- HERO: ugyanaz a kék felület + zöld aláhúzás, mint a többi oldalon ---------- */
+    .tl-hero {
+      position: relative; isolation: isolate;
+      width: 100%;
+      height: clamp(24rem, 20.16vw, 42rem);
+      background: linear-gradient(180deg, #0062f2 0%, #0545a8 100%);
+      color: #fff;
+      overflow: hidden;
+    }
+    .tl-hero-rings {
+      position: absolute; z-index: 1;
+      right: -8%; top: -55%;
+      width: 46%; aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background: radial-gradient(circle closest-side,
+        rgba(255,255,255,.16) 0 40.84%,
+        rgba(255,255,255,.11) 40.84% 61.71%,
+        rgba(255,255,255,.07) 61.71% 80.63%,
+        rgba(255,255,255,.04) 80.63% 100%);
+      pointer-events: none;
+    }
+    .tl-hero-inner {
+      position: relative; z-index: 2;
+      height: 100%;
+      max-width: 130rem;
+      margin: 0 auto;
+      padding: 0 var(--tl-gut);
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .tl-hero-title {
+      margin: 0 0 clamp(.8rem, 1.2vw, 1.6rem);
+      font: 800 clamp(2.2rem, 2.2vw, 3.6rem)/1.15 'Inter', var(--font-primary, sans-serif);
+      text-transform: uppercase;
+      color: #fff;
+    }
+    .tl-hero-title::after {
+      content: '';
+      display: block;
+      width: 3.2rem; height: .3rem;
+      margin-top: 1rem;
+      border-radius: 1rem;
+      background: var(--tl-green);
+    }
+    .tl-hero-desc {
+      margin: 0;
+      max-width: 62rem;
+      font: 500 clamp(1.3rem, 1.1vw, 1.6rem)/1.5 'Inter', var(--font-primary, sans-serif);
+      color: rgba(255,255,255,.85);
+    }
+
+    /* ---------- lista-kártyák ---------- */
+    .tl-inner {
+      max-width: 130rem;
+      margin: 0 auto;
+      padding: clamp(2.4rem, 3vw, 4rem) var(--tl-gut) 6rem;
+    }
+    .tl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(30rem, 1fr)); gap: 2.4rem; }
+
+    .tl-card {
+      position: relative;
+      display: flex; flex-direction: column;
+      border-radius: 1.8rem;
+      overflow: hidden;
+      background: #0b0d0f;
+      border: 1px solid rgba(255,255,255,.08);
+      text-decoration: none;
+      color: #fff;
+      transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+    .tl-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(17, 226, 129, .5);
+      box-shadow: 0 2rem 4rem -1.6rem rgba(17, 226, 129, .25);
+    }
+    .tl-card-img { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: linear-gradient(120deg, #101418, #1a2026 55%, #101418); }
+    .tl-card-img img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      opacity: 0; transition: opacity .4s ease;
+    }
+    .tl-card-img img.is-loaded { opacity: 1; }
+    .tl-card-badge {
+      position: absolute; left: 0; bottom: 1.6rem;
+      display: flex; align-items: center;
+      height: 5rem; padding: 0 1.4rem;
+      background: #fff;
+      font: 900 3rem/.9 'Inter', var(--font-primary, sans-serif);
+      color: var(--tl-blue);
+      letter-spacing: -.02em;
+    }
+    .tl-card-live {
+      position: absolute; top: 1.2rem; right: 1.2rem;
+      display: inline-flex; align-items: center; gap: .6rem;
+      padding: .5rem 1rem;
+      border-radius: 999px;
+      background: rgba(0,0,0,.55);
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+      color: var(--tl-green);
+      font: 800 1.1rem/1 'Inter', var(--font-primary, sans-serif);
+      text-transform: uppercase; letter-spacing: .05em;
+    }
+    .tl-card-live i { width: .7rem; height: .7rem; border-radius: 50%; background: var(--tl-green); animation: tl-pulse 1.6s ease-in-out infinite; }
+    @keyframes tl-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+    .tl-card-body { display: flex; flex-direction: column; gap: .6rem; padding: 1.8rem 2rem 2.2rem; }
+    .tl-card-kicker {
+      font: 800 1.2rem/1 'Inter', var(--font-primary, sans-serif);
+      text-transform: uppercase; letter-spacing: .06em;
+      color: var(--tl-green);
+    }
+    .tl-card-title {
+      margin: 0;
+      font: 900 clamp(2rem, 1.9vw, 2.6rem)/1.1 'Inter', var(--font-primary, sans-serif);
+      text-transform: uppercase;
+    }
+    .tl-card-desc { margin: 0; font: 500 1.4rem/1.5 'Inter', var(--font-primary, sans-serif); color: rgba(255,255,255,.65); }
+    .tl-card-cta {
+      margin-top: 1rem;
+      display: inline-flex; align-items: center; gap: .8rem;
+      font: 800 1.35rem/1 'Inter', var(--font-primary, sans-serif);
+      text-transform: uppercase; letter-spacing: .03em;
+      color: #fff;
+    }
+    .tl-card-cta svg { width: 1.6rem; height: 1.6rem; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
+    .tl-card:hover .tl-card-cta svg { transform: translateX(.4rem); }
+
+    .tl-empty {
+      margin: 0;
+      padding: 2.4rem;
+      border-radius: 1.6rem;
+      background: rgba(255, 255, 255, .05);
+      border: 1px dashed rgba(255, 255, 255, .2);
+      color: rgba(255, 255, 255, .7);
+      font: 500 1.5rem/1.5 'Inter', var(--font-primary, sans-serif);
+    }
+
+    /* ---------- footer: középre zárva (mint a többi oldalon) ---------- */
+    footer.footer.svelte-tk8rio {
+      width: 100% !important;
+      max-width: 130rem !important;
+      left: auto !important;
+      right: auto !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+      padding-left: var(--tl-gut) !important;
+      padding-right: var(--tl-gut) !important;
+      box-sizing: border-box !important;
+    }
+  </style>
+</head>
+<body>
+
+<main class="tl-page">
+
+  <!-- HERO: ugyanaz a kék felület + zöld aláhúzás, mint a többi oldalon -->
+  <section class="tl-hero">
+    <div class="tl-hero-rings" aria-hidden="true"></div>
+    <div class="tl-hero-inner">
+      <h1 class="tl-hero-title">Toplisták</h1>
+      <p class="tl-hero-desc">A SLAM slágerlistái egy helyen.</p>
+    </div>
+  </section>
+
+  <div class="tl-inner">
+    <div class="tl-grid">
+
+      <a class="tl-card" href="top40.html">
+        <div class="tl-card-img">
+          <img id="tl-top40-cover" src="img/01/player-bg.png" alt="Non-Stop TOP 40">
+          <span class="tl-card-badge">TOP&nbsp;40</span>
+          <span class="tl-card-live"><i aria-hidden="true"></i>Élő</span>
+        </div>
+        <div class="tl-card-body">
+          <span class="tl-card-kicker">TOP 40</span>
+          <h2 class="tl-card-title">Non-Stop TOP 40</h2>
+          <p class="tl-card-desc">A negyven legnépszerűbb zenénk.</p>
+          <span class="tl-card-cta">
+            Megnézem
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </span>
+        </div>
+      </a>
+
+    </div>
+
+    <!-- <p class="tl-empty" style="margin-top:2.4rem;">További listák hamarosan — helyük már kész van itt.</p> -->
+  </div>
+
+</main>
+
+<!-- Közös footer — ugyanaz a script tölti be, mint a kezdő oldalon -->
+<div id="slam-footer-mount"></div>
+
+<script src="slam-nowplaying.js"></script>
+<script src="slam-top40.js"></script>
+<script>
+  /* a kártya borítója a Spotify playlist élő borítéképéről töltődik */
+  if (window.SLAM_TOP40 && SLAM_TOP40.playlistCover) {
+    SLAM_TOP40.playlistCover(document.getElementById('tl-top40-cover'));
+  }
+</script>
+
+</body>
+</html>

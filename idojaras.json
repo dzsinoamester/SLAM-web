@@ -1,0 +1,12 @@
+{
+ "ma": { "reggel": 8, "este": 15 },
+ "varosok": {
+  "Szombathely": { "t": 13, "ikon": "felhos" },
+  "Budapest": { "t": 14, "ikon": "reszben" },
+  "Debrecen": { "t": 12, "ikon": "eso" },
+  "Pécs": { "t": 15, "ikon": "nap" },
+  "Szeged": { "t": 14, "ikon": "nap" },
+  "Balaton": { "t": 13, "ikon": "reszben" }
+ },
+ "minta": true
+}

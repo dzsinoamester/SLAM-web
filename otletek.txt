@@ -1,0 +1,46 @@
+Most csak ötletek jönnek, semmit nem építek.
+
+Elegánsabb jelenetváltás
+
+A mostani váltó látványos, de 1,5 másodpercig takarja a képernyőt, ami tévés grafikában inkább hosszú. A finomabb megoldások:
+
+Elmosódó átúsztatás (mélységhatás): a régi képernyő kicsit elhomályosodik és nagyobbra “távolodik”, az új éles állapotba érkezik. Ez 0,6–0,8 mp, és filmes hatású. Példa:
+css
+  .slide { transition: opacity .6s ease, filter .6s ease, transform .9s cubic-bezier(.2,.8,.2,1); }
+  .slide:not(.aktiv) { filter: blur(14px); transform: scale(1.05); }
+  .slide.aktiv { filter: none; transform: none; }
+Fénycsík: egyetlen vékony, ferde fénysáv fut át a képernyőn 0,5 mp alatt, és a csere a mögött történik. Ez sokkal visszafogottabb, mint a három színes réteg.
+Elemenkénti kilépés: a kártyák egymás után csúsznak ki balra, az újak jobbról érkeznek. A belépő animációid már megvannak, csak a kilépés hiányzik.
+Kimaszkolt szövegek: a címek egy láthatatlan sáv mögül csúsznak fel, ez a profi grafikai csomagok jellegzetessége.
+Mozgó háttér: a háttérkörök minden képernyőn más pozícióba úsznak (a híreknél ez már van). Így az egész egy folyamatos kameramozgásnak tűnik, nem külön diák váltakoznak.
+Egyetlen halvány gyűrű: a SLAM-logó körei egyszer kitágulnak a váltás közepén, alacsony átlátszósággal.
+
+Szerintem az első három kombinációja a legjobb: mélységhatás, rövid fénycsík és elemenkénti belépés.
+
+Videóklip automatikus indítása
+
+Igen, megoldható, és tényleg látványos lenne. A működése:
+
+Új szám indul, ezt a nowplaying fájlból tudjuk.
+A kód megkeresi a klipet: YouTube-keresés a szám alapján, egy kézzel vezetett klipek.json (szám → videóazonosító), vagy saját mp4-fájlok.
+A videó némítva indul a teljes képernyőn, a hangot a rádió adja. Alsó sávban megjelenik az előadó és a cím, mint a 538-nál.
+Pár perc vagy a szám vége után visszaáll a normál forgás. Ha nincs klip, a kép a mostani marad.
+
+Amire figyelni kell:
+
+Szinkron: a rádió változata gyakran eltér a klipétől (intro, club mix, vágás), ezért a kép és a hang csak megközelítőleg fog egyezni. Beállítható eltolást érdemes adni, és a klipet a szám kezdetétől indítani.
+YouTube keresés: az automatikus kereséshez Data API-kulcs kell. A napi ingyenes keret nagyjából 100 keresésre elég, ezért az eredményt gyorsítótárazni kell. A nagy kiadók klipjei közül sok nem ágyazható be.
+Reklám: a beágyazott lejátszóban monetizált klipnél hirdetés jelenhet meg a streamen, ami nem kívánatos.
+Saját mp4: ez a legtisztább megoldás, nincs reklám, és pontosan vezérelhető. Hátránya, hogy kell hozzá egy klipkönyvtár.
+Jog: a klip képe külön jogosultság a hangtól, és a YouTube/Facebook élő adás is jelezhet jogvédett tartalmat. Ezt érdemes tisztázni (pl. Artisjus, Mahasz), mielőtt éles adásban használod.
+További ötletek
+Hanggal szinkronizált equalizer: a stream hangjából valós időben rajzolt hanghullám a háttérben vagy a borító körül.
+Stúdióból érkező üzenet: egy admin oldalról megadott szöveg, ami azonnal megjelenik (pl. nyereményjáték, közlemény).
+Kívánságműsor QR-kód: a szám alatt egy kis kód, amivel a hallgatók zenét kérhetnek.
+Hallgatószám: az Icecast statisztikából az éppen hallgatók száma kijelezve.
+Napszakos témák: reggel világosabb, éjjel sötétebb színvilág, vagy műsoronként más színek.
+Időzített képernyők: egy hirdetés vagy a TOP 40 csak megadott időablakban jelenjen meg.
+Sarokjelzés: kis SLAM-logó és óra az egyik sarokban, mint a tévéadóknál. Ezt korábban kivetted a fejlécből, ezért csak akkor, ha hiányzik.
+Műsorvezető alsó sávja: amikor a mikrofon nyitva van, megjelenik a neve. Ezt az OBS jelenetváltója már meg tudja oldani.
+
+Melyiket építsem meg először? A jelenetváltót és az equalizert egy délután alatt megcsinálom. A klipes funkció nagyobb munka: ahhoz tudnom kell, hogy YouTube-ot vagy saját mp4-et szeretnél, és hogy a PlayIt Live a számot csak Előadó - Cím formában írja-e ki.

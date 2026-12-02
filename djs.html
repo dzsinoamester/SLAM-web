@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SLAM — Műsorvezetők &amp; DJ-k</title>
+  <link rel="shortcut icon" href="/img/ooslam-removebg-preview.png">
+
+  <!-- Közös fejléc / footer / lejátszó: ugyanazok a fájlok, mint a többi oldalon -->
+  <link rel="stylesheet" href="theme.css">
+  <link href="_app/immutable/assets/0.b9ef364e.css" rel="stylesheet">
+  <link rel="stylesheet" href="_app/immutable/assets/slamcss-all.css?v=20261025a">
+  <script src="_app/immutable/entry/slam-all.js?v=20261025a"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+
+    /* ---------- HERO (ugyanaz, mint a blogs.html-en) ---------- */
+    .djk-hero {
+      position: relative;
+      isolation: isolate;
+      width: 100%;
+      height: clamp(24rem, 20.16vw, 42rem);
+      background: linear-gradient(180deg, #0062f2 0%, #0545a8 100%);
+      color: #fff;
+      overflow: hidden;
+    }
+    .djk-hero-inner {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      max-width: 130rem;
+      margin: 0 auto;
+      padding: 0 clamp(1.6rem, 4vw, 3.2rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .djk-hero-title {
+      margin: 0 0 clamp(.8rem, 1.2vw, 1.6rem);
+      font: 800 clamp(2.2rem, 2.2vw, 3.6rem)/1.15 'Inter', var(--font-primary, sans-serif);
+      text-transform: uppercase;
+      color: #fff;
+    }
+    .djk-hero-title::after {
+      content: ''; display: block; width: 3.2rem; height: .3rem; margin-top: 1rem;
+      border-radius: 1rem; background: #11e281;
+    }
+    .djk-hero-desc {
+      margin: 0;
+      max-width: min(60%, 72rem);
+      font: 400 clamp(1.4rem, 1.25vw, 2rem)/1.5 'Inter', var(--font-primary, sans-serif);
+      color: #fff;
+    }
+    .djk-hero-photo {
+      position: absolute;
+      z-index: 1;
+      right: 0;
+      bottom: 0;
+      height: 100%;
+      width: auto;
+      max-width: 48%;
+      object-fit: contain;
+      object-position: bottom right;
+      pointer-events: none;
+      user-select: none;
+    }
+    .djk-hero-title, .djk-hero-desc { animation: djk-rise .7s cubic-bezier(.2,.7,.2,1) both; }
+    .djk-hero-desc { animation-delay: .08s; }
+    @keyframes djk-rise { from { opacity: 0; transform: translateY(1.4rem); } }
+    @media (prefers-reduced-motion: reduce) {
+      .djk-hero-title, .djk-hero-desc { animation: none !important; }
+    }
+    @media (max-width: 700px) {
+      .djk-hero { height: auto; min-height: 20rem; padding: 3.2rem 0; }
+      .djk-hero-inner { height: auto; }
+      .djk-hero-desc { max-width: 100%; }
+      .djk-hero-photo { display: none; }
+    }
+
+    /* ---------- oldal-keret ---------- */
+    .djk-page {
+      max-width: 130rem;
+      margin: 0 auto;
+      padding: clamp(1.6rem, 4vw, 3.2rem) clamp(1.6rem, 4vw, 3.2rem) 4rem;
+      /* hely a lebegő mini-lejátszónak, hogy ne takarja ki az utolsó
+         kártyasort (a .slam-mini-player mindig a viewport aljához van
+         fixálva, függetlenül a tartalom hosszától) */
+      padding-bottom: clamp(9rem, 14vw, 12rem);
+    }
+
+    .djk-page, .djk-block { display: block; }
+
+    .djk-block + .djk-block { margin-top: clamp(2.8rem, 5vw, 4.4rem); }
+
+    .djk-heading {
+      margin: 0 0 clamp(1.6rem, 3vw, 2.4rem);
+      font: 800 clamp(2.2rem, 4vw, 3.2rem)/1.15 'Inter', var(--font-primary, sans-serif);
+      text-transform: uppercase;
+      color: #fff;
+    }
+
+    .djk-block-title {
+      margin: 0 0 clamp(1.2rem, 2.2vw, 1.8rem);
+      font: 800 clamp(1.6rem, 2.6vw, 2.2rem)/1.2 'Inter', var(--font-primary, sans-serif);
+      text-transform: uppercase;
+      letter-spacing: .01em;
+      color: #fff;
+    }
+
+    /* ---------- kártyarács: mindig pontosan 347×444-es kártyák,
+       annyi oszlopban, amennyi kifér — a referencián látott 2 oszlop
+       nagyobb, keskenyebb konténerben is automatikusan adódik ebből ---------- */
+    .djk-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(1.4rem, 2.6vw, 2.6rem);
+    }
+    @media (max-width: 1000px) { .djk-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 720px)  { .djk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 440px)  { .djk-grid { grid-template-columns: minmax(0, 347px); justify-content: center; } }
+
+    /* ---------- egy kártya: rugalmas szélesség, 347:444 arány ---------- */
+    .djk-card {
+      position: relative;
+      isolation: isolate;
+      display: block;
+      overflow: hidden;
+      width: 100%;
+      aspect-ratio: 347 / 444;
+      border-radius: clamp(1.4rem, 2.2vw, 2rem);
+      padding: clamp(1.6rem, 2.6vw, 2.4rem) clamp(1.6rem, 2.6vw, 2.2rem) 0;
+      background: linear-gradient(180deg, #0260f0 0%, #0645a8 100%);
+      box-shadow: 0 20px 44px -20px rgba(0, 0, 0, .55);
+      /* a kártya mostantól link az illető aloldalára */
+      color: #fff;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform .25s ease, filter .25s ease, box-shadow .25s ease;
+    }
+    .djk-card:focus-visible { outline: 3px solid rgba(255,255,255,.85); outline-offset: -3px; }
+    @media (hover: hover) {
+      .djk-card:hover {
+        transform: translateY(-4px);
+        filter: brightness(1.07) saturate(1.05);
+        box-shadow: 0 26px 50px -18px rgba(0,0,0,.7), 0 0 26px 2px rgba(2,96,240,.5);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) { .djk-card { transition: none; } .djk-card:hover { transform: none; } }
+
+    .djk-card-badge {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      height: max(28px, 2.6rem);
+      padding: 0 1.3rem;
+      background: #0b2a66;
+      color: #fff;
+      font: 800 max(12px, 1.15rem)/1 'Inter', var(--font-primary, sans-serif);
+      letter-spacing: .01em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      border-radius: 999px;
+      box-shadow:
+        0 3px 4px -1px rgba(255, 255, 255, .65),
+        0 0 5px rgba(255, 255, 255, .35);
+      text-shadow: 0 2px 3px rgba(0, 0, 0, .25);
+    }
+
+    .djk-card-name {
+      position: relative;
+      z-index: 1;
+      margin: clamp(.8rem, 1.6vw, 1.2rem) 0 0;
+      max-width: 100%;
+      font: 800 clamp(1.5rem, 2vw, 2.4rem)/1.12 'Inter', var(--font-primary, sans-serif);
+      text-transform: uppercase;
+      color: #fff;
+      text-shadow: 0 4px 6px rgba(0, 0, 0, .32);
+    }
+
+    .djk-card-photo {
+      position: absolute;
+      z-index: 0;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: auto;
+      height: auto;
+      max-width: 88%;
+      max-height: 74%;
+      object-fit: contain;
+      object-position: bottom center;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* ---------- footer: középre zárva ----------
+       A slam-footer script a #slam-footer-mount div-et KICSERÉLI magára a
+       <footer class="footer svelte-tk8rio"> elemre (outerHTML), ezért a
+       korábbi "#slam-footer-mount > *" szabály soha nem talált semmit.
+       A slamcss-all.css-ben a footer középre zárását a .footer szabály adja. */
+  </style>
+</head>
+<body>
+<section class="djk-hero">
+  <img class="djk-hero-photo" src="img/01/djhatter.png" alt="" onerror="this.remove()">
+  <div class="djk-hero-inner">
+    <h1 class="djk-hero-title">Műsorvezetők &amp; DJ-k</h1>
+    <p class="djk-hero-desc">Ismerd meg azokat, akik a SLAM hangját adják: a műsorvezetőinket és a DJ-inket, akik nap mint nap a legjobb zenékkel és hangulattal töltik meg az adást.</p>
+  </div>
+</section>
+
+<div class="djk-page">
+
+  <div class="djk-block">
+    <h2 class="djk-block-title">Műsorvezetők</h2>
+    <div class="djk-grid" id="djk-grid-hosts"></div>
+  </div>
+
+  <div class="djk-block">
+    <h2 class="djk-block-title">DJ-k</h2>
+    <div class="djk-grid" id="djk-grid-djs"></div>
+  </div>
+</div>
+
+<div id="slam-footer-mount"></div>
+
+<script src="slam-adatok.js"></script>
+<script src="schedule-data.js"></script>
+<script>
+  /* ── Műsorvezetők / DJ-k: automatikusan a schedule-data.js-ből ────────
+     Forrás:
+       • DJ_PHOTOS          → minden név + fotó (a fájlban szerkesztendő)
+       • SHOWS (heti sablon) + SLAM_SCHEDULE felülírások (következő 60 nap)
+                            → minden "dj" mezőben szereplő név
+     Új DJ/műsorvezető felvétele: elég a schedule-data.js-ben megadni
+     (DJ_PHOTOS-ba fotóval, vagy egy műsor "dj" mezőjébe) — ez az oldal
+     magától megjeleníti. Az egyetlen dolog, amit az adat nem tartalmaz:
+     ki a MŰSORVEZETŐ (a többiek DJ-k) — ezt a HOST_NAMES listán kívül
+     nem kell sehol megadni. */
+  var HOST_NAMES = window.SLAM_HOST_NAMES || ['Kalla Dzsínó', 'Rázga Zsombor'];
+
+  /* csak akkor kell, ha valakinek nincs fotója a DJ_PHOTOS-ban, de a
+     műsorrendben szerepel (jobb helye a schedule-data.js DJ_PHOTOS-a) */
+  var FALLBACK_PHOTOS = { 'Club Vibes Radio': 'img/01/cvr.png' };
+
+  function collectPeople() {
+    var people = [], seen = {};
+
+    function add(name, photo) {
+      name = String(name || '').trim();
+      if (!name) return;
+      var key = name.toLowerCase();
+      if (seen[key]) {
+        if (photo && !seen[key].photo) seen[key].photo = photo;
+        return;
+      }
+      var p = { name: name, photo: photo || '', role: HOST_NAMES.indexOf(name) > -1 ? 'host' : 'dj' };
+      seen[key] = p;
+      people.push(p);
+    }
+
+    /* 1) DJ_PHOTOS: nevek + fotók, a fájlbeli sorrendben */
+    if (typeof DJ_PHOTOS !== 'undefined') {
+      Object.keys(DJ_PHOTOS).forEach(function (n) { add(n, DJ_PHOTOS[n]); });
+    }
+
+    /* 2) minden műsorban megnevezett DJ (heti sablon + dátum-felülírások) */
+    function scanList(list) {
+      (list || []).forEach(function (s) { if (s && s.dj) add(s.dj, s.photo || ''); });
+    }
+    if (typeof SHOWS !== 'undefined') {
+      Object.keys(SHOWS).forEach(function (k) { scanList(SHOWS[k]); });
+    }
+    if (typeof SLAM_SCHEDULE !== 'undefined' && SLAM_SCHEDULE.getShowsFor) {
+      for (var i = 0; i < 60; i++) {
+        var d = new Date(); d.setDate(d.getDate() + i);
+        try { scanList(SLAM_SCHEDULE.getShowsFor(d)); } catch (e) {}
+      }
+    }
+
+    /* 3) tartalék fotók, ahol a schedule-data.js-ben nincs */
+    people.forEach(function (p) { if (!p.photo) p.photo = FALLBACK_PHOTOS[p.name] || ''; });
+
+    /* műsorvezetők a HOST_NAMES sorrendjében, DJ-k a találati sorrendben */
+    people.sort(function (a, b) {
+      if (a.role !== b.role) return a.role === 'host' ? -1 : 1;
+      if (a.role === 'host') return HOST_NAMES.indexOf(a.name) - HOST_NAMES.indexOf(b.name);
+      return 0;
+    });
+    return people;
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* szlög az aloldalhoz (dj-reszlet.html?nev=...) — ugyanaz a szabály,
+     mint a musor-reszlet.html és a slam-all.js-ben */
+  function slug(s) {
+    s = String(s == null ? '' : s).toLowerCase();
+    if (s.normalize) s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return s.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  }
+
+  function cardHtml(p) {
+    var badge = p.role === 'host' ? 'MŰSORVEZETŐ' : 'DJ';
+    var photo = p.photo
+      ? '<img class="djk-card-photo" src="' + esc(p.photo) + '" alt="' + esc(p.name) + '" loading="lazy" onerror="this.remove()">'
+      : '';
+    /* minden kártya a személy saját aloldalára visz (dj-reszlet.html?nev=...) */
+    return (
+      '<a class="djk-card" href="dj-reszlet.html?nev=' + encodeURIComponent(slug(p.name)) + '" aria-label="' + esc(p.name) + ' — ' + badge.toLowerCase() + ' aloldala">' +
+        '<span class="djk-card-badge">' + badge + '</span>' +
+        '<h3 class="djk-card-name">' + esc(p.name.toUpperCase()) + '</h3>' +
+        photo +
+      '</a>'
+    );
+  }
+
+  function renderDjkGrids() {
+    var hostsGrid = document.getElementById('djk-grid-hosts');
+    var djsGrid = document.getElementById('djk-grid-djs');
+    if (!hostsGrid || !djsGrid) return;
+    var hostsHtml = '', djsHtml = '';
+    var adminPeople = (window.SLAM_RECORD && Array.isArray(SLAM_RECORD.musorvezetok))
+      ? SLAM_RECORD.musorvezetok : null;
+    var people = adminPeople
+      ? adminPeople.filter(function (p) { return p && p.name; }).map(function (p) {
+          return { name: String(p.name), photo: p.photo || '', role: p.role === 'host' ? 'host' : 'dj' };
+        })
+      : collectPeople();
+    people.forEach(function (p) {
+      if (p.role === 'host') hostsHtml += cardHtml(p); else djsHtml += cardHtml(p);
+    });
+    hostsGrid.innerHTML = hostsHtml;
+    djsGrid.innerHTML = djsHtml;
+    /* üres csoport címe ne maradjon árván */
+    hostsGrid.parentElement.style.display = hostsHtml ? '' : 'none';
+    djsGrid.parentElement.style.display = djsHtml ? '' : 'none';
+  }
+
+  /* első kirajzolás azonnal (heti sablon + DJ_PHOTOS), majd újra, amint a
+     dátum szerinti felülírások is megérkeztek a SLAM_SCHEDULE-ből */
+  renderDjkGrids();
+  if (typeof SLAM_SCHEDULE !== 'undefined' && SLAM_SCHEDULE.ready) {
+    SLAM_SCHEDULE.ready.then(renderDjkGrids);
+  }
+</script>
+
+
+<script>
+  /* Lejátszó-tartalék: ha a slam-all.js audio-motorja nem jön létre, a gomb akkor is működjön */
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('.slamp-play, .slam-mini-play');
+    if (!btn || typeof window.playPause === 'function') return;
+    e.stopImmediatePropagation();
+    if (!window.audio) {
+      window.audio = new Audio(window.SLAM_STREAM_URL || 'https://freestream.hu:8340/slamhu');
+    }
+    window.audio.paused ? window.audio.play() : window.audio.pause();
+  }, true);
+  window.addEventListener('load', function () {
+    console.log('SLAM player:', typeof window.playPause, window.audio ? 'audio OK' : 'NINCS audio', window.SLAM_STREAM_URL);
+  });
+</script>
+
+<script>
+  /* ── Lejátszó-sáv adatai: a most élő műsor (pl. "21:00 - 00:00 / EVENING BITES") ──
+     A slam-all.js a 'slam:now-playing' eseményből tölti ki a
+     műsor nevét, idősávját és fotóját. Ezt az eseményt a slam-all.js csak akkor küldi magától, ha van .hero. */
+  (function () {
+    function toMins(t){var p=t.split(':').map(Number); return p[0]*60+p[1];}
+
+    function showsFor(date) {
+      if (typeof SLAM_SCHEDULE !== 'undefined' && SLAM_SCHEDULE.getShowsFor) {
+        try { return SLAM_SCHEDULE.getShowsFor(date) || []; } catch (e) {}
+      }
+      var idx = date.getDay() === 0 ? 6 : date.getDay() - 1;
+      return (typeof SHOWS !== 'undefined' && SHOWS[idx]) || [];
+    }
+
+    function pick() {
+      var now = new Date();
+      var nowM = now.getHours() * 60 + now.getMinutes();
+      var list = showsFor(now), current = null, next = null;
+      for (var i = 0; i < list.length; i++) {
+        var s = list[i], start = toMins(s.time), end = toMins(s.end);
+        if (end <= start) end += 1440;
+        var n = nowM;
+        if (end > 1440 && nowM < start) n += 1440;
+        if (n >= start && n < end) { current = s; break; }
+      }
+      for (var j = 0; j < list.length; j++) {
+        if (toMins(list[j].time) > nowM) { next = list[j]; break; }
+      }
+      if (!next) { var t = new Date(now); t.setDate(t.getDate() + 1); next = showsFor(t)[0] || null; }
+      return { current: current, next: next, nowM: nowM };
+    }
+
+    function broadcast() {
+      var r = pick(), c = r.current, pct = null, remain = null;
+      if (c) {
+        var st = toMins(c.time), en = toMins(c.end), n = r.nowM;
+        if (en <= st) en += 1440;
+        if (en > 1440 && n < st) n += 1440;
+        pct = Math.max(0, Math.min(100, (n - st) / (en - st) * 100));
+        remain = Math.max(0, Math.round(en - n));
+      }
+      var photo = (c && (c.photo || (c.dj && typeof DJ_PHOTOS !== 'undefined' && DJ_PHOTOS[c.dj]))) || null;
+      document.dispatchEvent(new CustomEvent('slam:now-playing', { detail: {
+        current: !!c,
+        name: c ? c.name : 'SLAM Non-Stop',
+        dj: (c && c.dj) || 'SLAM Radio',
+        time: c ? c.time : null,
+        end: c ? c.end : null,
+        photo: photo,
+        initial: (c && c.initial) || (c ? c.name.charAt(0) : 'S'),
+        progressPct: pct,
+        remainMin: remain,
+        next: r.next ? { name: r.next.name, dj: r.next.dj, time: r.next.time } : null
+      }}));
+    }
+
+    /* a lejátszó-sáv DOM-ja kis késéssel épül fel -> többször elküldjük;
+       a dátum-felülírások betöltése után is, majd percenként */
+    window.addEventListener('load', function () {
+      [300, 900, 2000, 4000].forEach(function (ms) { setTimeout(broadcast, ms); });
+      if (typeof SLAM_SCHEDULE !== 'undefined' && SLAM_SCHEDULE.ready) SLAM_SCHEDULE.ready.then(broadcast);
+      setInterval(broadcast, 60000);
+    });
+  })();
+</script>
+
+</body>
+</html>

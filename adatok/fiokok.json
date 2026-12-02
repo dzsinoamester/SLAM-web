@@ -1,0 +1,27 @@
+{
+  "felhasznalok": [
+    {
+      "email": "kedvenc@example.com",
+      "nev": "Kedvenc Próba",
+      "hash": "scrypt$ff9c51f1dca59de464b61f2510c84c2f$7cf59f30b4c5557804c880fa3757649c6267b2ddcb8e1d3671e1bd7bb386e993",
+      "letrehozas": "2026-10-16T19:28:47.133Z",
+      "kedvencek": [],
+      "beallitasok": {}
+    },
+    {
+      "email": "kedvenc@teszt.hu",
+      "nev": "Kedvenc Teszt",
+      "hash": "scrypt$73872edd5a2853a541542809e354774e$a4427b17d9c65c79446e0170e9bac735bf2f6e38763b779bf2de4dcf98278227",
+      "letrehozas": "2026-10-18T15:27:28.743Z",
+      "kedvencek": [
+        {
+          "tipus": "musor",
+          "azonosito": "slam-mixes",
+          "nev": "SLAM MIXES",
+          "link": "musor-reszlet.html?nev=slam-mixes"
+        }
+      ],
+      "beallitasok": {}
+    }
+  ]
+}

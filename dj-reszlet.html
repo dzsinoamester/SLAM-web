@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Műsorvezető — SLAM</title>
+  <link rel="shortcut icon" href="/img/ooslam-removebg-preview.png">
+  <meta name="description" id="rz-meta-desc" content="Műsorvezetőink és DJ-ink oldala: ki melyik műsort vezeti, és mikor szól.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" id="rz-og-title" content="Műsorvezető — SLAM">
+  <meta property="og:description" id="rz-og-desc" content="Műsorvezetőink és DJ-ink oldala: ki melyik műsort vezeti, és mikor szól.">
+
+  <!-- Közös fejléc / footer / lejátszó: ugyanazok a fájlok, mint a kezdő oldalon -->
+  <link href="_app/immutable/assets/0.b9ef364e.css" rel="stylesheet">
+  <link rel="stylesheet" href="_app/immutable/assets/slamcss-all.css?v=20261025a">
+  <script src="_app/immutable/entry/slam-all.js?v=20261025a"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    :root {
+      --rz-gut: clamp(1.6rem, 4vw, 3.2rem);
+      --rz-green: #11e281;               /* ugyanaz a zöld, mint a musorok/djs cím-aláhúzásoknál */
+      --rz-muted: rgba(255,255,255,.62);
+      --rz-font: var(--font-primary, 'Inter', sans-serif);
+    }
+
+    .rz-page { display: block; width: 100%; overflow-x: clip; }
+
+    /* ═══════════════════════════════════════════════════════════
+       HERO — ugyanaz a kék felület + gyűrűk + zöld aláhúzás,
+       mint a musorok.html és a djs.html fejlécén
+       ═══════════════════════════════════════════════════════════ */
+    .rz-hero {
+      position: relative;
+      isolation: isolate;
+      width: 100%;
+      min-height: clamp(24rem, 20.16vw, 42rem);
+      background: linear-gradient(180deg, #0062f2 0%, #0545a8 100%);
+      color: #fff;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+    }
+    .rz-rings {
+      position: absolute;
+      z-index: 1;
+      right: -8%;
+      top: -55%;
+      width: 46%;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background: radial-gradient(circle closest-side,
+        rgba(255,255,255,.16) 0 40.84%,
+        rgba(255,255,255,.11) 40.84% 61.71%,
+        rgba(255,255,255,.07) 61.71% 80.63%,
+        rgba(255,255,255,.04) 80.63% 100%);
+      pointer-events: none;
+    }
+    .rz-hero-photo {
+      position: absolute;
+      z-index: 1;
+      right: 0;
+      bottom: 0;
+      height: 100%;
+      width: auto;
+      max-width: 46%;
+      object-fit: contain;
+      object-position: bottom right;
+      pointer-events: none;
+      user-select: none;
+      animation: rz-rise .8s cubic-bezier(.2,.7,.2,1) both;
+    }
+    .rz-hero-inner {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 130rem;
+      margin: 0 auto;
+      padding: clamp(6rem, 8vw, 8rem) var(--rz-gut) clamp(3rem, 4.5vw, 4.6rem);
+    }
+
+    .rz-back {
+      display: inline-flex;
+      align-items: center;
+      gap: .7rem;
+      font: 700 1.35rem/1 var(--rz-font);
+      color: rgba(255,255,255,.88);
+      text-decoration: none;
+      margin-bottom: clamp(1.6rem, 2.6vw, 2.4rem);
+      transition: color .2s ease, transform .2s ease;
+      animation: rz-rise .7s cubic-bezier(.2,.7,.2,1) both;
+    }
+    .rz-back:hover { color: #fff; transform: translateX(-3px); }
+    .rz-back svg { width: 1.6rem; height: 1.6rem; }
+
+    .rz-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .8rem;
+      margin-bottom: clamp(1.2rem, 1.8vw, 1.6rem);
+      animation: rz-rise .7s cubic-bezier(.2,.7,.2,1) both;
+      animation-delay: .06s;
+    }
+    /* jelvények — a djs.html kártyájának navy pirulája + a márka zöldje */
+    .rz-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      height: max(28px, 2.7rem);
+      padding: 0 1.3rem;
+      border-radius: 999px;
+      background: #0b2a66;
+      color: #fff;
+      font: 800 max(12px, 1.2rem)/1 'Inter', var(--rz-font);
+      letter-spacing: .02em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      box-shadow: 0 3px 4px -1px rgba(255,255,255,.65), 0 0 5px rgba(255,255,255,.35);
+      text-shadow: 0 2px 3px rgba(0,0,0,.25);
+    }
+    .rz-badge-live {
+      background: var(--rz-green);
+      color: #05240f;
+      box-shadow: 0 10px 24px -12px rgba(17,226,129,.95);
+      text-transform: none;
+      letter-spacing: .01em;
+      font-size: max(12px, 1.2rem);
+      font-weight: 700;
+    }
+    .rz-badge-live .dot {
+      width: .6rem; height: .6rem; border-radius: 50%;
+      background: #05240f;
+      animation: rz-pulse 1.3s ease-in-out infinite;
+    }
+    @keyframes rz-pulse { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
+
+    .rz-name {
+      margin: 0 0 clamp(1rem, 1.6vw, 1.6rem);
+      max-width: min(72%, 88rem);
+      font: 800 clamp(2.5rem, 4.4vw, 4.6rem)/1.14 'Inter', var(--rz-font);
+      text-transform: uppercase;
+      text-shadow: 0 2px 12px rgba(0,0,0,.28);
+      overflow-wrap: anywhere;
+      animation: rz-rise .7s cubic-bezier(.2,.7,.2,1) both;
+      animation-delay: .1s;
+    }
+    .rz-name::after {           /* zöld aláhúzás — a site cím-mintája */
+      content: '';
+      display: block;
+      width: 3.2rem;
+      height: .3rem;
+      margin-top: 1rem;
+      border-radius: 1rem;
+      background: var(--rz-green);
+    }
+    .rz-tagline {
+      margin: 0;
+      max-width: min(60%, 72rem);
+      font: 400 clamp(1.4rem, 1.25vw, 2rem)/1.5 var(--rz-font);
+      color: rgba(255,255,255,.95);
+      animation: rz-rise .7s cubic-bezier(.2,.7,.2,1) both;
+      animation-delay: .16s;
+    }
+    @keyframes rz-rise { from { opacity: 0; transform: translateY(1.4rem); } }
+
+    @media (max-width: 760px) {
+      .rz-hero { height: auto; min-height: 0; padding: 3.2rem 0; }
+      .rz-hero-inner { height: auto; }
+      .rz-hero-photo { max-width: 62%; opacity: .35; }
+      .rz-name, .rz-tagline { max-width: 100%; }
+      .rz-rings { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .rz-name, .rz-tagline, .rz-badges, .rz-back, .rz-hero-photo { animation: none !important; }
+      .rz-badge-live .dot { animation: none !important; }
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       TARTALOM
+       ═══════════════════════════════════════════════════════════ */
+    .rz-inner {
+      max-width: 130rem;
+      margin: 0 auto;
+      padding: clamp(3.2rem, 5vw, 5rem) var(--rz-gut) clamp(11rem, 16vw, 14rem);
+    }
+    .rz-block + .rz-block { margin-top: clamp(3.6rem, 6vw, 6rem); }
+
+    .rz-title {
+      margin: 0 0 clamp(1.6rem, 3vw, 2.4rem);
+      font: 800 clamp(1.9rem, 3.4vw, 3.2rem)/1.15 'Inter', var(--rz-font);
+      text-transform: uppercase;
+      color: #fff;
+    }
+    .rz-title::after {          /* zöld aláhúzás — ugyanaz, mint a musorok/szekció-címeknél */
+      content: '';
+      display: block;
+      width: 3.2rem;
+      height: .3rem;
+      margin-top: .9rem;
+      border-radius: 1rem;
+      background: var(--rz-green);
+    }
+
+    /* belépő animáció (csak akkor aktiválódik, ha a JS elindult) */
+    .rz-reveal .rz-block {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity .55s ease, transform .55s cubic-bezier(.16,1,.3,1);
+    }
+    .rz-reveal .rz-block.rz-in { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .rz-reveal .rz-block { opacity: 1 !important; transform: none !important; transition: none !important; }
+    }
+
+    /* ── egy műsor: a műsorrend SORAINAK formanyelve ── */
+    .rz-shows { display: flex; flex-direction: column; gap: 1.6rem; max-width: 92rem; }
+    .rz-show {
+      border-radius: 1.6rem;
+      overflow: hidden;
+      background: rgba(255,255,255,.04);
+      box-shadow: 0 14px 30px -20px rgba(2,64,200,.7);
+      transition: transform .3s cubic-bezier(.16,1,.3,1), box-shadow .3s ease;
+    }
+    .rz-show:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 20px 40px -20px rgba(2,64,200,.85);
+    }
+    .rz-show-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2.5rem;
+      min-height: 7.6rem;
+      padding: 1.4rem 1.8rem;
+      background: linear-gradient(120deg, #0260F0 55%, #11E281 145%);
+      color: #fff;
+      text-decoration: none;
+      transition: filter .2s ease;
+    }
+    .rz-show-head:hover { filter: brightness(1.06); }
+    .rz-show-name {
+      font: 900 clamp(1.7rem, 2.2vw, 2.6rem)/1.15 'Inter', var(--rz-font);
+      text-transform: uppercase;
+      text-shadow: 0 1px 3px rgba(0,0,0,.25);
+      overflow-wrap: anywhere;
+    }
+    .rz-show-arrow {
+      flex: none;
+      width: 4.6rem;
+      height: 4.6rem;
+      padding: 1.1rem;
+      box-sizing: border-box;
+      border-radius: 50%;
+      background: rgba(4,40,110,.55);
+      color: #fff;
+      transition: background .2s ease, color .2s ease, transform .2s ease;
+    }
+    .rz-show:hover .rz-show-arrow { background: #fff; color: #0260f0; transform: translateX(4px); }
+    .rz-slots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .8rem;
+      padding: 1.4rem 1.8rem 1.6rem;
+      background: rgba(255,255,255,.03);
+    }
+    .rz-slot {
+      display: inline-flex;
+      align-items: baseline;
+      gap: .7rem;
+      padding: .8rem 1.5rem;
+      border-radius: 100rem;
+      background: rgba(4, 40, 110, .6);
+      font: 400 clamp(1.25rem, 1.4vw, 1.6rem)/1.2 agootack, var(--rz-font);
+      color: #fff;
+      transition: background .2s ease, transform .2s ease;
+    }
+    .rz-slot:hover { background: rgba(4,60,20,.6); transform: translateY(-1px); }
+    .rz-slot b {
+      font: 800 1.05rem/1 'Inter', var(--rz-font);
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      color: var(--rz-green);
+    }
+
+    .rz-note {
+      margin: 0;
+      max-width: 92rem;
+      padding: 2rem 2.2rem;
+      border: 1px dashed rgba(255,255,255,.26);
+      border-radius: 1.6rem;
+      background: rgba(255,255,255,.05);
+      font: 400 1.5rem/1.65 var(--rz-font);
+      color: rgba(255,255,255,.82);
+    }
+    .rz-note a { color: var(--rz-green); font-weight: 700; text-decoration: none; }
+    .rz-note a:hover { text-decoration: underline; }
+
+    /* ── további műsorvezetők / DJ-k: a djs.html KÁRTYÁJÁNAK mintája ── */
+    .rz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+      gap: clamp(1.4rem, 2.4vw, 2.6rem);
+      max-width: 104rem;
+    }
+    .rz-card {
+      position: relative;
+      isolation: isolate;
+      display: block;
+      overflow: hidden;
+      aspect-ratio: 347 / 444;
+      border-radius: clamp(1.4rem, 2.2vw, 2rem);
+      padding: clamp(1.6rem, 2.6vw, 2.4rem) clamp(1.6rem, 2.6vw, 2.2rem) 0;
+      background: linear-gradient(180deg, #0260f0 0%, #0645a8 100%);
+      box-shadow: 0 20px 44px -20px rgba(0,0,0,.55);
+      color: #fff;
+      text-decoration: none;
+      outline: 3px solid transparent;
+      outline-offset: -3px;
+      transition: box-shadow .35s ease, filter .35s ease, transform .3s cubic-bezier(.16,1,.3,1);
+    }
+    .rz-card-badge {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      height: max(28px, 2.6rem);
+      padding: 0 1.3rem;
+      background: #0b2a66;
+      color: #fff;
+      font: 800 max(12px, 1.15rem)/1 'Inter', var(--rz-font);
+      letter-spacing: .01em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      border-radius: 999px;
+      box-shadow: 0 3px 4px -1px rgba(255,255,255,.65), 0 0 5px rgba(255,255,255,.35);
+      text-shadow: 0 2px 3px rgba(0,0,0,.25);
+    }
+    .rz-card-name {
+      position: relative;
+      z-index: 1;
+      display: block;
+      margin-top: clamp(.8rem, 1.6vw, 1.2rem);
+      font: 800 clamp(1.5rem, 2vw, 2.4rem)/1.12 'Inter', var(--rz-font);
+      text-transform: uppercase;
+      color: #fff;
+      text-shadow: 0 4px 6px rgba(0,0,0,.32);
+      overflow-wrap: anywhere;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .rz-card-photo {
+      position: absolute;
+      z-index: 0;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: auto;
+      height: auto;
+      max-width: 88%;
+      max-height: 74%;
+      object-fit: contain;
+      object-position: bottom center;
+      pointer-events: none;
+      user-select: none;
+      transition: transform .4s cubic-bezier(.22,.61,.36,1);
+    }
+    @media (hover: hover) {
+      .rz-card:hover, .rz-card:focus-visible {
+        filter: brightness(1.06) saturate(1.08);
+        box-shadow: 0 26px 50px -18px rgba(0,0,0,.7), 0 0 28px 2px rgba(2,96,240,.55);
+        outline: 3px solid rgba(255,255,255,.85);
+        transform: translateY(-4px);
+      }
+      .rz-card:hover .rz-card-photo { transform: translateX(-50%) scale(1.05); }
+    }
+    @media (prefers-reduced-motion: reduce) { .rz-card { transition: none; } .rz-card:hover { transform: none; } }
+
+    /* ── megosztás: a „Teljes műsorrend" gomb mintája ── */
+    .rz-share { display: flex; flex-wrap: wrap; gap: 1rem; }
+    .rz-share-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .8rem;
+      padding: .9rem 2rem;
+      border-radius: 100px;
+      font: 800 1.4rem/1 'Inter', var(--rz-font);
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: #fff;
+      text-decoration: none;
+      border: 1px solid rgba(255,255,255,.25);
+      background: rgba(255,255,255,.08);
+      cursor: pointer;
+      transition: background .2s ease, transform .2s ease, border-color .2s ease, color .2s ease;
+    }
+    .rz-share-btn:hover { background: rgba(255,255,255,.16); transform: translateY(-1px); }
+    .rz-share-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+    .rz-share-btn svg { width: 1.5rem; height: 1.5rem; }
+    .rz-share-btn.copied { color: var(--rz-green); border-color: var(--rz-green); background: rgba(17,226,129,.12); }
+
+    /* ── nincs ilyen személy ── */
+    .rz-missing {
+      padding: clamp(2.6rem, 4vw, 3.8rem);
+      border: 1px dashed rgba(255,255,255,.26);
+      border-radius: 2rem;
+      background: rgba(255,255,255,.05);
+      max-width: 78rem;
+    }
+    .rz-missing h2 { margin: 0 0 1rem; font: 800 clamp(2rem, 3vw, 2.7rem)/1.2 'Inter', sans-serif; text-transform: uppercase; }
+    .rz-missing h2::after {
+      content: '';
+      display: block;
+      width: 3.2rem; height: .3rem;
+      margin-top: .9rem; border-radius: 1rem;
+      background: var(--rz-green);
+    }
+    .rz-missing p { margin: 0 0 1.8rem; font: 400 1.5rem/1.6 var(--rz-font); color: rgba(255,255,255,.78); }
+    .rz-missing-links { display: flex; flex-wrap: wrap; gap: 1rem; }
+    .rz-missing-links a {
+      display: inline-flex;
+      align-items: center;
+      padding: .95rem 1.8rem;
+      border-radius: 100px;
+      background: #0260f0;
+      color: #fff;
+      font: 800 1.3rem/1 var(--rz-font);
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: transform .2s ease, filter .2s ease;
+    }
+    .rz-missing-links a:last-child {
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.25);
+    }
+    .rz-missing-links a:hover { transform: translateY(-2px); filter: brightness(1.08); }
+
+    /* ---------- footer: középre zárva (mint a többi oldalon) ---------- */
+    footer.footer.svelte-tk8rio {
+      width: 100% !important;
+      max-width: 130rem !important;
+      left: auto !important;
+      right: auto !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+      padding-left: var(--rz-gut) !important;
+      padding-right: var(--rz-gut) !important;
+      box-sizing: border-box !important;
+    }
+  </style>
+</head>
+<body>
+
+<main class="rz-page">
+
+  <!-- HERO: a musorok/djs fejlécének mintája -->
+  <section class="rz-hero">
+    <div class="rz-rings" aria-hidden="true"></div>
+    <img class="rz-hero-photo" id="rz-hero-photo" alt="" hidden onerror="this.hidden=true">
+    <div class="rz-hero-inner">
+      <a class="rz-back" href="djs.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+        Vissza a műsorvezetőkhöz
+      </a>
+      <div class="rz-badges" id="rz-badges"></div>
+      <h1 class="rz-name" id="rz-name">Műsorvezető</h1>
+      <p class="rz-tagline" id="rz-tagline"></p>
+    </div>
+  </section>
+
+  <div class="rz-inner">
+
+    <!-- ismeretlen szlög → segítség, a tartalom elrejtve -->
+    <div class="rz-missing" id="rz-missing" hidden>
+      <h2>Nincs ilyen műsorvezető</h2>
+      <p>A megadott névhez nem találtunk oldalt — lehet, hogy elírás történt, vagy a nevet azóta megváltoztatták.</p>
+      <div class="rz-missing-links">
+        <a href="djs.html">Műsorvezetők &amp; DJ-k</a>
+        <a href="musorrend.html">Teljes műsorrend</a>
+      </div>
+    </div>
+
+    <div id="rz-content">
+
+      <section class="rz-block">
+        <h2 class="rz-title">Műsorai</h2>
+        <div class="rz-shows" id="rz-shows"></div>
+      </section>
+
+      <section class="rz-block">
+        <h2 class="rz-title">További műsorvezetők &amp; DJ-k</h2>
+        <div class="rz-grid" id="rz-people"></div>
+      </section>
+
+      <section class="rz-block">
+        <h2 class="rz-title">Megosztás</h2>
+        <div class="rz-share">
+          <a class="rz-share-btn" id="rz-share-fb" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.1 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12"/></svg>
+            Facebook
+          </a>
+          <a class="rz-share-btn" id="rz-share-x" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-7.6 8.7L23.3 22h-7.2l-5.6-6.9L4 22H1l8.1-9.3L.7 2h7.4l5 6.3L18.9 2Zm-1.3 18h1.8L6.5 4H4.6l13 16Z"/></svg>
+            X
+          </a>
+          <a class="rz-share-btn" id="rz-share-wa" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.9-4.45 9.9-9.91C21.96 6.45 17.5 2 12.04 2Zm5.8 14.02c-.24.68-1.4 1.3-1.93 1.38-.5.08-1.13.11-1.83-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.8-4.17-4.94-4.37-.14-.19-1.18-1.57-1.18-3 0-1.42.75-2.12 1.02-2.41.27-.29.58-.36.78-.36h.55c.18 0 .42-.03.65.5.24.55.8 1.9.87 2.04.07.14.11.3.02.49-.09.19-.14.31-.28.48-.14.16-.29.36-.41.48-.14.14-.28.29-.12.57.16.28.71 1.17 1.53 1.9 1.05.94 1.94 1.23 2.22 1.37.28.14.44.12.6-.07.16-.19.7-.81.89-1.09.19-.28.37-.23.63-.14.26.09 1.63.77 1.91.91.28.14.47.21.53.33.07.12.07.68-.17 1.36Z"/></svg>
+            WhatsApp
+          </a>
+          <button type="button" class="rz-share-btn" id="rz-share-copy">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Link másolása
+          </button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</main>
+
+<!-- Közös footer — ugyanaz a script tölti be, mint a kezdő oldalon -->
+<div id="slam-footer-mount"></div>
+
+<script src="slam-adatok.js"></script>
+<script src="schedule-data.js"></script>
+<script src="slam-reszlet.js"></script>
+<!-- a lejátszó-sáv (mini player) mindig a most élő műsor mutatja -->
+<script src="slam-nowplaying.js"></script>
+<script>
+/* ══════════════════════════════════════════════════════════════
+   MŰSORVEZETŐ / DJ-ALOLDAL — a ?nev=<szlög> paraméterből és a
+   schedule-data.js adataiból (DJ_PHOTOS + minden „dj" mező a
+   heti sablonból és a dátum szerinti felülírásokból) épül fel.
+   Új műsorvezetőnél külön oldalt nem kell létrehozni: a djs.html
+   kártyái és a kereső maguktól ide vezetnek.
+   Az rajzolás MEGVÁRJA a SLAM_SCHEDULE.ready-t (az adattárolóból
+   betöltött dátum szerinti felülírásokat), legfeljebb 1,5 mp-et.
+   ══════════════════════════════════════════════════════════════ */
+(function () {
+  var R = window.SLAM_RESZLET;
+  var el = function (id) { return document.getElementById(id); };
+  var q = R.param('nev');
+
+  /* a tartalom szakaszos belépő animációja (ha nincs IO, minden látható marad) */
+  function reveal() {
+    var root = document.getElementById('rz-content');
+    if (!root || !('IntersectionObserver' in window)) return;
+    root.classList.add('rz-reveal');
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('rz-in');
+        io.unobserve(e.target);
+      });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
+    Array.prototype.forEach.call(root.querySelectorAll('.rz-block'), function (b) { io.observe(b); });
+  }
+
+  /* éppen szól-e az egyik műsora? (a liveInfo csak a MAI napot nézi) */
+  function liveBadgeFor(p) {
+    for (var k = 0; k < p.shows.length; k++) {
+      if (R.liveInfo(p.shows[k].name).live) {
+        return '<span class="rz-badge rz-badge-live"><span class="dot"></span>Élőben: ' +
+          R.esc(p.shows[k].name) + '</span>';
+      }
+    }
+    return '';
+  }
+
+  function showMissing() {
+    el('rz-missing').hidden = false;
+    el('rz-content').hidden = true;
+    el('rz-badges').hidden = true;
+    el('rz-name').textContent = 'Nincs ilyen név';
+    el('rz-tagline').hidden = true;
+    R.setMeta('Nincs ilyen műsorvezető',
+      'A megadott névhez nem találtunk oldalt a SLAM műsorvezetői és DJ-i között.');
+  }
+
+  var booted = false;
+  function boot() {
+    if (booted) return;
+    booted = true;
+
+    var person = R.findPerson(q);
+    if (!person) { showMissing(); return; }
+
+    var isHost = person.role === 'host';
+    var roleLabel = isHost ? 'Műsorvezető' : 'DJ';
+
+    /* ── fejléc + meta ── */
+    R.setMeta(person.name,
+      roleLabel + ' a SLAM-en' +
+      (person.shows.length ? ' — ' + person.shows.map(function (s) { return s.name; }).join(', ') + ' műsorokban.' : '.'));
+
+    el('rz-name').textContent = person.name;
+    el('rz-tagline').textContent = roleLabel + ' a SLAM-en.';
+
+    el('rz-badges').innerHTML =
+      '<span class="rz-badge">' + R.esc(roleLabel) + '</span>' +
+      '<span class="rz-badge">' + (person.shows.length || 0) + ' műsor</span>' +
+      liveBadgeFor(person);
+
+    if (person.photo) { el('rz-hero-photo').src = person.photo; el('rz-hero-photo').hidden = false; }
+
+    /* ── Műsorai: műsoronként egy blokk a heti adásidőkkel ── */
+    var showsHtml = person.shows.map(function (s) {
+      var slots = R.weekSlots(s.name, 7);
+      var slotHtml = slots.length
+        ? slots.map(function (r) {
+            return '<span class="rz-slot"><b>' + R.esc(r.label) + '</b>' + R.esc(r.text) + '</span>';
+          }).join('')
+        : '<span class="rz-slot"><b>Adásidő</b> a műsorrendben</span>';
+
+      return '<div class="rz-show">' +
+        '<a class="rz-show-head" href="' + R.esc(R.showHref(s)) + '">' +
+          '<span class="rz-show-name">' + R.esc(s.name) + '</span>' +
+          '<svg class="rz-show-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>' +
+        '</a>' +
+        '<div class="rz-slots">' + slotHtml + '</div>' +
+      '</div>';
+    }).join('');
+
+    el('rz-shows').innerHTML = showsHtml ||
+      '<p class="rz-note">Ehhez a névhez egyelőre nincs saját, névvel jelzett műsorsáv a heti műsorrendben. ' +
+      '<a href="musorrend.html">Nézd meg a teljes műsorrendet</a>, vagy <a href="djs.html">vissza a műsorvezetőkhöz</a>!</p>';
+
+    /* ── További műsorvezetők & DJ-k (max 4, kizárva az aktuális) ── */
+    var others = R.collectPeople(60).filter(function (p) { return p.slug !== person.slug; }).slice(0, 4);
+    el('rz-people').innerHTML = others.map(function (p) {
+      var badge = p.role === 'host' ? 'MŰSORVEZETŐ' : 'DJ';
+      return '<a class="rz-card" href="' + R.esc(R.djHref(p.name)) + '" aria-label="' + R.esc(p.name) + ' — aloldal">' +
+        '<span class="rz-card-badge">' + badge + '</span>' +
+        '<span class="rz-card-name">' + R.esc(p.name) + '</span>' +
+        (p.photo ? '<img class="rz-card-photo" src="' + R.esc(p.photo) + '" alt="" loading="lazy" onerror="this.remove()">' : '') +
+      '</a>';
+    }).join('');
+
+    /* ── Megosztás ── */
+    R.wireShare(person.name);
+
+    reveal();
+  }
+
+  /* az adattároló betöltése után (vagy legfeljebb 1,5 mp múlva) indul */
+  if (typeof SLAM_SCHEDULE !== 'undefined' && SLAM_SCHEDULE.ready) {
+    SLAM_SCHEDULE.ready.then(boot);
+    setTimeout(boot, 1500);
+  } else {
+    boot();
+  }
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,30 @@
+# ══════════════════════════════════════════════════════════════
+#  SLAM — URL-tiszítás + egyedi 404-oldal
+#  (Apache + mod_rewrite; ha egy modul hiányzik, a szabályok
+#   csendben kihagyódnak és az oldal a régi módon működik tovább)
+# ══════════════════════════════════════════════════════════════
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # 1) index.html → /
+  RewriteCond %{THE_REQUEST} \s/+index\.html[\s?]
+  RewriteRule ^index\.html$ /? [R=301,L]
+
+  # 2) bármely *.html → kiterjesztés nélküli URL (301 átirányítás)
+  #    pl. /musorok.html → /musorok   (a kérdőjel megmarad)
+  RewriteCond %{THE_REQUEST} \s/+([^\s?]+)\.html[\s?]
+  RewriteRule ^.+\.html$ /$1 [R=301,L]
+
+  # 3) kiterjesztés nélküli kérés → .html fájl (belső újraírás)
+  #    pl. /musorok → a musorok.html szolgálja ki (az URL nem változik)
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^(.+)$ $1.html [L]
+</IfModule>
+
+# 4) nem található oldal → a SLAM 404-oldal (404-es státusszal)
+ErrorDocument 404 /404.html
+
+DirectoryIndex index.html

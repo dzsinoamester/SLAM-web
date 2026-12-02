@@ -1,0 +1,2503 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SLAM Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Outfit:wght@700;800&display=swap">
+<meta name="theme-color" content="#0260f0">
+<style>
+  :root {
+    --blue: #0260f0;
+    --blue-d: #0645a8;
+    --navy: #062a6b;
+    --green: #11e281;
+    --green-d: #097b46;
+    --slamp-green: #11e281;                       /* régi változónév — kompatibilitás */
+    --grad-green: linear-gradient(180deg, #2af096 0%, #11e281 55%, #0bc46d 100%);
+    --glass: linear-gradient(180deg, rgba(255,255,255,.15), rgba(255,255,255,.07));
+    --glass-line: rgba(255,255,255,.22);
+    --field-bg: rgba(2, 30, 100, .38);
+    --danger: #ff9a9a;
+    --r-lg: 24px; --r-md: 16px;
+    --shadow-card: 0 26px 50px -26px rgba(0, 20, 80, .75), inset 0 1px 1px rgba(255,255,255,.35);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  html { background: #0745a6; }                   /* sosem lehet fehér csík túlgörgetéskor */
+  html, body { margin: 0; padding: 0; min-height: 100%; }
+  body {
+    min-height: 100vh;
+    color: #fff;
+    font: 400 15px/1.55 'Inter', sans-serif;
+    background: linear-gradient(180deg, #0260f0 0%, #0745a6 100%);
+    -webkit-font-smoothing: antialiased;
+  }
+  /* koncentrikus gyűrűk: kék bal-fent, zöld jobb-lent (a referencia-háttér szerint) */
+  body::before, body::after {
+    content: ''; position: fixed; z-index: 0; pointer-events: none;
+    width: clamp(380px, 58.7vw, 1126px); aspect-ratio: 1 / 1; border-radius: 50%;
+  }
+  body::before {
+    left: 0; top: 0; transform: translate(-50%, -50%);
+    background: radial-gradient(circle closest-side,
+      #1c7cf6 0 38.9%, #1d6ed4 38.9% 64.1%, #155bb4 64.1% 83.5%, #13488c 83.5% 100%);
+  }
+  body::after {
+    right: 0; bottom: 0; transform: translate(50%, 50%);
+    background: radial-gradient(circle closest-side,
+      #09ff8e 0 38.5%, #0ce07c 38.5% 64.3%, #09b366 64.3% 83.1%, #088a4e 83.1% 100%);
+  }
+  a { color: inherit; }
+  [hidden] { display: none !important; }
+  ::selection { background: rgba(17, 226, 129, .45); }
+  .login-screen, .admin-screen { position: relative; z-index: 1; }
+  :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.28); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
+
+  /* ---------- logó (img/01/logos.png) ---------- */
+  .brand-logo { display: block; height: 38px; width: auto; object-fit: contain; filter: drop-shadow(0 4px 9px rgba(255, 255, 255, .55)) drop-shadow(0 0 3px rgba(255, 255, 255, .35)); }
+  .brand-logo.lg { height: 72px; margin: 0 auto; }
+
+  /* ---------- BEJELENTKEZÉS ---------- */
+  .login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .login-card {
+    width: 100%; max-width: 420px; text-align: center;
+    background: var(--glass); border: 1px solid var(--glass-line);
+    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+    border-radius: 28px; padding: 40px 34px 36px;
+    box-shadow: var(--shadow-card), 0 0 70px -10px rgba(255,255,255,.18);
+    animation: rise .6s cubic-bezier(.2,.7,.2,1) both;
+  }
+  .login-card .brand-logo { margin-bottom: 28px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .login-eyebrow { margin: 0 0 6px; font: 800 12px/1 'Inter', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--green); }
+  .login-title { margin: 0 0 28px; font: 800 30px/1.1 'Outfit', 'Inter', sans-serif; letter-spacing: -.02em; text-transform: uppercase; text-shadow: 0 3px 8px rgba(0,28,110,.45); }
+  .login-card form { text-align: left; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- MEZŐK ---------- */
+  .field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+  .field span { font: 800 11px/1 'Inter', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.72); }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 0 16px; height: 50px; border-radius: 14px;
+    background: var(--field-bg); border: 1px solid rgba(255,255,255,.22);
+    color: #fff; font: 500 15px/1 'Inter', sans-serif; color-scheme: dark;
+    outline: 0; -webkit-appearance: none; appearance: none;
+    box-shadow: inset 0 2px 6px rgba(0, 15, 70, .25);
+    transition: border-color .2s ease, background .2s ease, box-shadow .2s ease;
+  }
+  .field textarea { height: auto; padding: 14px 16px; min-height: 96px; resize: vertical; line-height: 1.5; font-family: 'Inter', sans-serif; }
+  .field input::placeholder, .field textarea::placeholder { color: rgba(255,255,255,.38); }
+  .field input:hover, .field textarea:hover { border-color: rgba(255,255,255,.38); }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--green); background: rgba(2, 30, 100, .55);
+    box-shadow: 0 0 0 4px rgba(17, 226, 129, .22);
+  }
+  .field-check {
+    display: flex; align-items: center; gap: 12px; cursor: pointer; user-select: none;
+    padding: 14px 16px; border-radius: 14px; background: var(--field-bg); border: 1px solid rgba(255,255,255,.22);
+  }
+  .field-check input { width: 20px; height: 20px; accent-color: var(--green); }
+  .field-check span { font: 700 14px/1 'Inter', sans-serif; color: #fff; text-transform: none; letter-spacing: 0; }
+
+  /* ---------- GOMBOK ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    height: 48px; padding: 0 26px; border: 0; border-radius: 999px; cursor: pointer; text-decoration: none;
+    font: 800 13px/1 'Inter', sans-serif; letter-spacing: .05em; text-transform: uppercase;
+    transition: filter .2s ease, transform .15s ease, box-shadow .2s ease, background .2s ease;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-primary {
+    width: 100%; color: #04321c; background: var(--grad-green);
+    box-shadow: inset 0 3px 5px rgba(255,255,255,.6), 0 12px 24px -10px rgba(0, 60, 40, .7), 0 0 16px rgba(17,226,129,.35);
+  }
+  .btn-primary:hover { filter: brightness(1.07); transform: translateY(-1px); }
+  .btn-ghost {
+    color: #fff; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.28);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.3);
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,.2); }
+  .btn-danger {
+    color: var(--danger); background: rgba(255, 70, 70, .14); border: 1px solid rgba(255, 110, 110, .45);
+  }
+  .btn-danger:hover { background: rgba(255, 70, 70, .26); }
+  .btn-sm { height: 38px; padding: 0 18px; font-size: 11.5px; }
+
+  .login-error {
+    margin: -8px 0 18px; padding: 11px 14px; border-radius: 12px; text-align: left;
+    background: rgba(255, 70, 70, .16); border: 1px solid rgba(255, 110, 110, .5);
+    color: #ffc2c2; font: 700 13px/1.4 'Inter', sans-serif;
+  }
+
+  /* ---------- ADMIN FELÜLET ---------- */
+  .admin-screen { min-height: 100vh; }
+  .admin-bar {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 68px; padding: 0 28px;
+    background: rgba(3, 32, 100, .55);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3);
+    border-bottom: 1px solid rgba(255,255,255,.18);
+    box-shadow: 0 10px 30px -18px rgba(0, 20, 80, .8);
+  }
+  .admin-logo { display: flex; align-items: center; gap: 12px; font: 800 20px/1 'Outfit', 'Inter', sans-serif; letter-spacing: .02em; text-transform: uppercase; }
+  .admin-logo .brand-logo { height: 36px; }
+  .admin-logo .chip {
+    padding: 5px 10px; border-radius: 999px; font: 800 10.5px/1 'Inter', sans-serif; letter-spacing: .12em;
+    color: #04321c; background: var(--green); box-shadow: 0 0 14px rgba(17,226,129,.45);
+  }
+  .admin-main { max-width: 1040px; margin: 0 auto; padding: 34px 24px 90px; }
+
+  .admin-tabs {
+    display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 5px; margin-bottom: 28px; border-radius: 999px;
+    background: var(--glass); border: 1px solid var(--glass-line);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.3), 0 14px 28px -18px rgba(0,20,80,.8);
+  }
+  .admin-tab {
+    height: 42px; padding: 0 24px; border: 0; border-radius: 999px; cursor: pointer;
+    background: transparent; color: rgba(255,255,255,.78);
+    font: 800 12px/1 'Inter', sans-serif; letter-spacing: .08em; text-transform: uppercase;
+    transition: background .25s ease, color .25s ease, box-shadow .25s ease;
+  }
+  .admin-tab:hover { color: #fff; background: rgba(255,255,255,.1); }
+  .admin-tab.is-active {
+    background: var(--grad-green); color: #04321c;
+    box-shadow: inset 0 2px 4px rgba(255,255,255,.55), 0 8px 18px -8px rgba(0,60,40,.7);
+  }
+  .admin-tab-panel { animation: rise .45s cubic-bezier(.2,.7,.2,1) both; }
+
+  .admin-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; flex-wrap: wrap; }
+  .admin-head h1 { margin: 0; font: 800 34px/1.05 'Outfit', 'Inter', sans-serif; letter-spacing: -.02em; text-transform: uppercase; text-shadow: 0 4px 10px rgba(0, 28, 110, .45); }
+  .admin-status {
+    display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
+    background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22);
+    font: 700 12px/1 'Inter', sans-serif; color: rgba(255,255,255,.8);
+  }
+  .admin-status::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.55); }
+  .admin-status:empty { display: none; }
+  .admin-status.is-ok { color: #b6ffd9; }
+  .admin-status.is-ok::before { background: var(--green); box-shadow: 0 0 10px var(--green); }
+  .admin-status.is-error { color: #ffc2c2; }
+  .admin-status.is-error::before { background: #ff6b6b; box-shadow: 0 0 10px #ff6b6b; }
+
+  /* ---------- statisztika-kártyák ---------- */
+  .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 24px; }
+  .stat {
+    position: relative; overflow: hidden; padding: 18px 20px 16px; border-radius: var(--r-md);
+    background: var(--glass); border: 1px solid var(--glass-line); box-shadow: var(--shadow-card);
+  }
+  .stat b { display: block; font: 800 38px/1 'Outfit', 'Inter', sans-serif; letter-spacing: -.02em; }
+  .stat span { display: block; margin-top: 8px; font: 800 11px/1 'Inter', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.7); }
+  .stat.is-green b { color: var(--green); text-shadow: 0 0 18px rgba(17,226,129,.45); }
+
+  /* ---------- importálás ---------- */
+  .import-box {
+    display: flex; align-items: center; justify-content: space-between; gap: 18px;
+    background: linear-gradient(90deg, rgba(17,226,129,.2), rgba(17,226,129,.07));
+    border: 1px solid rgba(17,226,129,.5); border-radius: var(--r-md); padding: 16px 20px; margin-bottom: 24px;
+    box-shadow: 0 16px 34px -22px rgba(0, 60, 40, .8);
+  }
+  .import-info { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .import-ico { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--green); color: #04321c; box-shadow: 0 0 16px rgba(17,226,129,.45); }
+  .import-ico svg { width: 20px; height: 20px; }
+  .import-title { margin: 0 0 3px; font: 800 14px/1.3 'Inter', sans-serif; text-transform: uppercase; letter-spacing: .03em; }
+  .import-desc { margin: 0; font: 500 12.5px/1.45 'Inter', sans-serif; color: rgba(255,255,255,.72); }
+  @media (max-width: 600px) { .import-box { flex-direction: column; align-items: flex-start; } }
+
+  /* ---------- űrlap-panel ---------- */
+  .post-form {
+    background: var(--glass); border: 1px solid var(--glass-line);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    border-radius: var(--r-lg); padding: 28px 28px 26px; margin-bottom: 32px;
+    box-shadow: var(--shadow-card);
+  }
+  .post-form h2 {
+    display: flex; align-items: center; gap: 12px; margin: 0 0 22px;
+    font: 800 20px/1 'Outfit', 'Inter', sans-serif; text-transform: uppercase; letter-spacing: .01em;
+  }
+  .post-form h2::before { content: ''; width: 6px; height: 22px; border-radius: 3px; background: var(--green); box-shadow: 0 0 12px rgba(17,226,129,.6); }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 20px; }
+  .form-grid .field-full { grid-column: 1 / -1; }
+  @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } .post-form { padding: 22px 18px; } }
+  .thumb-preview {
+    width: 100%; aspect-ratio: 16/9; max-height: 260px; border-radius: 14px; overflow: hidden;
+    background: var(--field-bg); border: 1.5px dashed rgba(255,255,255,.3);
+    display: flex; align-items: center; justify-content: center; margin-top: 4px;
+  }
+  .thumb-preview:has(img) { border-style: solid; border-color: rgba(255,255,255,.3); }
+  .thumb-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb-preview span { font: 700 12px/1 'Inter', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: rgba(255,255,255,.45); }
+  .form-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 22px; flex-wrap: wrap; }
+
+  /* ---------- bejegyzés-lista ---------- */
+  .post-list { display: flex; flex-direction: column; gap: 12px; }
+  .post-row {
+    display: flex; align-items: center; gap: 18px;
+    background: var(--glass); border: 1px solid var(--glass-line);
+    border-radius: var(--r-md); padding: 12px 16px 12px 12px;
+    box-shadow: 0 16px 30px -22px rgba(0, 20, 80, .9), inset 0 1px 1px rgba(255,255,255,.25);
+    transition: transform .25s ease, border-color .25s ease, background .25s ease;
+  }
+  .post-row:hover { transform: translateY(-2px); border-color: rgba(255,255,255,.45); background: linear-gradient(180deg, rgba(255,255,255,.2), rgba(255,255,255,.1)); }
+  .post-row-thumb {
+    flex: none; width: 104px; height: 68px; border-radius: 12px; overflow: hidden;
+    background: var(--field-bg); border: 1px solid rgba(255,255,255,.2);
+  }
+  .post-row-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .post-row-body { flex: 1; min-width: 0; }
+  .post-row-meta { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; flex-wrap: wrap; }
+  .post-cat {
+    padding: 4px 9px; border-radius: 999px; background: rgba(17,226,129,.18); border: 1px solid rgba(17,226,129,.45);
+    font: 800 10px/1 'Inter', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #8dffc8;
+  }
+  .post-date { font: 700 12px/1 'Inter', sans-serif; color: rgba(255,255,255,.6); }
+  .post-hero-badge {
+    font: 800 10px/1 'Inter', sans-serif; letter-spacing: .08em; text-transform: uppercase;
+    color: #04321c; background: var(--green); padding: 5px 10px; border-radius: 999px;
+    box-shadow: 0 0 14px rgba(17,226,129,.5);
+  }
+  .post-row-title {
+    margin: 0; font: 700 17px/1.3 'Outfit', 'Inter', sans-serif; color: #fff;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .post-row-actions { flex: none; display: flex; gap: 8px; }
+  @media (max-width: 760px) {
+    .post-row { flex-wrap: wrap; }
+    .post-row-body { flex-basis: calc(100% - 130px); }
+    .post-row-actions { width: 100%; justify-content: flex-end; }
+  }
+  .post-empty {
+    padding: 44px 20px; text-align: center; border-radius: var(--r-md);
+    border: 1.5px dashed rgba(255,255,255,.3); color: rgba(255,255,255,.65);
+    font: 700 13px/1.5 'Inter', sans-serif; text-transform: uppercase; letter-spacing: .05em;
+  }
+
+  /* ---------- műsorrend szerkesztő ---------- */
+  .sched-intro {
+    margin: 0 0 22px; padding: 16px 20px; border-radius: var(--r-md);
+    background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2);
+    font: 500 13.5px/1.6 'Inter', sans-serif; color: rgba(255,255,255,.82);
+  }
+  .sched-row {
+    position: relative; margin-bottom: 14px; padding: 18px 18px 14px 22px; overflow: hidden;
+    background: rgba(2, 30, 100, .3); border: 1px solid rgba(255,255,255,.2); border-radius: var(--r-md);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.18);
+  }
+  .sched-row::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--grad-green); }
+  .sched-row-grid { display: grid; grid-template-columns: 138px 138px 1fr 1fr 96px 1fr; gap: 4px 14px; }
+  .sched-row-grid .field-full { grid-column: 1 / -1; }
+  .sched-row-grid .field { margin-bottom: 10px; }
+  .sched-row-grid .field span { font-size: 10px; }
+  .sched-row-grid .field input { height: 44px; font-size: 14px; padding: 0 12px; border-radius: 12px; }
+  .sched-row-grid .field textarea { height: auto; min-height: 66px; padding: 10px 14px; font-size: 14px; border-radius: 12px; }
+  .sched-row-actions { display: flex; justify-content: flex-end; margin-top: 2px; }
+  @media (max-width: 900px) { .sched-row-grid { grid-template-columns: 1fr 1fr; } }
+  .sched-override-meta { display: inline-block; font: 700 12.5px/1.4 'Inter', sans-serif; color: rgba(255,255,255,.75); }
+  .sched-override-meta:empty { display: none; }
+  .sched-hint { margin: 14px 0 0; font: 500 12.5px/1.55 'Inter', sans-serif; color: rgba(255,255,255,.6); }
+
+  /* ---------- élő előnézet (a nyilvános musorrend.html sorainak mintája) ---------- */
+  .sched-edit-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+  .sched-preview-col { position: sticky; top: 88px; }
+  @media (max-width: 980px) {
+    .sched-edit-layout { grid-template-columns: 1fr; }
+    .sched-preview-col { position: static; }
+  }
+  .sched-preview {
+    border-radius: var(--r-md); border: 1px solid rgba(255,255,255,.22);
+    background: rgba(2,30,100,.3); padding: 16px;
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.22);
+  }
+  .sched-preview-title { margin: 0 0 12px; font: 800 11px/1.3 'Inter', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.62); }
+  .sched-prev-rows { display: flex; flex-direction: column; gap: 10px; }
+  .sched-prev-row {
+    position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    min-height: 62px; padding: 11px 13px; border-radius: 14px; color: #fff;
+    background: linear-gradient(120deg, #0260F0 55%, #11E281 145%);
+    box-shadow: 0 10px 22px -14px rgba(2,64,200,.85);
+    outline: 2px solid transparent; outline-offset: -2px;
+    transition: outline-color .15s ease, filter .15s ease;
+  }
+  .sched-prev-row.is-live { background: linear-gradient(135deg, #0c7a33 0%, #1fae55 55%, #11e281 100%); box-shadow: 0 10px 22px -14px rgba(12,122,51,.85); }
+  .sched-prev-row.is-active { outline-color: #fff; filter: brightness(1.08); }
+  .sched-prev-row.is-partial { opacity: .55; }
+  .sched-prev-pill {
+    flex: none; background: rgba(4,40,110,.6); padding: .55rem 1rem; border-radius: 100rem;
+    font: 800 11.5px/1 'Inter', sans-serif; white-space: nowrap;
+    text-shadow: 0 1px 2px rgba(0,0,0,.25);
+  }
+  .sched-prev-row.is-live .sched-prev-pill { background: rgba(4,60,20,.55); }
+  .sched-prev-name {
+    min-width: 0; font: 900 14.5px/1.15 'Inter', sans-serif; text-transform: uppercase;
+    text-align: right; overflow-wrap: anywhere; text-shadow: 0 1px 3px rgba(0,0,0,.25);
+  }
+  .sched-prev-empty {
+    text-align: center; padding: 24px 12px; border: 1.5px dashed rgba(255,255,255,.3);
+    border-radius: 12px; color: rgba(255,255,255,.6);
+    font: 700 11.5px/1.5 'Inter', sans-serif; letter-spacing: .05em; text-transform: uppercase;
+  }
+  .sched-prev-diff { margin: 12px 0 0; padding: 9px 12px; border-radius: 12px; background: rgba(17,226,129,.12); border: 1px solid rgba(17,226,129,.45); font: 600 12px/1.45 'Inter', sans-serif; color: #d6ffe8; }
+  .sched-prev-diff.is-same { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.25); color: rgba(255,255,255,.75); }
+  .sched-prev-diff:empty { display: none; }
+  .sched-kind {
+    display: inline-block; margin-left: 8px; padding: 3px 9px; border-radius: 999px;
+    font: 800 10px/1.3 'Inter', sans-serif; letter-spacing: .06em; text-transform: uppercase;
+    background: rgba(2,30,100,.55); border: 1px solid rgba(255,255,255,.28); color: #cfe3ff;
+    vertical-align: middle;
+  }
+  .sched-kind.is-period { background: rgba(17,226,129,.16); border-color: rgba(17,226,129,.55); color: #b6ffd9; }
+
+  @media (max-width: 560px) {
+    .admin-bar { padding: 0 16px; }
+    .admin-main { padding: 24px 14px 80px; }
+    .admin-head h1 { font-size: 27px; }
+    .admin-tab { padding: 0 16px; }
+    .login-card { padding: 32px 22px 28px; }
+  }
+  /* ---------- értesítés (sikeres belépés) ---------- */
+  .toast {
+    position: fixed; z-index: 100; top: 22px; left: 50%;
+    display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 32px);
+    padding: 12px 22px 12px 14px; border-radius: 999px;
+    background: rgba(3, 40, 40, .78); border: 1px solid rgba(17,226,129,.65);
+    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+    box-shadow: 0 18px 40px -16px rgba(0, 40, 30, .9), 0 0 26px rgba(17,226,129,.35), inset 0 1px 1px rgba(255,255,255,.25);
+    font: 800 14px/1.2 'Inter', sans-serif; color: #fff;
+    opacity: 0; visibility: hidden; transform: translate(-50%, -24px);
+    transition: opacity .35s ease, transform .45s cubic-bezier(.2,.9,.3,1.2), visibility 0s linear .45s;
+  }
+  .toast.is-show { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
+  .toast-ico { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--green); color: #04321c; box-shadow: 0 0 14px rgba(17,226,129,.6); }
+  .toast-ico svg { width: 16px; height: 16px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ============ BEJELENTKEZÉS ============ -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <img class="brand-logo lg" src="img/01/logos.png" alt="SLAM">
+      <h1 class="sr-only">Admin belépés</h1>
+      <div class="login-error" id="loginError" hidden></div>
+      <form id="loginForm" autocomplete="off">
+        <label class="field">
+          <span>Felhasználónév</span>
+          <input type="text" id="loginUser" autocomplete="username" required>
+        </label>
+        <label class="field">
+          <span>Jelszó</span>
+          <input type="password" id="loginPass" autocomplete="current-password" required>
+        </label>
+        <button type="submit" class="btn btn-primary">Belépés</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ ADMIN FELÜLET ============ -->
+  <div class="admin-screen" id="adminScreen" hidden>
+    <div class="admin-bar">
+      <div class="admin-logo"><img class="brand-logo" src="img/01/logos.png" alt="">SLAM <span class="chip">ADMIN</span></div>
+      <button type="button" class="btn btn-ghost btn-sm" id="logoutBtn">Kijelentkezés</button>
+    </div>
+
+    <div class="admin-main">
+      <div class="admin-tabs">
+        <button type="button" class="admin-tab is-active" data-tab="posts">Bejegyzések</button>
+        <button type="button" class="admin-tab" data-tab="musorok">Műsorok</button>
+        <button type="button" class="admin-tab" data-tab="musorvezetok">Műsorvezetők</button>
+        <button type="button" class="admin-tab" data-tab="allomasok">Állomások</button>
+        <button type="button" class="admin-tab" data-tab="karrier">Karrier</button>
+        <button type="button" class="admin-tab" data-tab="schedule">Műsorrend</button>
+        <button type="button" class="admin-tab" data-tab="actions">Akciók</button>
+      </div>
+
+      <div class="admin-tab-panel" id="tabPosts">
+      <div class="admin-head">
+        <h1>Bejegyzések</h1>
+        <span class="admin-status" id="statusText">Betöltés…</span>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat"><b data-stat="posts">0</b><span>Bejegyzés</span></div>
+        <div class="stat is-green"><b data-stat="hero">0</b><span>Kiemelt / hero</span></div>
+      </div>
+
+      <div class="import-box" id="importBox">
+        <div class="import-info">
+          <span class="import-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></span>
+          <div>
+            <p class="import-title">Meglévő cikkek importálása</p>
+            <p class="import-desc">A jelenlegi index.html 6 cikke (TRENDING rács + hero-csúszka) — csak egyszer kell megnyomni.</p>
+          </div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="importBtn">Importálás</button>
+      </div>
+
+      <!-- form: új / szerkesztés -->
+      <form class="post-form" id="postForm">
+        <h2 id="formTitle">Új bejegyzés</h2>
+        <input type="hidden" id="postId">
+        <div class="form-grid">
+          <label class="field field-full">
+            <span>Cím</span>
+            <input type="text" id="postCim" placeholder="pl. Lost Frequencies és a The Chainsmokers is alkotott neked egy újabb zenét" required>
+          </label>
+
+          <label class="field">
+            <span>Kategória</span>
+            <input type="text" id="postKategoria" placeholder="pl. Music" required>
+          </label>
+          <label class="field">
+            <span>Dátum</span>
+            <input type="date" id="postDatum" required>
+          </label>
+
+          <label class="field field-full">
+            <span>Rövid leírás</span>
+            <textarea id="postLeiras" placeholder="1–2 mondat, ami a kártyán / a cikk elején jelenik meg"></textarea>
+          </label>
+
+          <label class="field field-full">
+            <span>Kép URL</span>
+            <input type="url" id="postKep" placeholder="https://…" required>
+            <div class="thumb-preview" id="thumbPreview"><span>Nincs kép</span></div>
+          </label>
+
+          <label class="field field-full">
+            <span>Cikk tartalma (a bejegyzés saját oldalán jelenik meg)</span>
+            <textarea id="postTartalom" rows="8" placeholder="Írd meg szabadon a cikk szövegét — akár egyszerű bekezdésekkel (pl. &lt;p&gt;Szöveg…&lt;/p&gt;), akár beágyazott HTML elemekkel (kép, Spotify/YouTube iframe, stb.). Ha üresen hagyod, a fenti rövid leírás jelenik meg helyette."></textarea>
+          </label>
+
+          <label class="field field-full">
+            <span>Egyedi link (opcionális)</span>
+            <input type="url" id="postLink" placeholder="Hagyd üresen — így saját cikkoldalt kap: blogs/az-cim-szloge.html (a blog-generalo.js készíti el)">
+          </label>
+
+          <label class="field-check field-full">
+            <input type="checkbox" id="postKiemelt">
+            <span>Kiemelt / hero bejegyzés</span>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" id="cancelEditBtn" hidden>Mégse</button>
+          <button type="submit" class="btn btn-primary" id="saveBtn" style="width:auto; padding:0 28px;">Mentés</button>
+        </div>
+      </form>
+
+      <!-- lista -->
+      <div class="post-list" id="postList"></div>
+      <p class="post-empty" id="postEmpty" hidden>Még nincs egy bejegyzés sem.</p>
+      </div>
+
+      <div class="admin-tab-panel" id="tabActions" hidden>
+        <div class="admin-head">
+          <h1>Akciók</h1>
+          <span class="admin-status" id="actStatusText"></span>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat is-green"><b data-stat="actions">0</b><span>Akció</span></div>
+        </div>
+        <p class="sched-intro">
+          A kezdőlap AKCIÓINK részében a <b>kiemelt</b> akció (ha nincs kiemelt, a legfrissebb) jelenik meg
+          nagy bannerként, az összes többi alatta, kártyákban (dátum szerint, a legújabb elöl).
+          Ha az összes akciót törlöd, az AKCIÓINK szekció eltűnik a kezdőlapról.
+          Minden akció (ha a Link üres) saját oldalt kap: <b>blogs/actions/az-akcio-cime.html</b> —
+          ezt a <b>node blog-figyelo.js</b> (a háttérben futó figyelő) készíti el mentéskor, automatikusan.
+        </p>
+
+        <div class="import-box" id="actImportBox">
+          <div class="import-info">
+            <span class="import-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></span>
+            <div>
+              <p class="import-title">Meglévő akció importálása</p>
+              <p class="import-desc">A jelenlegi kezdőlapon kézzel beírt akció („Hallgasd nyáron is…”) — csak egyszer kell megnyomni. Saját, generált oldalt kap (a leírását utána szerkesztheted).</p>
+            </div>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="actImportBtn">Importálás</button>
+        </div>
+
+        <form class="post-form" id="actForm">
+          <h2 id="actFormTitle">Új akció</h2>
+          <input type="hidden" id="actId">
+          <div class="form-grid">
+            <label class="field field-full">
+              <span>Cím</span>
+              <input type="text" id="actCim" placeholder="pl. Hallgasd nyáron is a legnagyobb kedvenceket!" required>
+            </label>
+
+            <label class="field">
+              <span>Dátum</span>
+              <input type="date" id="actDatum">
+            </label>
+            <label class="field">
+              <span>Gomb felirata (opcionális)</span>
+              <input type="text" id="actGomb" placeholder="alapból: További információk">
+            </label>
+
+            <label class="field field-full">
+              <span>Rövid leírás</span>
+              <textarea id="actLeiras" placeholder="1–2 mondat, ami a nagy bannerben jelenik meg"></textarea>
+            </label>
+
+            <label class="field field-full">
+              <span>Kép URL</span>
+              <input type="text" id="actKep" placeholder="https://… vagy img/valami.png">
+              <div class="thumb-preview" id="actThumb"><span>Nincs kép</span></div>
+            </label>
+
+            <label class="field field-full">
+              <span>Akció leírása (az akció saját oldalán jelenik meg)</span>
+              <textarea id="actTartalom" rows="8" placeholder="Írd meg szabadon az akció részleteit — akár egyszerű bekezdésekkel (pl. &lt;p&gt;Szöveg…&lt;/p&gt;), akár beágyazott HTML elemekkel (kép, iframe, stb.). Ha üresen hagyod, a fenti rövid leírás jelenik meg helyette."></textarea>
+            </label>
+
+            <label class="field field-full">
+              <span>Egyedi link (opcionális)</span>
+              <input type="text" id="actLink" placeholder="Hagyd üresen — így saját oldalt kap: blogs/actions/az-akcio-cime.html (a blog-generalo.js készíti el)">
+            </label>
+
+            <label class="field-check field-full">
+              <input type="checkbox" id="actKiemelt">
+              <span>Kiemelt — ez jelenjen meg a nagy bannerben</span>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-ghost" id="actCancelBtn" hidden>Mégse</button>
+            <button type="submit" class="btn btn-primary" style="width:auto; padding:0 28px;">Mentés</button>
+          </div>
+        </form>
+
+        <div class="post-list" id="actList"></div>
+        <p class="post-empty" id="actEmpty" hidden>Még nincs egy akció sem.</p>
+      </div>
+
+      <div class="admin-tab-panel" id="tabSchedule" hidden>
+        <div class="admin-head">
+          <h1>Műsorrend</h1>
+          <span class="admin-status" id="schedStatusText"></span>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat is-green"><b data-stat="days">0</b><span>Egyedi nap rögzítve</span></div>
+          <div class="stat is-green"><b data-stat="periods">0</b><span>Időszak rögzítve</span></div>
+        </div>
+        <p class="sched-intro">
+          A schedule-data.js fájlban lévő heti sablon (hétfő–vasárnap, ismétlődő) marad az
+          alapértelmezett minden napra. Itt KONKRÉT NAPTÁRI NAPRA vagy IDŐSZakra (kezdő és
+          záró dátummal — pl. ünnepi, nyári vagy vendégműsoros időszak) vihetsz fel ettől
+          eltérő műsorrendet. Az egyedi nap felülírja a heti sablont, az időszak minden
+          napján érvényes; ahol mindkettő van, ott a konkrét nap a nyertes.
+        </p>
+
+        <form class="post-form" id="schedForm" onsubmit="return false;">
+          <h2>Nap / időszak szerkesztése</h2>
+          <div class="sched-edit-layout">
+            <div class="sched-edit-col">
+              <div class="form-grid">
+                <label class="field">
+                  <span>Kezdő dátum</span>
+                  <input type="date" id="schedDate">
+                </label>
+                <label class="field">
+                  <span>Záró dátum (opcionális — időszak)</span>
+                  <input type="date" id="schedDateEnd">
+                </label>
+                <div class="field-full" style="display:flex; align-items:center; padding-bottom:2px; min-height:20px;">
+                  <span class="sched-override-meta" id="schedDateMeta"></span>
+                </div>
+              </div>
+
+              <div id="schedRowsWrap" style="margin-top:16px;"></div>
+
+              <div class="form-actions" style="justify-content:flex-start;">
+                <button type="button" class="btn btn-ghost btn-sm" id="schedAddRow">+ Új sáv</button>
+              </div>
+            </div>
+
+            <!-- élő előnézet: a nyilvános műsorrend oldal sorainak mintájára,
+                 mentés NÉLKÜL frissül, mihelyt változik egy sáv -->
+            <aside class="sched-preview-col">
+              <div class="sched-preview">
+                <p class="sched-preview-title" id="schedPrevTitle">Előnézet</p>
+                <div class="sched-prev-rows" id="schedPrevRows"></div>
+                <p class="sched-prev-diff" id="schedPrevDiff"></p>
+              </div>
+            </aside>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-ghost" id="schedResetBtn">Alapértelmezettre állítás</button>
+            <button type="button" class="btn btn-primary" id="schedSaveBtn" style="width:auto; padding:0 28px;">Mentés</button>
+          </div>
+          <p class="sched-hint" id="schedSaveHint">Üres záró dátum = csak a kezdő napra ment. Ha megadod a záró dátumot is, az egész időszakra (minden napjára) létrejön ugyanaz a műsorrend.</p>
+        </form>
+
+        <div class="post-form">
+          <h2>Rögzített egyedi napok és időszakok</h2>
+          <div class="post-list" id="schedOverrideList"></div>
+          <p class="post-empty" id="schedOverrideEmpty" hidden>Még nincs egyedi nap vagy időszak rögzítve — minden nap a heti sablon szerint megy.</p>
+        </div>
+
+        <!-- ESEMÉNY-időszak: az adott dátumtartományra a kijelölt esemény
+             (SLAM DANCE 1000, HOUSE TOP 1000 …) ARculata váltja az egész
+             oldalt: a nappali sávokat az esemény blokkjai váltják fel, a
+             hero/mini-lejátszó/műsor-kártyák az esemény logóját és színeit
+             kapják. Az esemény TARTALMA a schedule-data.js SLAM_EVENTS
+             listájában van; itt csak a dátumtartomány választható ki. -->
+        <div class="post-form" id="eventForm">
+          <h2>Esemény (arculat-váltás)</h2>
+          <p class="sched-intro" style="margin-top:0;">
+            Egy-egy nagyobb esemény (pl. SLAM DANCE 1000) idejére az oldal minden eleme
+            automatikusan átvált az esemény arculatára: a nappali műsorsávok helyére az
+            esemény blokkjai kerülnek, a hero-kártya, a mini lejátszó és a műsor-kártyák pedig
+            az esemény logóját és színeit kapják. Itt az IDŐSZAKOT (dátumtartományt) ÉS az
+            esemény SÁVAIT adod meg — kezdés, vég, név és akár műsorvezető is, ugyanúgy,
+            mint a rendes műsorrendnél. A sávok eleve bejönnek az esemény alapbeállításából,
+            azokat aztán szerkesztheted.
+          </p>
+          <div class="form-grid">
+            <label class="field">
+              <span>Esemény</span>
+              <select id="evSelect"></select>
+            </label>
+            <label class="field">
+              <span>Kezdő dátum</span>
+              <input type="date" id="evFrom">
+            </label>
+            <label class="field">
+              <span>Záró dátum</span>
+              <input type="date" id="evTo">
+            </label>
+          </div>
+
+          <div style="margin-top:14px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px;">
+              <strong style="font-size:.92rem;">Esemény sávjai (kezdés – vég, név, műsorvezető)</strong>
+              <button type="button" class="btn btn-ghost btn-sm" id="evAddRow" style="width:auto;">+ Új sáv</button>
+            </div>
+            <p class="sched-hint" style="margin:0 0 10px;">Ugyanúgy működik, mint a rendes műsorrend szerkesztője: minden sáv kezdete és vége határozza meg, hogy az esemény napjain mikor melyik blokk szól. A „Műsor neve” alapból az esemény neve; a Műsorvezető (DJ) opcionális — ha megadod, a műsorrend-sorokon és a műsor-kártyákon is megjelenik.</p>
+            <div id="evRowsWrap"></div>
+          </div>
+          <div class="form-actions" style="justify-content:flex-start;">
+            <button type="button" class="btn btn-primary" id="evSaveBtn" style="width:auto; padding:0 28px;">Esemény mentése</button>
+          </div>
+          <p class="sched-hint" id="evHint">Ugyanazt az eseményt több időszakra is beállíthatod (pl. nyári + őszi hétvége).</p>
+        </div>
+
+        <div class="post-form">
+          <h2>Rögzített esemény-időszakok</h2>
+          <div class="post-list" id="evList"></div>
+          <p class="post-empty" id="evEmpty" hidden>Még nincs esemény-időszak rögzítve.</p>
+        </div>
+      </div>
+
+      <div class="admin-tab-panel" id="tabMusorok" hidden>
+        <div class="admin-head">
+          <h1>Műsorok</h1>
+          <span class="admin-status" id="musorokStatusText"></span>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat is-green"><b data-stat="musorok">0</b><span>Műsor a katalógusban</span></div>
+        </div>
+
+        <p class="sched-intro">A MŰSOROK kártyák listája (index, musorok.html, műsor-reszlet). Importáld a meglévő műsorokat, utána szerkesztheted őket. Az adásidőket a MŰSORREND fül kezeli; az esemény-műsorok (pl. SLAM DANCE 1000) mindig a műsorrendből jelennek meg.</p>
+
+        <div class="import-box" id="musorokImportBox">
+          <div class="import-info">
+            <span class="import-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>
+            <div>
+              <p class="import-title">Meglévő műsorok importálása</p>
+              <p class="import-desc">Átmásolja a heti műsorrend összes egyedi műsorát a listába — csak a hiányzókat adja hozzá, többször is futtatható.</p>
+            </div>
+          </div>
+          <button type="button" class="btn btn-ghost" id="musorokImportBtn">Importálás</button>
+        </div>
+
+        <form class="post-form" id="musorokForm">
+          <h2 id="musorokFormTitle">Új műsor</h2>
+          <input type="hidden" id="musorokId">
+          <div class="form-grid">
+            <div class="field"><label for="musorokName">Műsor neve *</label><input type="text" id="musorokName" required placeholder="Pl. Morning Dance"></div>
+            <div class="field"><label for="musorokDj">Műsorvezető / DJ</label><input type="text" id="musorokDj" placeholder="Pl. Kalla Dzsínó"></div>
+            <div class="field"><label for="musorokGenre">Műfaj</label><input type="text" id="musorokGenre" placeholder="Pl. Dance"></div>
+            <div class="field"><label for="musorokPhoto">Kép URL</label><input type="text" id="musorokPhoto" placeholder="/img/... vagy https://..."></div>
+            <div class="field field-full"><label for="musorokDesc">Leírás</label><textarea id="musorokDesc" rows="4" placeholder="Mit hallható ebben a műsorban..."></textarea></div>
+            <div class="field field-full"><label for="musorokUrl">Egyedi link (URL)</label><input type="text" id="musorokUrl" placeholder="üres = a műsor-reszlet oldalra visz"></div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-ghost" id="musorokCancelBtn" hidden>Mégse</button>
+            <button type="submit" class="btn btn-primary" style="width:auto; padding:0 28px;">Mentés</button>
+          </div>
+        </form>
+
+        <div class="post-list" id="musorokList"></div>
+        <p class="post-empty" id="musorokEmpty" hidden>Még nincs műsor a katalógusban — importáld a meglévőket, vagy hozz létre újat.</p>
+      </div>
+
+      <div class="admin-tab-panel" id="tabMusorvezetok" hidden>
+        <div class="admin-head">
+          <h1>Műsorvezetők</h1>
+          <span class="admin-status" id="mvStatusText"></span>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat is-green"><b data-stat="musorvezetok">0</b><span>Műsorvezető / DJ</span></div>
+        </div>
+
+        <p class="sched-intro">A MŰSORVEZETŐK kártyák listája (index felső sora, djs.html, dj-reszlet). Szerep: <b>Műsorvezető</b> = az index MŰSORVEZETŐK szekciója + „MŰSORVEZETŐ" badge, <b>DJ</b> = a DJ-k rácsa.</p>
+
+        <div class="import-box" id="mvImportBox">
+          <div class="import-info">
+            <span class="import-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>
+            <div>
+              <p class="import-title">Meglévő műsorvezetők importálása</p>
+              <p class="import-desc">Összegyűjti a neveket és fotókat a sablonból + a műsorrendből — csak a hiányzókat adja hozzá.</p>
+            </div>
+          </div>
+          <button type="button" class="btn btn-ghost" id="mvImportBtn">Importálás</button>
+        </div>
+
+        <form class="post-form" id="mvForm">
+          <h2 id="mvFormTitle">Új műsorvezető</h2>
+          <input type="hidden" id="mvId">
+          <div class="form-grid">
+            <div class="field"><label for="mvName">Név *</label><input type="text" id="mvName" required placeholder="Pl. Kalla Dzsínó"></div>
+            <div class="field"><label for="mvRole">Szerep</label><select id="mvRole"><option value="host">Műsorvezető</option><option value="dj">DJ</option></select></div>
+            <div class="field field-full"><label for="mvPhoto">Fotó URL</label><input type="text" id="mvPhoto" placeholder="/img/... vagy https://..."></div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-ghost" id="mvCancelBtn" hidden>Mégse</button>
+            <button type="submit" class="btn btn-primary" style="width:auto; padding:0 28px;">Mentés</button>
+          </div>
+        </form>
+
+        <div class="post-list" id="mvList"></div>
+        <p class="post-empty" id="mvEmpty" hidden>Még nincs műsorvezető a listában — importáld a meglévőket, vagy hozz létre újat.</p>
+      </div>
+
+      <div class="admin-tab-panel" id="tabAllomasok" hidden>
+        <div class="admin-head">
+          <h1>Állomások</h1>
+          <span class="admin-status" id="stStatusText"></span>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat is-green"><b data-stat="allomasok">0</b><span>Állomás</span></div>
+        </div>
+
+        <p class="sched-intro">Az állomás-kártyák: az ÁLLOMÁSAINK szekció az indexen és a hallgatas.html oldalon. A <b>Lejátszás</b> jelöléssel a kártya azonnal indítja a streameket.</p>
+
+        <div class="import-box" id="stImportBox">
+          <div class="import-info">
+            <span class="import-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>
+            <div>
+              <p class="import-title">Meglévő állomások importálása</p>
+              <p class="import-desc">Átmásolja a két oldal (index + hallgatas) jelenlegi állomáskártyáit a listába.</p>
+            </div>
+          </div>
+          <button type="button" class="btn btn-ghost" id="stImportBtn">Importálás</button>
+        </div>
+
+        <form class="post-form" id="stForm">
+          <h2 id="stFormTitle">Új állomás</h2>
+          <input type="hidden" id="stId">
+          <div class="form-grid">
+            <div class="field"><label for="stName">Név *</label><input type="text" id="stName" required placeholder="Pl. SLAM"></div>
+            <div class="field"><label for="stTag">Címke</label><input type="text" id="stTag" placeholder="Pl. WE. LOVE. MUSIC"></div>
+            <div class="field field-full"><label for="stDesc">Leírás</label><textarea id="stDesc" rows="2" placeholder="Rövid szöveg a kártyán..."></textarea></div>
+            <div class="field"><label for="stPhoto">Kártya fotó (index)</label><input type="text" id="stPhoto" placeholder="/img/... vagy https://..."></div>
+            <div class="field"><label for="stImg">Háttérkép (hallgatas)</label><input type="text" id="stImg" placeholder="/img/... vagy https://..."></div>
+            <div class="field field-full"><label for="stHref">Link (URL)</label><input type="text" id="stHref" placeholder="Pl. hallgatas.html — üresen a hallgatas oldalra visz"></div>
+            <div class="field"><label class="field-check"><input type="checkbox" id="stPlay"> Lejátszás gomb a kártyán (azonnal indítja a streameket)</label></div>
+            <div class="field"><label class="field-check"><input type="checkbox" id="stLive"> Élő jelzés a kártyán</label></div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-ghost" id="stCancelBtn" hidden>Mégse</button>
+            <button type="submit" class="btn btn-primary" style="width:auto; padding:0 28px;">Mentés</button>
+          </div>
+        </form>
+
+        <div class="post-list" id="stList"></div>
+        <p class="post-empty" id="stEmpty" hidden>Még nincs állomás a listában — importáld a meglévőt, vagy hozz létre újat.</p>
+      </div>
+
+      <div class="admin-tab-panel" id="tabKarrier" hidden>
+        <div class="admin-head">
+          <h1>Karrier</h1>
+          <span class="admin-status" id="jobStatusText"></span>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat is-green"><b data-stat="karrier">0</b><span>Nyitott pozíció</span></div>
+        </div>
+
+        <p class="sched-intro">A karrier.html pozíciói és a karrier-reszlet oldalak. A lista mezőkben <b>soronként egy tétel</b> szerepel. A <b>slug</b> a részletoldal URL-je (?nev=…); üresen a névből készül.</p>
+
+        <div class="import-box" id="jobImportBox">
+          <div class="import-info">
+            <span class="import-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>
+            <div>
+              <p class="import-title">Meglévő pozíciók importálása</p>
+              <p class="import-desc">Átmásolja a karrier-adatok.js jelenlegi pozícióit a listába — csak a hiányzókat adja hozzá.</p>
+            </div>
+          </div>
+          <button type="button" class="btn btn-ghost" id="jobImportBtn">Importálás</button>
+        </div>
+
+        <form class="post-form" id="jobForm">
+          <h2 id="jobFormTitle">Új pozíció</h2>
+          <input type="hidden" id="jobId">
+          <div class="form-grid">
+            <div class="field"><label for="jobTitle">Pozíció neve *</label><input type="text" id="jobTitle" required placeholder="Pl. Rádiós műsorszerkesztő"></div>
+            <div class="field"><label for="jobSlug">Slug (URL-név)</label><input type="text" id="jobSlug" placeholder="üresen a névből készül"></div>
+            <div class="field"><label for="jobCat">Kategória *</label><input type="text" id="jobCat" required placeholder="Pl. Műsor / Online / Iroda"></div>
+            <div class="field"><label for="jobType">Munkaidő</label><input type="text" id="jobType" placeholder="Pl. Teljes munkaidő"></div>
+            <div class="field"><label for="jobPlace">Helyszín</label><input type="text" id="jobPlace" placeholder="Pl. Budapest"></div>
+            <div class="field field-full"><label for="jobIntro">Bevezető</label><textarea id="jobIntro" rows="3" placeholder="1-2 mondat a pozícióról..."></textarea></div>
+            <div class="field field-full"><label for="jobDuties">Feladatok (soronként egy)</label><textarea id="jobDuties" rows="4"></textarea></div>
+            <div class="field field-full"><label for="jobRequires">Elvárások (soronként egy)</label><textarea id="jobRequires" rows="4"></textarea></div>
+            <div class="field field-full"><label for="jobOffers">Amit kínálunk (soronként egy)</label><textarea id="jobOffers" rows="4"></textarea></div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-ghost" id="jobCancelBtn" hidden>Mégse</button>
+            <button type="submit" class="btn btn-primary" style="width:auto; padding:0 28px;">Mentés</button>
+          </div>
+        </form>
+
+        <div class="post-list" id="jobList"></div>
+        <p class="post-empty" id="jobEmpty" hidden>Még nincs nyitott pozíció — importáld a meglévőket, vagy hozz létre újat.</p>
+      </div>
+    </div>
+  </div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span class="toast-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+  <span id="toastText">Sikeres bejelentkezés!</span>
+</div>
+
+<!-- a heti alap-sablonhoz (SHOWS, DAYS_FULL) — csak olvasásra használjuk itt,
+  a SLAM_SCHEDULE benne lévő JSONBin-lekérdezését az admin nem használja,
+  mert a lenti admin-script a saját (posts+schedule együtt) betöltését végzi -->
+<script src="slam-adatok.js"></script>
+<script src="schedule-data.js"></script>
+<!-- a Karrier fül importja a karrier-adatok.js KARRIER_JOBS listáját másolja át -->
+<script src="karrier-adatok.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ---------------- BEÁLLÍTÁSOK ----------------
+    FIGYELEM: ez egy statikus, szerver nélküli admin oldal — a jelszó és a
+    Az adatok.php írási titka is a kliens-oldali kódban van, tehát bárki,
+    aki megnézi a forráskódot / a hálózati kéréseket, hozzáférhet. Ez egy
+    személyes admin-eszközhöz elég, de NEM helyettesít egy valódi backendes
+    jogosultság-kezelést. Ne tegyél ide semmi olyat, aminek a kiszivárgása
+    komoly gondot okozna. */
+  var ADMIN_USER = 'slamradiohu_admin';
+  var ADMIN_PASS = 'RadioSLAM2024@';
+  /* A tároló a SAJÁT szervereden van (adatok.php): GET nyilvános
+    olvasás, POST az X-Slam-Secret fejléccel. Ugyanaz a rekord-
+    szerkezet, mint a régi JSONBin-ben volt:
+    { posts: [...], schedule: { overrides: {...} }, actions: [...] } */
+  var ADATOK_URL = window.SLAM_ADATOK_URL || 'adatok.php?f=tarolo';
+  var ADATOK_SECRET = 'slam-7f3c9e21x5';
+  var SESSION_KEY = 'slamAdminSession';
+
+  /* ---------------- ELEMEK ---------------- */
+  var loginScreen = document.getElementById('loginScreen');
+  var adminScreen = document.getElementById('adminScreen');
+  var loginForm = document.getElementById('loginForm');
+  var loginError = document.getElementById('loginError');
+  var logoutBtn = document.getElementById('logoutBtn');
+  var statusText = document.getElementById('statusText');
+
+  var postForm = document.getElementById('postForm');
+  var formTitle = document.getElementById('formTitle');
+  var postIdEl = document.getElementById('postId');
+  var postCim = document.getElementById('postCim');
+  var postKategoria = document.getElementById('postKategoria');
+  var postDatum = document.getElementById('postDatum');
+  var postLeiras = document.getElementById('postLeiras');
+  var postKep = document.getElementById('postKep');
+  var postTartalom = document.getElementById('postTartalom');
+  var postLink = document.getElementById('postLink');
+  var postKiemelt = document.getElementById('postKiemelt');
+  var thumbPreview = document.getElementById('thumbPreview');
+  var cancelEditBtn = document.getElementById('cancelEditBtn');
+
+  var postList = document.getElementById('postList');
+  var postEmpty = document.getElementById('postEmpty');
+
+  var tabButtons = document.querySelectorAll('.admin-tab');
+  var tabPosts = document.getElementById('tabPosts');
+  var tabSchedule = document.getElementById('tabSchedule');
+  var schedStatusText = document.getElementById('schedStatusText');
+
+  var schedDate = document.getElementById('schedDate');
+  var schedDateEnd = document.getElementById('schedDateEnd');
+  var schedPrevTitle = document.getElementById('schedPrevTitle');
+  var schedPrevRows = document.getElementById('schedPrevRows');
+  var schedPrevDiff = document.getElementById('schedPrevDiff');
+  var schedDateMeta = document.getElementById('schedDateMeta');
+  var schedRowsWrap = document.getElementById('schedRowsWrap');
+  var schedAddRow = document.getElementById('schedAddRow');
+  var schedResetBtn = document.getElementById('schedResetBtn');
+  var schedSaveBtn = document.getElementById('schedSaveBtn');
+  var schedOverrideList = document.getElementById('schedOverrideList');
+  var schedOverrideEmpty = document.getElementById('schedOverrideEmpty');
+
+  var posts = [];
+  /* null = a Binben még nincs "actions" kulcs (a kezdőlap ilyenkor a kézzel írt akciót mutatja);
+     tömb = az admin vezérli az AKCIÓINK szekciót */
+  var actions = null;
+
+  var tabActions = document.getElementById('tabActions');
+  var actForm = document.getElementById('actForm');
+  var actFormTitle = document.getElementById('actFormTitle');
+  var actIdEl = document.getElementById('actId');
+  var actCim = document.getElementById('actCim');
+  var actDatum = document.getElementById('actDatum');
+  var actGomb = document.getElementById('actGomb');
+  var actLeiras = document.getElementById('actLeiras');
+  var actKep = document.getElementById('actKep');
+  var actLink = document.getElementById('actLink');
+  var actTartalom = document.getElementById('actTartalom');
+  var actKiemelt = document.getElementById('actKiemelt');
+  var actThumb = document.getElementById('actThumb');
+  var actCancelBtn = document.getElementById('actCancelBtn');
+  var actList = document.getElementById('actList');
+  var actEmpty = document.getElementById('actEmpty');
+  var actStatusText = document.getElementById('actStatusText');
+  var musorokStatusText = document.getElementById('musorokStatusText');
+  var mvStatusText = document.getElementById('mvStatusText');
+  var stStatusText = document.getElementById('stStatusText');
+  var jobStatusText = document.getElementById('jobStatusText');
+  var cruds = []; /* az új CRUD szekciók (műsorok / műsorvezetők / állomások / karrier) */
+  var scheduleOverrides = {}; /* 'ÉÉÉÉ-HH-NN' -> [ {time,end,name,dj,initial,url,photo,desc,genre}, ... ] */
+  var schedulePeriods = [];    /* [ {from:'ÉÉÉÉ-HH-NN', to:'ÉÉÉÉ-HH-NN', rows:[...]}, ... ] — IDŐSZAKOS felülírás */
+  var scheduleEvents = [];     /* [ {id:'dance1000', from:'ÉÉÉÉ-HH-NN', to:'ÉÉÉÉ-HH-NN'}, ... ] — ESEMÉNY-időszakok (arculat-váltás) */
+  var schedEditingPeriod = null; /* az épp szerkesztett időszak eredeti kulcsa {from,to} */
+
+  /* Minden bejegyzésnek saját, önálló cikkoldala van: blogs/<cím-szlög>.html
+    (kivéve, ha a "Link" mezőben egyedi/külső URL van megadva) — lásd articleUrlFor() lent.
+    A fájlokat a blog-generalo.js készíti:  node blog-generalo.js
+    (ÚJ CIKK UTÁN FUTTASD LE, különben a kártya nem találja az oldalt!) */
+  function slugify(str) {
+    var s = String(str == null ? '' : str);
+    if (s.normalize) s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return s.toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 72)
+      .replace(/-+$/, '');
+  }
+  function articleFile(p) {
+    return 'blogs/' + (slugify(p && p.cim) || slugify(p && p.id) || ('cikk-' + (p && p.id || ''))) + '.html';
+  }
+  function articleUrlFor(p) {
+    return (p && p.link) ? p.link : articleFile(p);
+  }
+  /* akciók: blogs/actions/<cím-szlög>.html (ugyanaz a logika, mint a blog-generalo.js-ben) */
+  function actionFile(a) {
+    return 'blogs/actions/' + (slugify(a && a.cim) || slugify(a && a.id) || ('akcio-' + (a && a.id || ''))) + '.html';
+  }
+  function actionUrlFor(a) {
+    return (a && String(a.link || '').trim()) ? String(a.link).trim() : actionFile(a);
+  }
+
+  /* ---------------- MEGLÉVŐ CIKKEK (a jelenlegi index.html-ből) ----------------
+    Az adatok a TRENDING rács és a hero-csúszka (.slam-sl-slide) valódi
+    cím/kép/link/leírás mezőiből származnak — nem kitalált tartalom. A dátumot
+    csak ott tudtam kiolvasni, ahol a fájlnévben szerepelt (pl. -20250822);
+    a többinél üresen hagytam, azokat érdemes utólag pontosítani. */
+  var SEED_POSTS = [
+    {
+      link: 'artikelen/hetifrissmegjelenések-20250822.html',
+      kep: 'img/newmusicupdatexdance-20250822-banner.png',
+      kategoria: 'MUSIC',
+      cim: 'Ezen a héten is hallhatsz friss, ropogós frissességeket!',
+      leiras: 'Ismerd meg a hét legfrissebb megjelenéseit! Kapcsold be a SLAM-et, és hallgasd az új zenéket elsőként.',
+      datum: '2025-08-22',
+      kiemelt: true
+    },
+    {
+      link: 'artikelen/welovemusic-spotify.html',
+      kep: 'img/welovemusic-spotify-header.png',
+      kategoria: 'MUSIC',
+      cim: 'Hallgasd a legjobb SLAM-es kedvenceket a Spotifyon is!',
+      leiras: 'Kövesd a SLAM-es kedvenceket a Spotifyon is, és vidd magaddal a legjobb zenéket bárhová, ahová csak mész.',
+      datum: '',
+      kiemelt: true
+    },
+    {
+      link: 'artikelen/hetikedvencek-20250815.html',
+      kep: 'img/newmusicupdatexdance-20250815-banner.png',
+      kategoria: 'MUSIC',
+      cim: 'Lost Frequencies és a The Chainsmokers is alkotott neked egy újabb zenét ezen a héten!',
+      leiras: 'Lost Frequencies és a The Chainsmokers is új zenével jelentkezett ezen a héten. Nézd meg, mi került a heti kedvencek közé!',
+      datum: '2025-08-15',
+      kiemelt: true
+    },
+    {
+      link: 'artikelen/ujabbkedvencek-20250808.html',
+      kep: 'img/newmusicupdate-20250808-banner.png',
+      kategoria: 'MUSIC',
+      cim: 'Mau P és Armin van Buuren újabb slágerekkel jöttek neked!',
+      leiras: 'Mau P és Armin van Buuren is friss slágerekkel érkezett. Olvasd el, mi az, ami most a legjobban szól!',
+      datum: '2025-08-08',
+      kiemelt: false
+    },
+    {
+      link: 'artikelen/slamsummer101-2025.html',
+      kep: 'img/summer101.png',
+      kategoria: '',
+      cim: 'Ez volt a SLAM SUMMER 101!',
+      leiras: 'Nézz vissza a SLAM SUMMER 101 legjobb pillanataira!',
+      datum: '',
+      kiemelt: false
+    },
+    {
+      link: 'artikelen/nyaronisslam.html',
+      kep: 'img/újabbak a webhez/FEJLÉC-SUMMER.png',
+      kategoria: '',
+      cim: 'Hallgasd nyáron is a legnagyobb kedvenceket!',
+      leiras: 'Nyáron sem áll meg a zene: hallgasd a SLAM-et, és élvezd a legnagyobb kedvenceket!',
+      datum: '',
+      kiemelt: false
+    }
+  ];
+
+  /* ---------------- BEJELENTKEZÉS ---------------- */
+  function showAdmin() {
+    loginScreen.hidden = true;
+    adminScreen.hidden = false;
+    loadAll();
+  }
+  function showLogin() {
+    adminScreen.hidden = true;
+    loginScreen.hidden = false;
+  }
+
+  /* felugró értesítés (a képernyő tetején, pár másodpercig látszik) */
+  var toastEl = document.getElementById('toast');
+  var toastTextEl = document.getElementById('toastText');
+  var toastTimer = null;
+  function showToast(msg) {
+    toastTextEl.textContent = msg;
+    toastEl.classList.add('is-show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('is-show'); }, 3200);
+  }
+
+  if (sessionStorage.getItem(SESSION_KEY) === '1') showAdmin();
+
+  loginForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var u = document.getElementById('loginUser').value.trim();
+    var p = document.getElementById('loginPass').value;
+    if (u === ADMIN_USER && p === ADMIN_PASS) {
+      sessionStorage.setItem(SESSION_KEY, '1');
+      loginError.hidden = true;
+      loginForm.reset();
+      showAdmin();
+      showToast('Sikeres bejelentkezés!');
+    } else {
+      loginError.textContent = 'Hibás felhasználónév vagy jelszó.';
+      loginError.hidden = false;
+    }
+  });
+
+  logoutBtn.addEventListener('click', function () {
+    sessionStorage.removeItem(SESSION_KEY);
+    showLogin();
+  });
+
+  /* ---------------- SAJÁT TÁROLÓ (adatok.php) ----------------
+    Egyetlen JSON-fájlban (adatok/tarolo.json) tároljuk a bejegyzéseket
+    ÉS a műsorrend-felülírásokat ÉS az akciókat is, egy közös rekordban.
+    Ezért MINDIG a teljes rekordot olvassuk be, és MINDIG a teljes (minden
+    részt tartalmazó) rekordot írjuk vissza — így a bejegyzések mentése nem
+    írja felül/törli a műsorrend-felülírásokat, és fordítva sem. */
+  function jsonbinGetRecord() {
+    /* a slam-adatok.js automatikusan a legjobban elérhető forrást választja:
+      Vercel /api/tarolo (Blob) → régi PHP → statikus JSON — a hibaüzenetek
+      (PHP-forrás, HTML válasz, hálózati hiba) innen is megmaradnak */
+    return SLAM_ADATOK.get().catch(function (err) {
+      if (err && /Failed to fetch|NetworkError|load failed/i.test(String(err.message))) {
+        throw new Error('hálózati hiba: egyetlen adatforrás sem érhető el (az oldalt file:// -ről nyitod meg?)');
+      }
+      throw err;
+    });
+  }
+
+  function jsonbinPutRecord(record) {
+    /* a slam-adatok.js a Vercel /api/tarolo végponton ment (a régi PHP-s
+       tároló helyett); a titkos fejlécet ez kezeli */
+    return SLAM_ADATOK.put(record);
+  }
+
+  function currentRecord() {
+    var rec = { posts: posts, schedule: { overrides: scheduleOverrides, periods: schedulePeriods, events: scheduleEvents } };
+    if (actions) rec.actions = actions;
+    cruds.forEach(function (c) { var d = c.data(); if (d) rec[c.key] = d; });
+    return rec;
+  }
+
+  function setStatus(text, kind) {
+    statusText.textContent = text;
+    statusText.className = 'admin-status' + (kind ? ' is-' + kind : '');
+    [schedStatusText, actStatusText, musorokStatusText, mvStatusText, stStatusText, jobStatusText].forEach(function (el) {
+      if (!el) return;
+      el.textContent = text;
+      el.className = 'admin-status' + (kind ? ' is-' + kind : '');
+    });
+  }
+
+  function loadAll() {
+    setStatus('Betöltés…');
+    return jsonbinGetRecord().then(function (record) {
+      posts = Array.isArray(record) ? record : (Array.isArray(record.posts) ? record.posts : []);
+      scheduleOverrides = (record && record.schedule && record.schedule.overrides && typeof record.schedule.overrides === 'object')
+        ? record.schedule.overrides : {};
+      schedulePeriods = (record && record.schedule && Array.isArray(record.schedule.periods))
+        ? record.schedule.periods.filter(function (p) { return p && p.from && p.to && Array.isArray(p.rows); })
+        : [];
+      /* esemény-időszakok (arculat-váltás) — régi rekordban nincs ilyen kulcs */
+      scheduleEvents = (record && record.schedule && Array.isArray(record.schedule.events))
+        ? record.schedule.events.filter(function (e) {
+            return e && typeof e.id === 'string' && typeof e.from === 'string' &&
+              (!e.to || typeof e.to === 'string') &&
+              typeof SLAM_EVENTS !== 'undefined' && SLAM_EVENTS[e.id];
+          })
+        : [];
+      actions = Array.isArray(record && record.actions) ? record.actions : null;
+      renderList();
+      renderSchedOverrideList();
+      renderEventList(); /* az esemény-időszakok a betöltött rekordból jönnek */
+      renderActList();
+      cruds.forEach(function (c) { c.load(record); });
+      setStatus('Betöltve — ' + posts.length + ' bejegyzés', 'ok');
+    }).catch(function (err) {
+      console.error(err);
+      setStatus('Nem sikerült betölteni az adatokat — ' + (err && err.message ? err.message : err), 'error');
+    });
+  }
+
+  /* Mentés után értesíti a helyi blog-figyelo.js-t (node blog-figyelo.js), ami legenerálja
+    a blogs/ és blogs/actions/ oldalakat. Csak helyi gépen (localhost) próbálkozik; ha a
+    figyelő nem fut, csendben marad — a mentés ettől még sikeres. */
+  var GEN_URL = 'http://127.0.0.1:5510/generate';
+  function isLocalHost() { return /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname); }
+  function autoGenerate(msg) {
+    if (!isLocalHost()) return;
+    var ctrl = new AbortController();
+    var t = setTimeout(function () { ctrl.abort(); }, 20000);
+    fetch(GEN_URL, { signal: ctrl.signal }).then(function (r) { return r.json(); }).then(function (r) {
+      clearTimeout(t);
+      if (!r || !r.ok) { setStatus(msg + ' — az oldalak generálása nem sikerült (lásd a figyelő ablakát)', 'error'); return; }
+      var n = r.created.length + r.updated.length;
+      setStatus(msg + ' — oldalak frissítve' + (n ? ' (' + n + ' fájl)' : ' (nem kellett változtatni)'), 'ok');
+      if (r.collisions && r.collisions.length) showToast('Figyelem: névütközés — lásd a figyelő ablakát');
+    }).catch(function () {
+      clearTimeout(t);
+      setStatus(msg + ' — az oldalak nem készültek el: indítsd el a figyelőt (node blog-figyelo.js)', 'ok');
+    });
+  }
+
+  function saveAll(successMsg) {
+    setStatus('Mentés…');
+    return jsonbinPutRecord(currentRecord()).then(function () {
+      var msg = successMsg || ('Mentve — ' + posts.length + ' bejegyzés');
+      setStatus(msg, 'ok');
+      autoGenerate(msg);
+    }).catch(function (err) {
+      console.error(err);
+      setStatus(mentesHibaUzenet(err), 'error');
+      throw err;
+    });
+  }
+
+  /* A mentés csak akkor MENT, ha valódi, írható tároló áll mögötte.
+     Ha az oldalt statikus kiszolgálóról nyitod meg (Five Server / Live Server
+     a 2. porton, vagy fájl://), a POST nem működik: az admin listája ilyenkor
+     mégis megjeleníti az új bejegyzést (az már a memóriában van), ezért az
+     eltérés nagyon hangsúlyos, cselekvésre hívó üzenettel szerepel. */
+  function mentesHibaUzenet(err) {
+    var u = (window.SLAM_ADATOK && SLAM_ADATOK.url) || '';
+    var hiba = err && err.message ? err.message : String(err == null ? 'ismeretlen hiba' : err);
+    var statikus = !u || /\.json($|\?)/.test(u) || /adatok\.php/.test(u);
+    var alap = 'MENTÉS SIKERTELEN — a bejegyzés csak ezen az oldalon látszik, a tárolóba NEM került be';
+    /* a slam-adatok.js a kipróbált címeket sorolja fel — ha a helyi szerver
+       (127.0.0.1:8099) köztük van, az NEM válaszolt */
+    if (/127\.0\.0\.1:8099/.test(hiba)) {
+      return alap + ' — a HELYI SZERVER NEM VÁLASZOL (127.0.0.1:8099). ' +
+        'Indítsd el: node elindit.js — utána töltsd újra az oldalt. Részlet: ' + hiba;
+    }
+    if (!statikus) return alap + ' (' + hiba + ')';
+    return alap + '. Statikus kiszolgálóról nyitottad meg (nincs írási végpont' +
+      (u ? ', az adat innen jön: ' + u : '') + '). Indítsd el a helyi szervert: ' +
+      'node elindit.js — utána nyisd meg: http://127.0.0.1:8099/admin.html. Részlet: ' + hiba;
+  }
+
+  /* ---------------- LISTA MEGJELENÍTÉS ---------------- */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function fmtDate(d) {
+    if (!d) return '';
+    var parts = String(d).split('-');
+    return parts.length === 3 ? parts[2] + '.' + parts[1] + '.' + parts[0] + '.' : d;
+  }
+
+  function renderList() {
+    var sorted = posts.slice().sort(function (a, b) {
+      return String(b.datum || '').localeCompare(String(a.datum || ''));
+    });
+    postList.innerHTML = '';
+    postEmpty.hidden = sorted.length !== 0;
+    sorted.forEach(function (p) {
+      var row = document.createElement('div');
+      row.className = 'post-row';
+      row.innerHTML =
+        '<div class="post-row-thumb">' + (p.kep ? '<img src="' + esc(p.kep) + '" alt="">' : '') + '</div>' +
+        '<div class="post-row-body">' +
+          '<div class="post-row-meta">' +
+            '<span class="post-cat">' + esc(p.kategoria || '') + '</span>' +
+            '<span class="post-date">' + esc(fmtDate(p.datum)) + '</span>' +
+            (p.kiemelt ? '<span class="post-hero-badge">Kiemelt</span>' : '') +
+          '</div>' +
+          '<p class="post-row-title">' + esc(p.cim || '') + '</p>' +
+        '</div>' +
+        '<div class="post-row-actions">' +
+          '<a class="btn btn-ghost btn-sm" href="' + esc(articleUrlFor(p)) + '" target="_blank" rel="noopener">Megnyitás</a>' +
+          '<button type="button" class="btn btn-ghost btn-sm" data-edit="' + esc(p.id) + '">Szerkesztés</button>' +
+          '<button type="button" class="btn btn-danger btn-sm" data-del="' + esc(p.id) + '">Törlés</button>' +
+        '</div>';
+      postList.appendChild(row);
+    });
+  }
+
+  postList.addEventListener('click', function (e) {
+    var editId = e.target.getAttribute('data-edit');
+    var delId = e.target.getAttribute('data-del');
+    if (editId) {
+      var p = posts.filter(function (x) { return String(x.id) === editId; })[0];
+      if (p) startEdit(p);
+    } else if (delId) {
+      if (!confirm('Biztosan törlöd ezt a bejegyzést?')) return;
+      posts = posts.filter(function (x) { return String(x.id) !== delId; });
+      renderList();
+      saveAll();
+    }
+  });
+
+  /* ---------------- FORM ---------------- */
+  function resetForm() {
+    postForm.reset();
+    postIdEl.value = '';
+    formTitle.textContent = 'Új bejegyzés';
+    cancelEditBtn.hidden = true;
+    thumbPreview.innerHTML = '<span>Nincs kép</span>';
+  }
+
+  function startEdit(p) {
+    postIdEl.value = p.id;
+    postCim.value = p.cim || '';
+    postKategoria.value = p.kategoria || '';
+    postDatum.value = p.datum || '';
+    postLeiras.value = p.leiras || '';
+    postKep.value = p.kep || '';
+    postTartalom.value = p.tartalom || '';
+    postLink.value = p.link || '';
+    postKiemelt.checked = !!p.kiemelt;
+    formTitle.textContent = 'Bejegyzés szerkesztése';
+    cancelEditBtn.hidden = false;
+    updateThumb();
+    postForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  cancelEditBtn.addEventListener('click', resetForm);
+
+  function updateThumb() {
+    var url = postKep.value.trim();
+    thumbPreview.innerHTML = url
+      ? '<img src="' + esc(url) + '" alt="" onerror="this.parentNode.innerHTML=\'<span>Nem sikerült betölteni a képet</span>\'">'
+      : '<span>Nincs kép</span>';
+  }
+  postKep.addEventListener('input', updateThumb);
+  postKep.addEventListener('blur', updateThumb);
+
+  postForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var id = postIdEl.value || (Date.now().toString(36) + Math.random().toString(36).slice(2, 8));
+    var data = {
+      id: id,
+      cim: postCim.value.trim(),
+      kategoria: postKategoria.value.trim(),
+      datum: postDatum.value,
+      leiras: postLeiras.value.trim(),
+      kep: postKep.value.trim(),
+      tartalom: postTartalom.value,
+      link: postLink.value.trim(),
+      kiemelt: postKiemelt.checked
+    };
+    var existingIdx = posts.findIndex(function (x) { return String(x.id) === String(id); });
+    if (existingIdx > -1) posts[existingIdx] = data; else posts.push(data);
+    renderList();
+    resetForm();
+    saveAll();
+  });
+
+  resetForm();
+
+  /* ---------------- IMPORT ---------------- */
+  document.getElementById('importBtn').addEventListener('click', function () {
+    var added = 0;
+    SEED_POSTS.forEach(function (seed) {
+      var exists = posts.some(function (p) { return p.link === seed.link; });
+      if (exists) return;
+      var copy = {};
+      for (var k in seed) copy[k] = seed[k];
+      copy.id = 'seed-' + btoa(unescape(encodeURIComponent(seed.link))).replace(/[^a-zA-Z0-9]/g, '').slice(0, 24);
+      posts.push(copy);
+      added++;
+    });
+    if (added === 0) {
+      setStatus('Nincs új importálandó cikk (mind megvan már).', 'ok');
+      return;
+    }
+    renderList();
+    saveAll('Importálva ' + added + ' cikk — összesen ' + posts.length);
+  });
+
+  /* ---------------- TABOK ----------------
+     A panel neve: 'tab' + a data-tab értékének első betűje nagybetűvel —
+     így bármennyi új fül elég, ha van hozzá azonos nevű .admin-tab-panel. */
+  tabButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      tabButtons.forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+      var t = btn.getAttribute('data-tab');
+      var panelId = 'tab' + t.charAt(0).toUpperCase() + t.slice(1);
+      document.querySelectorAll('.admin-tab-panel').forEach(function (p) {
+        p.hidden = p.id !== panelId;
+      });
+    });
+  });
+
+  /* ---------------- AKCIÓK ---------------- */
+  function renderActList() {
+    var sorted = (actions || []).slice().sort(function (a, b) {
+      return String(b.datum || '').localeCompare(String(a.datum || ''));
+    });
+    actList.innerHTML = '';
+    actEmpty.hidden = sorted.length !== 0;
+    sorted.forEach(function (a) {
+      var row = document.createElement('div');
+      row.className = 'post-row';
+      row.innerHTML =
+        '<div class="post-row-thumb">' + (a.kep ? '<img src="' + esc(a.kep) + '" alt="">' : '') + '</div>' +
+        '<div class="post-row-body">' +
+          '<div class="post-row-meta">' +
+            '<span class="post-date">' + esc(fmtDate(a.datum)) + '</span>' +
+            (a.kiemelt ? '<span class="post-hero-badge">Kiemelt</span>' : '') +
+            (String(a.link || '').trim() ? '<span class="post-cat">Egyedi link — nem készül oldal</span>' : '<span class="post-cat">Oldal: ' + esc(actionFile(a)) + '</span>') +
+          '</div>' +
+          '<p class="post-row-title">' + esc(a.cim || '') + '</p>' +
+        '</div>' +
+        '<div class="post-row-actions">' +
+          '<a class="btn btn-ghost btn-sm" href="' + esc(actionUrlFor(a)) + '" target="_blank" rel="noopener">Megnyitás</a>' +
+          '<button type="button" class="btn btn-ghost btn-sm" data-act-edit="' + esc(a.id) + '">Szerkesztés</button>' +
+          '<button type="button" class="btn btn-danger btn-sm" data-act-del="' + esc(a.id) + '">Törlés</button>' +
+        '</div>';
+      actList.appendChild(row);
+    });
+  }
+
+  actList.addEventListener('click', function (e) {
+    var editId = e.target.getAttribute('data-act-edit');
+    var delId = e.target.getAttribute('data-act-del');
+    if (editId) {
+      var a = (actions || []).filter(function (x) { return String(x.id) === editId; })[0];
+      if (a) startActEdit(a);
+    } else if (delId) {
+      if (!confirm('Biztosan törlöd ezt az akciót?')) return;
+      actions = (actions || []).filter(function (x) { return String(x.id) !== delId; });
+      renderActList();
+      saveAll('Akció törölve');
+    }
+  });
+
+  function resetActForm() {
+    actForm.reset();
+    actIdEl.value = '';
+    actFormTitle.textContent = 'Új akció';
+    actCancelBtn.hidden = true;
+    actThumb.innerHTML = '<span>Nincs kép</span>';
+  }
+
+  function startActEdit(a) {
+    actIdEl.value = a.id;
+    actCim.value = a.cim || '';
+    actDatum.value = a.datum || '';
+    actGomb.value = a.gomb || '';
+    actLeiras.value = a.leiras || '';
+    actKep.value = a.kep || '';
+    actLink.value = a.link || '';
+    actTartalom.value = a.tartalom || '';
+    actKiemelt.checked = !!a.kiemelt;
+    actFormTitle.textContent = 'Akció szerkesztése';
+    actCancelBtn.hidden = false;
+    updateActThumb();
+    actForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  actCancelBtn.addEventListener('click', resetActForm);
+
+  function updateActThumb() {
+    var url = actKep.value.trim();
+    actThumb.innerHTML = url
+      ? '<img src="' + esc(url) + '" alt="" onerror="this.parentNode.innerHTML=\'<span>Nem sikerült betölteni a képet</span>\'">'
+      : '<span>Nincs kép</span>';
+  }
+  actKep.addEventListener('input', updateActThumb);
+  actKep.addEventListener('blur', updateActThumb);
+
+  actForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var id = actIdEl.value || ('a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+    var data = {
+      id: id,
+      cim: actCim.value.trim(),
+      datum: actDatum.value,
+      gomb: actGomb.value.trim(),
+      leiras: actLeiras.value.trim(),
+      kep: actKep.value.trim(),
+      tartalom: actTartalom.value,
+      link: actLink.value.trim(),
+      kiemelt: actKiemelt.checked
+    };
+    if (!actions) actions = [];
+    var idx = actions.findIndex(function (x) { return String(x.id) === String(id); });
+    if (idx > -1) actions[idx] = data; else actions.push(data);
+    renderActList();
+    resetActForm();
+    saveAll('Akció elmentve — összesen ' + actions.length);
+  });
+  resetActForm();
+
+  document.getElementById('actImportBtn').addEventListener('click', function () {
+    var seed = {
+      id: 'seed-nyaronisslam',
+      cim: 'Hallgasd nyáron is a legnagyobb kedvenceket!',
+      datum: '',
+      gomb: '',
+      leiras: 'Nyáron sem áll meg a zene: hallgasd a SLAM-et, és élvezd a legnagyobb kedvenceket!',
+      kep: 'img/újabbak a webhez/FEJLÉC-SUMMER.png',
+      link: '',
+      kiemelt: true
+    };
+    if (actions && actions.some(function (x) { return x.id === seed.id; })) {
+      setStatus('Ez az akció már importálva van.', 'ok');
+      return;
+    }
+    if (!actions) actions = [];
+    actions.push(seed);
+    renderActList();
+    saveAll('Akció importálva');
+  });
+
+  /* ---------------- ÚJ CRUD SZEKCIÓK ----------------
+     A Bejegyzések/Akciók mintájára: minden szekciónak van űrlapja + listája,
+     az adat a rekord azonos nevű kulcsában él (musorok / musorvezetok /
+     allomasok / karrier). Ha a rekordban nincs ilyen kulcs, az oldalak a régi
+     statikus adatokat futtatják — az Importálás gomb másol át. */
+
+  function slugAd(t) {
+    var s = String(t == null ? '' : t).toLowerCase();
+    if (s.normalize) s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return s.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  }
+
+  function createCrud(cfg) {
+    var items = null; /* null = a rekordban még nincs ilyen kulcs */
+
+    function render() {
+      cfg.list.innerHTML = '';
+      cfg.empty.hidden = (items || []).length > 0;
+      (items || []).forEach(function (it) {
+        var r = cfg.row(it);
+        var row = document.createElement('div');
+        row.className = 'post-row';
+        row.innerHTML =
+          '<div class="post-row-thumb">' + (r.thumb || '') + '</div>' +
+          '<div class="post-row-body"><div class="post-row-meta">' + (r.meta || '') + '</div>' +
+          '<p class="post-row-title">' + (r.title || '') + '</p></div>' +
+          '<div class="post-row-actions">' +
+            (r.href ? '<a class="btn btn-ghost btn-sm" href="' + esc(r.href) + '" target="_blank" rel="noopener">Megnyitás</a>' : '') +
+            '<button type="button" class="btn btn-ghost btn-sm" data-edit="' + esc(it.id || '') + '">Szerkesztés</button>' +
+            '<button type="button" class="btn btn-danger btn-sm" data-del="' + esc(it.id || '') + '">Törlés</button>' +
+          '</div>';
+        cfg.list.appendChild(row);
+      });
+    }
+
+    function readForm() {
+      var it = { id: cfg.idEl.value || (cfg.prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)) };
+      cfg.fields.forEach(function (f) {
+        var el = document.getElementById(f.id);
+        if (!el) return;
+        if (f.type === 'check') it[f.prop] = el.checked;
+        else if (f.type === 'lines') it[f.prop] = el.value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+        else it[f.prop] = el.value.trim();
+      });
+      if (cfg.afterRead) cfg.afterRead(it);
+      return it;
+    }
+
+    function writeForm(it) {
+      cfg.idEl.value = it.id || '';
+      cfg.fields.forEach(function (f) {
+        var el = document.getElementById(f.id);
+        if (!el) return;
+        if (f.type === 'check') el.checked = !!it[f.prop];
+        else if (f.type === 'lines') el.value = Array.isArray(it[f.prop]) ? it[f.prop].join('\n') : (it[f.prop] || '');
+        else el.value = it[f.prop] || '';
+      });
+      cfg.formTitle.textContent = cfg.label + ' szerkesztése';
+      cfg.cancelBtn.hidden = false;
+      cfg.form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function resetForm() {
+      cfg.form.reset();
+      cfg.idEl.value = '';
+      cfg.formTitle.textContent = 'Új ' + cfg.singular;
+      cfg.cancelBtn.hidden = true;
+    }
+
+    cfg.list.addEventListener('click', function (e) {
+      var eid = e.target.getAttribute('data-edit');
+      var did = e.target.getAttribute('data-del');
+      if (eid) {
+        var it = (items || []).filter(function (x) { return String(x.id) === String(eid); })[0];
+        if (it) writeForm(it);
+      } else if (did) {
+        if (!confirm(cfg.delMsg)) return;
+        items = (items || []).filter(function (x) { return String(x.id) !== String(did); });
+        render();
+        saveAll(cfg.label + ' törölve — összesen ' + items.length);
+      }
+    });
+
+    cfg.form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!items) items = [];
+      var it = readForm();
+      var idx = -1;
+      items.forEach(function (x, i) { if (String(x.id) === String(it.id)) idx = i; });
+      if (idx > -1) items[idx] = it; else items.push(it);
+      render();
+      resetForm();
+      saveAll(cfg.label + ' elmentve — összesen ' + items.length);
+    });
+
+    cfg.cancelBtn.addEventListener('click', resetForm);
+
+    if (cfg.importBtn) {
+      cfg.importBtn.addEventListener('click', function () {
+        var p;
+        try { p = cfg.seed(); } catch (err) { setStatus('Importálás sikertelen — ' + (err && err.message), 'error'); return; }
+        Promise.resolve(p).then(function (seeds) {
+          if (!items) items = [];
+          var added = 0;
+          (seeds || []).forEach(function (s) {
+            if (!s) return;
+            var k = String(cfg.keyOf(s)).toLowerCase();
+            var dup = items.some(function (x) { return String(cfg.keyOf(x)).toLowerCase() === k; });
+            if (dup) return;
+            var copy = {};
+            for (var key in s) { if (Object.prototype.hasOwnProperty.call(s, key)) copy[key] = s[key]; }
+            copy.id = cfg.prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+            items.push(copy);
+            added++;
+          });
+          if (!added) { setStatus('Nincs új importálandó tétel — minden megvan már.', 'ok'); return; }
+          render();
+          saveAll('Importálva ' + added + ' tétel — összesen ' + items.length);
+        }).catch(function (err) {
+          setStatus('Importálás sikertelen — ' + (err && err.message), 'error');
+        });
+      });
+    }
+
+    resetForm();
+    render();
+
+    return {
+      key: cfg.key,
+      load: function (record) {
+        items = (record && Array.isArray(record[cfg.key])) ? record[cfg.key] : null;
+        (items || []).forEach(function (x) {
+          if (x && !x.id) x.id = cfg.prefix + Math.random().toString(36).slice(2, 8);
+        });
+        render();
+      },
+      data: function () { return items; }
+    };
+  }
+
+  /* -- import-sablonok: a meglévő statikus adatokból -- */
+
+  function seedMusorok() {
+    function collect() {
+      var out = [], seen = {};
+      function add(s) {
+        if (!s || !s.name) return;
+        var k = slugAd(s.name);
+        if (!k) return;
+        var url = (s.url && s.url !== '.' && s.url !== '#') ? s.url : '';
+        if (!seen[k]) {
+          seen[k] = { name: String(s.name), dj: (s.dj && s.dj !== '.') ? s.dj : '', desc: s.desc || '', url: url, photo: s.photo || '', genre: s.genre || '' };
+          out.push(seen[k]);
+          return;
+        }
+        var it = seen[k];
+        if (!it.desc && s.desc) it.desc = s.desc;
+        if (!it.dj && s.dj && s.dj !== '.') it.dj = s.dj;
+        if (!it.photo && s.photo) it.photo = s.photo;
+        if (!it.url && url) it.url = url;
+        if (!it.genre && s.genre) it.genre = s.genre;
+      }
+      if (typeof SHOWS !== 'undefined') {
+        Object.keys(SHOWS).forEach(function (d) { (SHOWS[d] || []).forEach(add); });
+      }
+      if (typeof SLAM_SCHEDULE !== 'undefined' && SLAM_SCHEDULE.getShowsFor) {
+        for (var i = 0; i < 60; i++) {
+          var dt = new Date(); dt.setDate(dt.getDate() + i);
+          try { (SLAM_SCHEDULE.getShowsFor(dt) || []).forEach(add); } catch (e) {}
+        }
+      }
+      return out;
+    }
+    return (typeof SLAM_SCHEDULE !== 'undefined' && SLAM_SCHEDULE.ready)
+      ? SLAM_SCHEDULE.ready.then(collect)
+      : collect();
+  }
+
+  function seedMusorvezetok() {
+    var hosts = window.SLAM_HOST_NAMES || ['Kalla Dzsínó', 'Rázga Zsombor'];
+    var out = [], seen = {};
+    function add(name, photo) {
+      name = String(name == null ? '' : name).trim();
+      if (!name || name === '.') return;
+      var k = name.toLowerCase();
+      if (seen[k]) { if (photo && !seen[k].photo) seen[k].photo = photo; return; }
+      var it = { name: name, photo: photo || '', role: hosts.indexOf(name) > -1 ? 'host' : 'dj' };
+      seen[k] = it;
+      out.push(it);
+    }
+    if (typeof DJ_PHOTOS !== 'undefined') {
+      Object.keys(DJ_PHOTOS).forEach(function (n) { add(n, DJ_PHOTOS[n]); });
+    }
+    if (typeof SHOWS !== 'undefined') {
+      Object.keys(SHOWS).forEach(function (d) {
+        (SHOWS[d] || []).forEach(function (s) { if (s && s.dj) add(s.dj, s.photo || ''); });
+      });
+    }
+    if (typeof SLAM_SCHEDULE !== 'undefined' && SLAM_SCHEDULE.getShowsFor) {
+      for (var i = 0; i < 60; i++) {
+        var dt = new Date(); dt.setDate(dt.getDate() + i);
+        try {
+          (SLAM_SCHEDULE.getShowsFor(dt) || []).forEach(function (s) { if (s && s.dj) add(s.dj, s.photo || ''); });
+        } catch (e) {}
+      }
+    }
+    return out;
+  }
+
+  function seedAllomasok() {
+    return [{
+      name: 'SLAM', desc: 'WE. LOVE. MUSIC', tag: '',
+      photo: '/img/01/SLAM shows pic.png', img: '/img/01/slambg.png',
+      href: 'hallgatas.html', play: true, live: true
+    }];
+  }
+
+  function seedKarrier() {
+    var jobs = (typeof KARRIER_JOBS !== 'undefined' && KARRIER_JOBS) ? KARRIER_JOBS : [];
+    return jobs.map(function (j) {
+      return {
+        slug: j.slug, title: j.title, cat: j.cat, type: j.type, place: j.place,
+        intro: j.intro,
+        duties: (j.duties || []).slice(),
+        requires: (j.requires || []).slice(),
+        offers: (j.offers || []).slice()
+      };
+    });
+  }
+
+  cruds.push(createCrud({
+    key: 'musorok', prefix: 'mo',
+    list: document.getElementById('musorokList'),
+    empty: document.getElementById('musorokEmpty'),
+    form: document.getElementById('musorokForm'),
+    formTitle: document.getElementById('musorokFormTitle'),
+    idEl: document.getElementById('musorokId'),
+    cancelBtn: document.getElementById('musorokCancelBtn'),
+    importBtn: document.getElementById('musorokImportBtn'),
+    label: 'Műsor', singular: 'műsor',
+    delMsg: 'Biztosan törlöd ezt a műsort a katalógusból?',
+    fields: [
+      { id: 'musorokName', prop: 'name' },
+      { id: 'musorokDj', prop: 'dj' },
+      { id: 'musorokGenre', prop: 'genre' },
+      { id: 'musorokPhoto', prop: 'photo' },
+      { id: 'musorokUrl', prop: 'url' },
+      { id: 'musorokDesc', prop: 'desc' }
+    ],
+    keyOf: function (s) { return slugAd(s.name || ''); },
+    seed: seedMusorok,
+    row: function (it) {
+      var k = slugAd(it.name || '');
+      return {
+        thumb: it.photo ? '<img src="' + esc(it.photo) + '" alt="" onerror="this.remove()">' : '',
+        meta: '<span class="post-cat">' + esc(it.dj || 'Műsor') + '</span>' +
+              (it.genre ? '<span class="post-date">' + esc(it.genre) + '</span>' : ''),
+        title: esc(it.name || ''),
+        href: (it.url && it.url !== '.' && it.url !== '#') ? it.url : (k ? 'musor-reszlet.html?nev=' + encodeURIComponent(k) : '')
+      };
+    }
+  }));
+
+  cruds.push(createCrud({
+    key: 'musorvezetok', prefix: 'mv',
+    list: document.getElementById('mvList'),
+    empty: document.getElementById('mvEmpty'),
+    form: document.getElementById('mvForm'),
+    formTitle: document.getElementById('mvFormTitle'),
+    idEl: document.getElementById('mvId'),
+    cancelBtn: document.getElementById('mvCancelBtn'),
+    importBtn: document.getElementById('mvImportBtn'),
+    label: 'Műsorvezető', singular: 'műsorvezető',
+    delMsg: 'Biztosan törlöd ezt a műsorvezetőt a listából?',
+    fields: [
+      { id: 'mvName', prop: 'name' },
+      { id: 'mvRole', prop: 'role' },
+      { id: 'mvPhoto', prop: 'photo' }
+    ],
+    keyOf: function (s) { return String(s.name || '').toLowerCase(); },
+    seed: seedMusorvezetok,
+    row: function (it) {
+      var k = slugAd(it.name || '');
+      return {
+        thumb: it.photo ? '<img src="' + esc(it.photo) + '" alt="" onerror="this.remove()">' : '',
+        meta: '<span class="post-cat">' + (it.role === 'host' ? 'Műsorvezető' : 'DJ') + '</span>',
+        title: esc(it.name || ''),
+        href: k ? 'dj-reszlet.html?nev=' + encodeURIComponent(k) : ''
+      };
+    }
+  }));
+
+  cruds.push(createCrud({
+    key: 'allomasok', prefix: 'st',
+    list: document.getElementById('stList'),
+    empty: document.getElementById('stEmpty'),
+    form: document.getElementById('stForm'),
+    formTitle: document.getElementById('stFormTitle'),
+    idEl: document.getElementById('stId'),
+    cancelBtn: document.getElementById('stCancelBtn'),
+    importBtn: document.getElementById('stImportBtn'),
+    label: 'Állomás', singular: 'állomás',
+    delMsg: 'Biztosan törlöd ezt az állomást?',
+    fields: [
+      { id: 'stName', prop: 'name' },
+      { id: 'stTag', prop: 'tag' },
+      { id: 'stDesc', prop: 'desc' },
+      { id: 'stPhoto', prop: 'photo' },
+      { id: 'stImg', prop: 'img' },
+      { id: 'stHref', prop: 'href' },
+      { id: 'stPlay', prop: 'play', type: 'check' },
+      { id: 'stLive', prop: 'live', type: 'check' }
+    ],
+    keyOf: function (s) { return String(s.name || '').toLowerCase(); },
+    seed: seedAllomasok,
+    row: function (it) {
+      var meta = '';
+      if (it.tag) meta += '<span class="post-cat">' + esc(it.tag) + '</span>';
+      if (it.live) meta += '<span class="post-date">Élő</span>';
+      if (it.play) meta += '<span class="post-date">Lejátszás</span>';
+      var img = it.photo || it.img || '';
+      return {
+        thumb: img ? '<img src="' + esc(img) + '" alt="" onerror="this.remove()">' : '',
+        meta: meta,
+        title: esc(it.name || ''),
+        href: it.href || 'hallgatas.html'
+      };
+    }
+  }));
+
+  cruds.push(createCrud({
+    key: 'karrier', prefix: 'job',
+    list: document.getElementById('jobList'),
+    empty: document.getElementById('jobEmpty'),
+    form: document.getElementById('jobForm'),
+    formTitle: document.getElementById('jobFormTitle'),
+    idEl: document.getElementById('jobId'),
+    cancelBtn: document.getElementById('jobCancelBtn'),
+    importBtn: document.getElementById('jobImportBtn'),
+    label: 'Pozíció', singular: 'pozíció',
+    delMsg: 'Biztosan törlöd ezt a pozíciót?',
+    fields: [
+      { id: 'jobTitle', prop: 'title' },
+      { id: 'jobSlug', prop: 'slug' },
+      { id: 'jobCat', prop: 'cat' },
+      { id: 'jobType', prop: 'type' },
+      { id: 'jobPlace', prop: 'place' },
+      { id: 'jobIntro', prop: 'intro' },
+      { id: 'jobDuties', prop: 'duties', type: 'lines' },
+      { id: 'jobRequires', prop: 'requires', type: 'lines' },
+      { id: 'jobOffers', prop: 'offers', type: 'lines' }
+    ],
+    afterRead: function (it) { if (!it.slug) it.slug = slugAd(it.title || ''); },
+    keyOf: function (s) { return String(s.slug || slugAd(s.title || '')).toLowerCase(); },
+    seed: seedKarrier,
+    row: function (it) {
+      var k = it.slug || slugAd(it.title || '');
+      var meta = '';
+      if (it.cat) meta += '<span class="post-cat">' + esc(it.cat) + '</span>';
+      var extra = [it.type, it.place].filter(Boolean).join(' · ');
+      if (extra) meta += '<span class="post-date">' + esc(extra) + '</span>';
+      return {
+        thumb: '',
+        meta: meta,
+        title: esc(it.title || ''),
+        href: k ? 'karrier-reszlet.html?nev=' + encodeURIComponent(k) : ''
+      };
+    }
+  }));
+
+  /* ---------------- MŰSORREND (dátum szerinti felülírás) ---------------- */
+  function schedWeekdayIdx(dateStr) {
+    var d = new Date(dateStr + 'T00:00:00');
+    var jd = d.getDay();
+    return jd === 0 ? 6 : jd - 1;
+  }
+
+  function fmtSchedDate(d) {
+    var parts = String(d).split('-');
+    return parts.length === 3 ? parts[2] + '.' + parts[1] + '.' + parts[0] + '.' : d;
+  }
+
+  function schedRowHtml(row) {
+    row = row || {};
+    return (
+      '<div class="sched-row" data-row="1">' +
+        '<div class="sched-row-grid">' +
+          '<label class="field"><span>Kezdés</span><input type="time" class="sf-time" value="' + esc(row.time || '') + '"></label>' +
+          '<label class="field"><span>Vége</span><input type="time" class="sf-end" value="' + esc(row.end || '') + '"></label>' +
+          '<label class="field"><span>Műsor neve</span><input type="text" class="sf-name" value="' + esc(row.name || '') + '"></label>' +
+          '<label class="field"><span>DJ</span><input type="text" class="sf-dj" value="' + esc(row.dj || '') + '"></label>' +
+          '<label class="field"><span>Rövidítés</span><input type="text" class="sf-initial" value="' + esc(row.initial || '') + '"></label>' +
+          '<label class="field"><span>Link (opcionális)</span><input type="text" class="sf-url" value="' + esc(row.url || '') + '"></label>' +
+          '<label class="field field-full"><span>Fotó URL (opcionális)</span><input type="text" class="sf-photo" value="' + esc(row.photo || '') + '"></label>' +
+          '<label class="field field-full"><span>Leírás</span><textarea class="sf-desc">' + esc(row.desc || '') + '</textarea></label>' +
+        '</div>' +
+        '<div class="sched-row-actions"><button type="button" class="btn btn-danger btn-sm" data-sched-del-row="1">Sáv törlése</button></div>' +
+      '</div>'
+    );
+  }
+
+  function renderSchedRows(rows) {
+    schedRowsWrap.innerHTML = (rows || []).map(schedRowHtml).join('');
+    if (typeof renderSchedPreview === 'function') renderSchedPreview();
+  }
+
+  function readSchedRows() {
+    var out = [];
+    [].slice.call(schedRowsWrap.querySelectorAll('[data-row]')).forEach(function (el) {
+      var time = el.querySelector('.sf-time').value;
+      var end = el.querySelector('.sf-end').value;
+      var name = el.querySelector('.sf-name').value.trim();
+      if (!time || !end || !name) return; /* hiányos sáv (nincs kezdés/vég/név) — kihagyjuk mentéskor */
+      out.push({
+        time: time,
+        end: end,
+        name: name,
+        dj: el.querySelector('.sf-dj').value.trim(),
+        initial: el.querySelector('.sf-initial').value.trim(),
+        url: el.querySelector('.sf-url').value.trim(),
+        photo: el.querySelector('.sf-photo').value.trim(),
+        desc: el.querySelector('.sf-desc').value.trim(),
+        genre: 'Music'
+      });
+    });
+    out.sort(function (a, b) { return a.time.localeCompare(b.time); });
+    return out;
+  }
+
+  function loadDefaultForDate(dateStr) {
+    var wd = schedWeekdayIdx(dateStr);
+    var defaults = (typeof SHOWS !== 'undefined' && SHOWS[wd]) ? SHOWS[wd] : [];
+    renderSchedRows(defaults);
+    schedDateMeta.textContent = 'Heti alap-sablon (' + ((typeof DAYS_FULL !== 'undefined' && DAYS_FULL[wd]) || '') + ') — még nincs egyedi felülírás erre a napra.';
+  }
+
+  /* ================= ÉLŐ ELŐNÉZET =================
+     A szerkesztő sorait a nyilvános musorrend.html SORAINAK formanyelvén
+     (kék→zöld gradiens, idő-pirula, nagybetűs cím) jeleníti meg, azonnal,
+     mentés nélkül. Ugyanaz a logika, mint amit a látogató látni fog. */
+  function toMin(t) {
+    var p = String(t || '').split(':');
+    var h = parseInt(p[0], 10), m = parseInt(p[1], 10);
+    if (isNaN(h) || isNaN(m)) return null;
+    return h * 60 + m;
+  }
+
+  function readPreviewRows() {
+    /* a HIÁNYOS sorokat is megmutatja (halványítva), hogy azonnal látszon a
+       szerkesztés — a mentés továbbra is csak a teljes sorokat írja ki */
+    var out = [];
+    [].slice.call(schedRowsWrap.querySelectorAll('[data-row]')).forEach(function (el, i) {
+      out.push({
+        idx: i,
+        time: el.querySelector('.sf-time').value,
+        end: el.querySelector('.sf-end').value,
+        name: el.querySelector('.sf-name').value.trim(),
+        dj: el.querySelector('.sf-dj').value.trim()
+      });
+    });
+    out.sort(function (a, b) {
+      var ta = toMin(a.time), tb = toMin(b.time);
+      if (ta === null) return 1;
+      if (tb === null) return -1;
+      return ta - tb;
+    });
+    return out;
+  }
+
+  function escPrev(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function renderSchedPreview() {
+    var dateStr = schedDate.value || '';
+    var endStr = schedDateEnd.value || '';
+
+    /* cím: melyik nap/időszak előnézete */
+    if (!dateStr) {
+      schedPrevTitle.textContent = 'Előnézet — válassz dátumot';
+    } else if (endStr && endStr !== dateStr) {
+      schedPrevTitle.textContent = 'Előnézet — ' + fmtSchedDate(dateStr) + ' – ' + fmtSchedDate(endStr) + ' (minden nap ugyanígy néz ki)';
+    } else {
+      schedPrevTitle.textContent = 'Előnézet — ' + fmtSchedDate(dateStr);
+    }
+
+    var rows = readPreviewRows();
+    if (!rows.length) {
+      schedPrevRows.innerHTML = '<p class="sched-prev-empty">Még nincs egyetlen sáv sem — adj hozzá egyet, és itt azonnal megjelenik.</p>';
+      schedPrevDiff.textContent = '';
+      return;
+    }
+
+    /* „élő" kiemelés: csak akkor, ha a szerkesztett nap MA van */
+    var now = new Date();
+    var todayKey = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+    var isToday = (dateStr === todayKey) || (!endStr && dateStr === todayKey);
+    var nowM = now.getHours() * 60 + now.getMinutes();
+
+    var html = rows.map(function (r) {
+      var t = toMin(r.time), e = toMin(r.end);
+      var live = false;
+      if (isToday && t !== null && e !== null) {
+        live = (e > t) ? (nowM >= t && nowM < e) : (nowM >= t || nowM < e); /* éjfél átívelés */
+      }
+      var pill = (r.time && r.end) ? (escPrev(r.time) + ' – ' + escPrev(r.end)) : '--:-- – --:--';
+      var name = r.name || (r.dj ? escPrev(r.dj) : 'MŰSOR NEVE');
+      var partial = !(r.time && r.end && r.name);
+      return '<div class="sched-prev-row' + (live ? ' is-live' : '') + (partial ? ' is-partial' : '') + '" data-prev-idx="' + r.idx + '">' +
+        '<span class="sched-prev-pill">' + pill + '</span>' +
+        '<span class="sched-prev-name">' + escPrev(name) + '</span>' +
+      '</div>';
+    }).join('');
+    schedPrevRows.innerHTML = html;
+
+    /* eltérés-jelzés a heti sablonhoz képest */
+    var diff = 0;
+    if (dateStr && typeof SHOWS !== 'undefined') {
+      var tpl = SHOWS[schedWeekdayIdx(dateStr)] || [];
+      var complete = rows.filter(function (r) { return r.time && r.end && r.name; });
+      var tplKeys = {};
+      tpl.forEach(function (s) { tplKeys[s.time + '|' + s.end + '|' + s.name] = true; });
+      complete.forEach(function (r) { if (!tplKeys[r.time + '|' + r.end + '|' + r.name]) diff++; });
+      diff += Math.max(0, tpl.length - complete.length); /* kimaradt sávok is eltérés */
+    }
+    if (!dateStr) {
+      schedPrevDiff.textContent = '';
+    } else if (diff > 0) {
+      schedPrevDiff.className = 'sched-prev-diff';
+      schedPrevDiff.textContent = '● ' + diff + ' sáv eltér a heti sablontól — a mentés csak erre az időszakra érvényes.';
+    } else {
+      schedPrevDiff.className = 'sched-prev-diff is-same';
+      schedPrevDiff.textContent = '● Pontosan megegyezik a heti alap-sablonnal.';
+    }
+  }
+
+  /* az előnézet sorai követik a szerkesztő fókuszát */
+  schedRowsWrap.addEventListener('focusin', function (e) {
+    var row = e.target.closest('[data-row]');
+    if (!row) return;
+    var idx = [].slice.call(schedRowsWrap.querySelectorAll('[data-row]')).indexOf(row);
+    [].slice.call(schedPrevRows.querySelectorAll('.sched-prev-row')).forEach(function (el) {
+      el.classList.toggle('is-active', el.getAttribute('data-prev-idx') == idx);
+    });
+  });
+  schedRowsWrap.addEventListener('focusout', function () {
+    setTimeout(function () {
+      if (schedRowsWrap.contains(document.activeElement)) return;
+      [].slice.call(schedPrevRows.querySelectorAll('.sched-prev-row')).forEach(function (el) { el.classList.remove('is-active'); });
+    }, 0);
+  });
+  /* bármilyen gépelés / sáv-hozzáadás / sáv-törlés azonnal frissít */
+  schedRowsWrap.addEventListener('input', renderSchedPreview);
+  schedRowsWrap.addEventListener('click', function () { setTimeout(renderSchedPreview, 0); });
+
+  /* ---- időszak-keresés ---- */
+  function findPeriodIdx(fromStr, toStr) {
+    for (var i = 0; i < schedulePeriods.length; i++) {
+      var p = schedulePeriods[i];
+      if (p.from === fromStr && p.to === toStr) return i;
+    }
+    return -1;
+  }
+  function coveringPeriod(dateStr) {
+    for (var i = 0; i < schedulePeriods.length; i++) {
+      var p = schedulePeriods[i];
+      if (dateStr >= p.from && dateStr <= p.to) return p;
+    }
+    return null;
+  }
+  function periodLabel(p) {
+    return fmtSchedDate(p.from) + ' – ' + fmtSchedDate(p.to);
+  }
+
+  function loadDateIntoEditor(dateStr) {
+    var endStr = schedDateEnd.value || '';
+    schedEditingPeriod = null;
+    if (!dateStr) { schedRowsWrap.innerHTML = ''; schedDateMeta.textContent = ''; return; }
+
+    /* ---- IDŐSZAK szerkesztése (van záró dátum) ---- */
+    if (endStr && endStr !== dateStr) {
+      if (endStr < dateStr) {
+        renderSchedRows([]);
+        schedDateMeta.textContent = 'A záró dátum nem lehet korábbi a kezdődátumnál.';
+        return;
+      }
+      var pi = findPeriodIdx(dateStr, endStr);
+      if (pi >= 0) {
+        schedEditingPeriod = { from: dateStr, to: endStr };
+        renderSchedRows(schedulePeriods[pi].rows);
+        schedDateMeta.textContent = 'Időszak szerkesztése: ' + fmtSchedDate(dateStr) + ' – ' + fmtSchedDate(endStr) + ' (minden napján érvényes).';
+      } else {
+        /* új időszak — bázis: az első nap egyedi felülírása, vagy a fedő időszak, vagy a heti sablon */
+        var base = null;
+        if (Object.prototype.hasOwnProperty.call(scheduleOverrides, dateStr)) base = scheduleOverrides[dateStr];
+        else { var cov = coveringPeriod(dateStr); if (cov) base = cov.rows; }
+        if (base) renderSchedRows(base);
+        else loadDefaultForDate(dateStr);
+        schedDateMeta.textContent = 'ÚJ időszak: ' + fmtSchedDate(dateStr) + ' – ' + fmtSchedDate(endStr) + ' — még nincs mentve, a Mentés gombbal jön létre.';
+      }
+      return;
+    }
+
+    /* ---- EGY NAP szerkesztése (nincs záró dátum) ---- */
+    if (Object.prototype.hasOwnProperty.call(scheduleOverrides, dateStr)) {
+      renderSchedRows(scheduleOverrides[dateStr]);
+      schedDateMeta.textContent = 'Egyedi műsorrend van felvíve erre a napra.';
+    } else {
+      var p = coveringPeriod(dateStr);
+      loadDefaultForDate(dateStr);
+      if (p) {
+        renderSchedRows(p.rows);
+        schedDateMeta.textContent = 'Erre a napra jelenleg IDŐSZAK érvényes (' + periodLabel(p) + '). A mentés csak erre az egy napra írja felül; ha az egész időszakot módosítanád, állítsd be a záró dátumot is.';
+      }
+    }
+  }
+
+  schedDate.addEventListener('change', function () { loadDateIntoEditor(schedDate.value); renderSchedPreview(); });
+  schedDateEnd.addEventListener('change', function () { loadDateIntoEditor(schedDate.value); renderSchedPreview(); });
+
+  schedAddRow.addEventListener('click', function () {
+    var rows = readSchedRows();
+    rows.push({ time: '', end: '', name: '', dj: '', initial: '', url: '', photo: '', desc: '' });
+    renderSchedRows(rows);
+  });
+
+  schedRowsWrap.addEventListener('click', function (e) {
+    if (!e.target.hasAttribute('data-sched-del-row')) return;
+    var row = e.target.closest('[data-row]');
+    if (row) row.parentNode.removeChild(row);
+  });
+
+  schedResetBtn.addEventListener('click', function () {
+    var dateStr = schedDate.value;
+    var endStr = schedDateEnd.value || '';
+    if (!dateStr) { setStatus('Válassz előbb dátumot.', 'error'); return; }
+
+    /* időszak törlése */
+    if (endStr && endStr !== dateStr) {
+      var pi = findPeriodIdx(dateStr, endStr);
+      if (pi < 0) { setStatus('Erre az időszakra nincs felülírás (' + fmtSchedDate(dateStr) + ' – ' + fmtSchedDate(endStr) + ').', 'ok'); return; }
+      if (!confirm('Biztosan törlöd ezt az IDŐSZAKOT (' + fmtSchedDate(dateStr) + ' – ' + fmtSchedDate(endStr) + ')? Az összes napja visszaáll a heti alap-sablonra.')) return;
+      schedulePeriods.splice(pi, 1);
+      schedEditingPeriod = null;
+      renderSchedOverrideList();
+      loadDateIntoEditor(dateStr);
+      saveAll('Törölve — időszak: ' + fmtSchedDate(dateStr) + ' – ' + fmtSchedDate(endStr));
+      return;
+    }
+
+    /* egyetlen nap visszaállítása */
+    if (!Object.prototype.hasOwnProperty.call(scheduleOverrides, dateStr)) {
+      var cov = coveringPeriod(dateStr);
+      if (cov) {
+        setStatus('Erre a napra nincs külön felülírás, csak az ' + periodLabel(cov) + ' időszak fedi — a törléshez azt az időszakot kell törölni (záró dátummal).', 'ok');
+        return;
+      }
+      loadDefaultForDate(dateStr);
+      setStatus('Erre a napra nincs felülírás — a heti sablon érvényes.', 'ok');
+      return;
+    }
+    if (!confirm('Biztosan törlöd az egyedi műsorrendet erre a napra (' + fmtSchedDate(dateStr) + ')? Visszaáll a heti alap-sablon.')) return;
+    delete scheduleOverrides[dateStr];
+    renderSchedOverrideList();
+    loadDefaultForDate(dateStr);
+    saveAll('Visszaállítva az alap-műsorrendre — ' + fmtSchedDate(dateStr));
+  });
+
+  schedSaveBtn.addEventListener('click', function () {
+    var dateStr = schedDate.value;
+    var endStr = schedDateEnd.value || '';
+    if (!dateStr) { setStatus('Válassz előbb dátumot.', 'error'); return; }
+    if (endStr && endStr < dateStr) { setStatus('A záró dátum nem lehet korábbi a kezdődátumnál.', 'error'); return; }
+    var rows = readSchedRows();
+    if (!rows.length) { setStatus('Legalább egy érvényes (kezdés + vég + név) sáv kell a mentéshez.', 'error'); return; }
+
+    /* ---- IDŐSZAK mentése ---- */
+    if (endStr && endStr !== dateStr) {
+      /* a korábban szerkesztett időszakot eltávolítjuk, ha közben megváltozott a dátuma */
+      if (schedEditingPeriod && (schedEditingPeriod.from !== dateStr || schedEditingPeriod.to !== endStr)) {
+        var oldIdx = findPeriodIdx(schedEditingPeriod.from, schedEditingPeriod.to);
+        if (oldIdx >= 0) schedulePeriods.splice(oldIdx, 1);
+      }
+      var idx = findPeriodIdx(dateStr, endStr);
+      if (idx >= 0) schedulePeriods[idx].rows = rows;
+      else schedulePeriods.push({ from: dateStr, to: endStr, rows: rows });
+      schedulePeriods.sort(function (a, b) { return a.from < b.from ? -1 : a.from > b.from ? 1 : 0; });
+      schedEditingPeriod = { from: dateStr, to: endStr };
+      renderSchedRows(rows);
+      var covered = 0;
+      var d = new Date(dateStr + 'T00:00:00'), dend = new Date(endStr + 'T00:00:00');
+      while (d <= dend) { covered++; d.setDate(d.getDate() + 1); }
+      schedDateMeta.textContent = 'Időszak mentve: ' + fmtSchedDate(dateStr) + ' – ' + fmtSchedDate(endStr) + ' (' + covered + ' nap).';
+      renderSchedOverrideList();
+      saveAll('Elmentve — időszakos műsorrend: ' + fmtSchedDate(dateStr) + ' – ' + fmtSchedDate(endStr));
+      return;
+    }
+
+    /* ---- EGY NAP mentése (ha közben időszak volt szerkesztve, és a záró dátumot
+           kitörölték, az időszak is törlődik, hogy ne maradjon elavult felülírás) ---- */
+    if (schedEditingPeriod) {
+      var epi = findPeriodIdx(schedEditingPeriod.from, schedEditingPeriod.to);
+      if (epi >= 0) {
+        if (confirm('A záró dátum ki van ürítve, így ez egy NAPRA szóló mentés lesz. Törlöm a korábbi időszakot is (' + periodLabel(schedEditingPeriod) + ')?')) {
+          schedulePeriods.splice(epi, 1);
+        }
+      }
+      schedEditingPeriod = null;
+    }
+    scheduleOverrides[dateStr] = rows;
+    renderSchedRows(rows); /* rendezve, hiányos sorok nélkül jelenjen meg */
+    schedDateMeta.textContent = 'Egyedi műsorrend van felvíve erre a napra.';
+    renderSchedOverrideList();
+    saveAll('Elmentve — ' + fmtSchedDate(dateStr) + ' egyedi műsorrendje');
+  });
+
+  function renderSchedOverrideList() {
+    /* egyesített lista: egyedi napok + időszakok, dátum szerint rendezve */
+    var entries = [];
+    Object.keys(scheduleOverrides).forEach(function (k) {
+      entries.push({ kind: 'day', from: k, to: k, label: fmtSchedDate(k), count: (scheduleOverrides[k] || []).length });
+    });
+    schedulePeriods.forEach(function (p, i) {
+      entries.push({ kind: 'period', from: p.from, to: p.to, idx: i, label: fmtSchedDate(p.from) + ' – ' + fmtSchedDate(p.to), count: (p.rows || []).length });
+    });
+    entries.sort(function (a, b) { return a.from < b.from ? -1 : a.from > b.from ? 1 : 0; });
+
+    schedOverrideList.innerHTML = '';
+    schedOverrideEmpty.hidden = entries.length !== 0;
+    entries.forEach(function (en) {
+      var isPeriod = en.kind === 'period';
+      var key = isPeriod ? (en.from + '|' + en.to) : en.from;
+      var row = document.createElement('div');
+      row.className = 'post-row' + (isPeriod ? ' is-period' : '');
+      row.innerHTML =
+        '<div class="post-row-body">' +
+          '<p class="post-row-title">' + esc(en.label) +
+            '<span class="sched-kind' + (isPeriod ? ' is-period' : '') + '">' + (isPeriod ? 'Időszak' : 'Nap') + '</span>' +
+          '</p>' +
+          '<div class="post-row-meta"><span class="post-date">' + en.count + ' sáv</span>' +
+            (isPeriod ? '<span class="post-date">minden napra érvényes</span>' : '') + '</div>' +
+        '</div>' +
+        '<div class="post-row-actions">' +
+          '<button type="button" class="btn btn-ghost btn-sm" data-sched-edit="' + esc(key) + '">Szerkesztés</button>' +
+          '<button type="button" class="btn btn-danger btn-sm" data-sched-remove="' + esc(key) + '">Törlés</button>' +
+        '</div>';
+      schedOverrideList.appendChild(row);
+    });
+  }
+
+  schedOverrideList.addEventListener('click', function (e) {
+    var editKey = e.target.getAttribute('data-sched-edit');
+    var delKey = e.target.getAttribute('data-sched-remove');
+    if (editKey) {
+      var ep = editKey.split('|');
+      if (ep.length === 2) {           /* időszak */
+        schedDate.value = ep[0];
+        schedDateEnd.value = ep[1];
+        loadDateIntoEditor(ep[0]);
+      } else {                          /* egy nap */
+        schedDate.value = editKey;
+        schedDateEnd.value = '';
+        loadDateIntoEditor(editKey);
+      }
+      schedDate.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (delKey) {
+      var dp = delKey.split('|');
+      if (dp.length === 2) {            /* időszak törlése */
+        if (!confirm('Biztosan törlöd ezt az IDŐSZAKOT (' + fmtSchedDate(dp[0]) + ' – ' + fmtSchedDate(dp[1]) + ')? Az összes napja visszaáll a heti alap-műsorrendre.')) return;
+        var pi = findPeriodIdx(dp[0], dp[1]);
+        if (pi >= 0) schedulePeriods.splice(pi, 1);
+        renderSchedOverrideList();
+        if (schedDate.value === dp[0] && schedDateEnd.value === dp[1]) { schedDateEnd.value = ''; loadDateIntoEditor(schedDate.value); }
+        saveAll('Törölve — időszak: ' + fmtSchedDate(dp[0]) + ' – ' + fmtSchedDate(dp[1]));
+        return;
+      }
+      if (!confirm('Biztosan törlöd ezt az egyedi napot (' + fmtSchedDate(delKey) + ')? Visszaáll a heti alap-műsorrendre.')) return;
+      delete scheduleOverrides[delKey];
+      renderSchedOverrideList();
+      if (schedDate.value === delKey) loadDefaultForDate(delKey);
+      saveAll('Törölve — visszaállt az alap-műsorrend erre a napra (' + fmtSchedDate(delKey) + ')');
+    }
+  });
+
+  /* ================= ESEMÉNY-időszakok (arculat-váltás) =================
+     Az események TARTALMA (név, logó, háttér, sávok) a schedule-data.js
+     SLAM_EVENTS listájában van; itt a dátumtartomány ÉS az esemény saját
+     sávjai (kezdés, vég, név, műsorvezető) adhatók meg és menthetők
+     a tárolóba (schedule.events, benne rows). */
+  var evSelect = document.getElementById('evSelect');
+  var evFrom = document.getElementById('evFrom');
+  var evTo = document.getElementById('evTo');
+  var evSaveBtn = document.getElementById('evSaveBtn');
+  var evList = document.getElementById('evList');
+  var evEmpty = document.getElementById('evEmpty');
+  var evRowsWrap = document.getElementById('evRowsWrap');
+  var evAddRow = document.getElementById('evAddRow');
+
+  function renderEvSelect() {
+    evSelect.innerHTML = '';
+    if (typeof SLAM_EVENTS === 'undefined') return;
+    Object.keys(SLAM_EVENTS).forEach(function (id) {
+      var ev = SLAM_EVENTS[id];
+      var op = document.createElement('option');
+      op.value = id;
+      op.textContent = ev.name;
+      evSelect.appendChild(op);
+    });
+  }
+
+  function findEventIdx(id, from, to) {
+    for (var i = 0; i < scheduleEvents.length; i++) {
+      var e = scheduleEvents[i];
+      if (e.id === id && e.from === from && (e.to || '') === (to || '')) return i;
+    }
+    return -1;
+  }
+
+  /* ---- az esemény SÁVJAINAK szerkesztője (mint a rendes órarendnél) ---- */
+  function evDefaultRows(id) {
+    var ev = (typeof SLAM_EVENTS !== 'undefined' && SLAM_EVENTS[id]) || null;
+    if (!ev || !Array.isArray(ev.blocks)) return [];
+    return ev.blocks.map(function (b) {
+      return { time: b.time, end: b.end, name: ev.name, dj: '' };
+    });
+  }
+  function renderEvRows(rows) {
+    evRowsWrap.innerHTML = (rows || []).map(schedRowHtml).join('');
+  }
+  function readEvRows() {
+    var out = [];
+    [].slice.call(evRowsWrap.querySelectorAll('[data-row]')).forEach(function (el) {
+      var time = el.querySelector('.sf-time').value;
+      var end = el.querySelector('.sf-end').value;
+      var name = el.querySelector('.sf-name').value.trim();
+      if (!time || !end || !name) return; /* hiányos sáv — mentéskor kihagyjuk */
+      out.push({
+        time: time,
+        end: end,
+        name: name,
+        dj: el.querySelector('.sf-dj').value.trim(),
+        initial: el.querySelector('.sf-initial').value.trim(),
+        url: el.querySelector('.sf-url').value.trim(),
+        photo: el.querySelector('.sf-photo').value.trim(),
+        desc: el.querySelector('.sf-desc').value.trim()
+      });
+    });
+    out.sort(function (a, b) { return a.time.localeCompare(b.time); });
+    return out;
+  }
+
+  evAddRow.addEventListener('click', function () {
+    var ev = (typeof SLAM_EVENTS !== 'undefined' && SLAM_EVENTS[evSelect.value]) || null;
+    evRowsWrap.insertAdjacentHTML('beforeend', schedRowHtml({ name: ev ? ev.name : '' }));
+  });
+  evRowsWrap.addEventListener('click', function (e) {
+    if (!e.target.hasAttribute('data-sched-del-row')) return;
+    var row = e.target.closest('[data-row]');
+    if (row) row.parentNode.removeChild(row);
+  });
+  evSelect.addEventListener('change', function () {
+    /* az újonnan választott esemény alap-sávjai jelenjenek meg */
+    renderEvRows(evDefaultRows(evSelect.value));
+  });
+
+  function renderEventList() {
+    var entries = scheduleEvents.slice();
+    entries.sort(function (a, b) { return a.from < b.from ? -1 : a.from > b.from ? 1 : 0; });
+    evList.innerHTML = '';
+    evEmpty.hidden = entries.length !== 0;
+    entries.forEach(function (en) {
+      var ev = (typeof SLAM_EVENTS !== 'undefined' && SLAM_EVENTS[en.id]) || null;
+      var label = (ev ? ev.name : en.id) + ' — ' + fmtSchedDate(en.from) + (en.to ? ' – ' + fmtSchedDate(en.to) : '');
+      var key = en.id + '|' + en.from + '|' + (en.to || '');
+      var row = document.createElement('div');
+      row.className = 'post-row is-period';
+      row.innerHTML =
+        '<div class="post-row-body">' +
+          '<p class="post-row-title">' + esc(label) +
+            '<span class="sched-kind is-period">Esemény</span>' +
+          '</p>' +
+          '<div class="post-row-meta"><span class="post-date">' +
+            (en.to ? 'minden nap az időszakban' : '1 nap') +
+            ' · ' + (Array.isArray(en.rows) && en.rows.length ? en.rows.length + ' egyedi sáv' : 'alap sávok') +
+            '</span><span class="post-date">az oldal teljes arculata vált</span></div>' +
+        '</div>' +
+        '<div class="post-row-actions">' +
+          '<button type="button" class="btn btn-ghost btn-sm" data-ev-edit="' + esc(key) + '">Szerkesztés</button>' +
+          '<button type="button" class="btn btn-danger btn-sm" data-ev-remove="' + esc(key) + '">Törlés</button>' +
+        '</div>';
+      evList.appendChild(row);
+    });
+  }
+
+  evSaveBtn.addEventListener('click', function () {
+    var id = evSelect.value;
+    var from = evFrom.value;
+    var to = evTo.value || '';
+    if (!id || typeof SLAM_EVENTS === 'undefined' || !SLAM_EVENTS[id]) { setStatus('Válassz ki egy eseményt.', 'error'); return; }
+    if (!from) { setStatus('Adj meg kezdő dátumot az eseményhez.', 'error'); return; }
+    if (to && to < from) { setStatus('A záró dátum nem lehet korábbi a kezdődátumnál.', 'error'); return; }
+    var rows = readEvRows();
+    if (!rows.length) { setStatus('Adj meg legalább egy teljes eseménysávot (kezdés + vég + név).', 'error'); return; }
+    var entry = { id: id, from: from, to: to || null, rows: rows };
+    var idx = findEventIdx(id, from, to);
+    var isNew = idx < 0;
+    if (isNew) scheduleEvents.push(entry); else scheduleEvents[idx] = entry;
+    scheduleEvents.sort(function (a, b) { return a.from < b.from ? -1 : a.from > b.from ? 1 : 0; });
+    renderEventList();
+    var ev = SLAM_EVENTS[id];
+    var covered = 0;
+    if (to) { var d = new Date(from + 'T00:00:00'), dend = new Date(to + 'T00:00:00'); while (d <= dend) { covered++; d.setDate(d.getDate() + 1); } }
+    else covered = 1;
+    saveAll((isNew ? 'Elmentve' : 'Frissítve') + ' — esemény: ' + ev.name + ' (' + covered + ' nap, ' + rows.length + ' sáv)');
+    evFrom.value = ''; evTo.value = '';
+    renderEvRows(evDefaultRows(id)); /* vissza az alap-sávokra a következő időszakhoz */
+  });
+
+  evList.addEventListener('click', function (e) {
+    var editKey = e.target.getAttribute('data-ev-edit');
+    var delKey = e.target.getAttribute('data-ev-remove');
+    if (editKey) {
+      var ep = editKey.split('|');
+      if (ep.length === 3) {
+        evSelect.value = ep[0];
+        evFrom.value = ep[1];
+        evTo.value = ep[2] || '';
+        /* a rögzített időszak SÁVJAI jelenjenek meg szerkesztésre
+           (régi rekordban nincs rows → az esemény alap-sávjai) */
+        var en = null;
+        for (var ei2 = 0; ei2 < scheduleEvents.length; ei2++) {
+          if (scheduleEvents[ei2].id === ep[0] && scheduleEvents[ei2].from === ep[1] &&
+              (scheduleEvents[ei2].to || '') === (ep[2] || '')) { en = scheduleEvents[ei2]; break; }
+        }
+        renderEvRows((en && Array.isArray(en.rows) && en.rows.length) ? en.rows : evDefaultRows(ep[0]));
+        evSelect.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    } else if (delKey) {
+      var dp = delKey.split('|');
+      if (dp.length !== 3) return;
+      var evName = (typeof SLAM_EVENTS !== 'undefined' && SLAM_EVENTS[dp[0]]) ? SLAM_EVENTS[dp[0]].name : dp[0];
+      if (!confirm('Biztosan törlöd ezt az ESEMÉNY-időszakot (' + evName + ', ' + fmtSchedDate(dp[1]) + (dp[2] ? ' – ' + fmtSchedDate(dp[2]) : '') + ')? Az időszak napjai visszaállnak az alap-műsorrendre, az arculat is.')) return;
+      var ei = findEventIdx(dp[0], dp[1], dp[2] || '');
+      if (ei >= 0) scheduleEvents.splice(ei, 1);
+      renderEventList();
+      saveAll('Törölve — esemény-időszak: ' + evName + ' (' + fmtSchedDate(dp[1]) + ')');
+    }
+  });
+
+  /* az esemény-legördülő, a lista és a sávszerkesztő az első betöltéskor is megteljen */
+  renderEvSelect();
+  renderEventList();
+  renderEvRows(evDefaultRows(evSelect.value));
+})();
+</script>
+<script>
+/* Csak megjelenítés: a statisztika-kártyák számait a kirajzolt listákból olvassa ki,
+   így az admin-logikához (mentés/törlés/betöltés) nem nyúl. */
+(function () {
+  function set(key, n) {
+    var el = document.querySelector('[data-stat="' + key + '"]');
+    if (el) el.textContent = n;
+  }
+  function update() {
+    set('posts', document.querySelectorAll('#postList .post-row').length);
+    set('hero',  document.querySelectorAll('#postList .post-hero-badge').length);
+    set('days',  document.querySelectorAll('#schedOverrideList .post-row:not(.is-period)').length);
+    set('periods', document.querySelectorAll('#schedOverrideList .post-row.is-period').length);
+    set('actions', document.querySelectorAll('#actList .post-row').length);
+    set('musorok', document.querySelectorAll('#musorokList .post-row').length);
+    set('musorvezetok', document.querySelectorAll('#mvList .post-row').length);
+    set('allomasok', document.querySelectorAll('#stList .post-row').length);
+    set('karrier', document.querySelectorAll('#jobList .post-row').length);
+  }
+  ['postList', 'schedOverrideList', 'actList', 'musorokList', 'mvList', 'stList', 'jobList'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) new MutationObserver(update).observe(el, { childList: true });
+  });
+  update();
+})();
+</script>
+</body>
+</html>

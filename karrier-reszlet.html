@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pozíció — SLAM Karrier</title>
+  <link rel="shortcut icon" href="/img/01/logos.png">
+  <link rel="canonical" href="karrier-reszlet.html">
+  <meta name="description" id="kr-meta-desc" content="Nyitott pozíció a SLAM-nél — részletek és jelentkezés.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" id="kr-og-title" content="Pozíció — SLAM Karrier">
+  <meta property="og:description" id="kr-og-desc" content="Nyitott pozíció a SLAM-nél — részletek és jelentkezés.">
+
+  <!-- Közös fejléc / footer / lejátszó: ugyanazok a fájlok, mint a kezdő oldalon -->
+  <link href="_app/immutable/assets/0.b9ef364e.css" rel="stylesheet">
+  <link rel="stylesheet" href="_app/immutable/assets/slamcss-all.css?v=20261025a">
+  <script src="_app/immutable/entry/slam-all.js?v=20261025a"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    :root {
+      --kr-gut: clamp(1.6rem, 4vw, 3.2rem);
+      --kr-green: #11e281;
+      --kr-muted: rgba(255, 255, 255, .68);
+      --kr-font: var(--font-primary, 'Inter', sans-serif);
+    }
+
+    .kr-page { display: block; width: 100%; overflow-x: clip; }
+
+    /* ═══ HERO — ugyanaz a kék felület + gyűrűk + zöld aláhúzás,
+       mint a musorok/djs/hallgatas fejlécén ═══ */
+    .kr-hero {
+      position: relative;
+      isolation: isolate;
+      width: 100%;
+      min-height: clamp(24rem, 20.16vw, 42rem);
+      background: linear-gradient(180deg, #0062f2 0%, #0545a8 100%);
+      color: #fff;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+    }
+    .kr-rings {
+      position: absolute;
+      z-index: 1;
+      right: -8%;
+      top: -55%;
+      width: 46%;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background: radial-gradient(circle closest-side,
+        rgba(255,255,255,.16) 0 40.84%,
+        rgba(255,255,255,.11) 40.84% 61.71%,
+        rgba(255,255,255,.07) 61.71% 80.63%,
+        rgba(255,255,255,.04) 80.63% 100%);
+      pointer-events: none;
+    }
+    .kr-hero-inner {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 130rem;
+      margin: 0 auto;
+      padding: clamp(3.2rem, 5vw, 5rem) var(--kr-gut);
+    }
+    .kr-back {
+      display: inline-flex;
+      align-items: center;
+      gap: .8rem;
+      margin-bottom: clamp(1.6rem, 2.4vw, 2.4rem);
+      padding: .9rem 2rem;
+      border-radius: 100px;
+      border: 1.5px solid rgba(255, 255, 255, .7);
+      background: rgba(2, 8, 30, .18);
+      color: #fff;
+      font: 700 1.4rem/1 'Inter', var(--kr-font);
+      letter-spacing: .03em;
+      text-decoration: none;
+      transition: background .2s ease, border-color .2s ease;
+    }
+    .kr-back:hover { background: rgba(255, 255, 255, .16); border-color: #fff; }
+    .kr-back:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+    .kr-back svg { width: 1.6rem; height: 1.6rem; }
+    .kr-hero-cat {
+      display: inline-block;
+      margin-bottom: 1.2rem;
+      padding: .6rem 1.5rem;
+      border-radius: 100px;
+      background: rgba(2, 8, 30, .5);
+      border: 1px solid rgba(255, 255, 255, .4);
+      font: 800 1.2rem/1 'Inter', var(--kr-font);
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      color: #fff;
+    }
+    .kr-hero h1 {
+      margin: 0 0 clamp(1.4rem, 2vw, 2rem);
+      font: 800 clamp(2.4rem, 3vw, 4.2rem)/1.1 'Inter', var(--kr-font);
+      text-transform: uppercase;
+      color: #fff;
+      max-width: 24ch;
+    }
+    .kr-hero h1::after {
+      content: '';
+      display: block;
+      width: 3.2rem;
+      height: .3rem;
+      margin-top: 1.2rem;
+      border-radius: 1rem;
+      background: var(--kr-green);
+    }
+    .kr-badges { display: flex; flex-wrap: wrap; gap: 1rem; }
+    .kr-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .7rem;
+      padding: .8rem 1.8rem;
+      border-radius: 100px;
+      background: rgba(255, 255, 255, .14);
+      border: 1px solid rgba(255, 255, 255, .35);
+      backdrop-filter: blur(4px);
+      font: 600 1.4rem/1 'Inter', var(--kr-font);
+      color: #fff;
+    }
+    .kr-badge svg { width: 1.6rem; height: 1.6rem; opacity: .9; }
+    .kr-hero-title, .kr-hero-desc { animation: kr-rise .7s cubic-bezier(.2,.7,.2,1) both; }
+    @keyframes kr-rise { from { opacity: 0; transform: translateY(1.4rem); } }
+    @media (prefers-reduced-motion: reduce) { .kr-hero-title, .kr-hero-desc { animation: none !important; } }
+    @media (max-width: 700px) { .kr-rings { display: none; } }
+
+    /* ═══ tartalom ═══ */
+    .kr-inner {
+      max-width: 96rem;
+      margin: 0 auto;
+      padding: clamp(2.8rem, 4vw, 4.4rem) var(--kr-gut) clamp(3.2rem, 5vw, 5rem);
+    }
+
+    .kr-section { margin-bottom: clamp(2.6rem, 4vw, 4rem); }
+    .kr-section h2 {
+      margin: 0 0 1.4rem;
+      font: 800 clamp(1.9rem, 2vw, 2.6rem)/1.2 'Inter', var(--kr-font);
+      text-transform: uppercase;
+      color: #fff;
+    }
+    .kr-section h2::after {
+      content: '';
+      display: block;
+      width: 3.2rem;
+      height: .3rem;
+      margin-top: .9rem;
+      border-radius: 1rem;
+      background: var(--kr-green);
+    }
+    .kr-section p {
+      margin: 0;
+      font: 400 clamp(1.5rem, 1.4vw, 1.7rem)/1.65 'Inter', var(--kr-font);
+      color: rgba(255, 255, 255, .82);
+    }
+    .kr-section ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+    .kr-section li {
+      position: relative;
+      padding-left: 3rem;
+      font: 400 clamp(1.5rem, 1.4vw, 1.7rem)/1.55 'Inter', var(--kr-font);
+      color: rgba(255, 255, 255, .82);
+    }
+    .kr-section li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: .85em;
+      width: 1.4rem;
+      height: .45rem;
+      border-radius: 1rem;
+      background: var(--kr-green);
+    }
+
+    /* jelentkezés-sáv */
+    .kr-apply {
+      margin-top: clamp(2rem, 3vw, 3rem);
+      padding: clamp(2.2rem, 3.4vw, 3.4rem);
+      border-radius: 2rem;
+      background: radial-gradient(120% 160% at 8% 0%, #0a55c9 0%, #0645a8 55%, #053b92 100%);
+      border: 1px solid rgba(255, 255, 255, .14);
+      box-shadow: 0 20px 44px -20px rgba(0, 0, 0, .55);
+      text-align: center;
+    }
+    .kr-apply h2 { margin: 0 0 1rem; font: 800 clamp(1.9rem, 2vw, 2.6rem)/1.2 'Inter', var(--kr-font); text-transform: uppercase; color: #fff; }
+    .kr-apply h2::after { content: ''; display: block; width: 3.2rem; height: .3rem; margin: .9rem auto 0; border-radius: 1rem; background: var(--kr-green); }
+    .kr-apply p { margin: 0 auto 2rem; max-width: 66rem; font: 400 clamp(1.4rem, 1.3vw, 1.6rem)/1.6 'Inter', var(--kr-font); color: rgba(255, 255, 255, .82); }
+    .kr-apply-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .9rem;
+      padding: 1.4rem 3rem;
+      border-radius: 100px;
+      background: var(--kr-green);
+      color: #06230f;
+      font: 800 1.6rem/1 'Inter', var(--kr-font);
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: filter .2s ease, transform .2s ease;
+    }
+    .kr-apply-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .kr-apply-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+    .kr-apply-btn svg { width: 1.9rem; height: 1.9rem; }
+
+    /* 404 állapot */
+    .kr-404 {
+      padding: clamp(2.4rem, 4vw, 4rem);
+      border-radius: 2rem;
+      border: 1px dashed rgba(255, 255, 255, .25);
+      text-align: center;
+    }
+    .kr-404 h2 { margin: 0 0 1rem; font: 800 clamp(1.9rem, 2vw, 2.4rem)/1.2 'Inter', var(--kr-font); text-transform: uppercase; color: #fff; }
+    .kr-404 p { margin: 0 0 2rem; font: 400 clamp(1.4rem, 1.3vw, 1.6rem)/1.6 'Inter', var(--kr-font); color: var(--kr-muted); }
+    .kr-404 a {
+      display: inline-flex;
+      align-items: center;
+      gap: .8rem;
+      padding: 1.2rem 2.6rem;
+      border-radius: 100px;
+      background: var(--kr-green);
+      color: #06230f;
+      font: 800 1.4rem/1 'Inter', var(--kr-font);
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      text-decoration: none;
+    }
+    .kr-404 a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main class="kr-page">
+    <section class="kr-hero">
+      <div class="kr-rings" aria-hidden="true"></div>
+      <div class="kr-hero-inner">
+        <a class="kr-back" href="karrier.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+          Összes pozíció
+        </a>
+        <div id="kr-head">
+          <span class="kr-hero-cat" id="kr-cat" hidden></span>
+          <h1 id="kr-title">Pozíció</h1>
+          <div class="kr-badges" id="kr-badges" hidden>
+            <span class="kr-badge" id="kr-badge-type"></span>
+            <span class="kr-badge" id="kr-badge-place"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="kr-inner">
+      <div id="kr-content">
+        <div class="kr-section">
+          <h2>Feladatleírás</h2>
+          <p id="kr-intro"></p>
+        </div>
+        <div class="kr-section">
+          <h2>Mit fogsz csinálni?</h2>
+          <ul id="kr-duties"></ul>
+        </div>
+        <div class="kr-section">
+          <h2>Kiket keresünk?</h2>
+          <ul id="kr-requires"></ul>
+        </div>
+        <div class="kr-section">
+          <h2>Mit kapsz cserébe?</h2>
+          <ul id="kr-offers"></ul>
+        </div>
+
+        <div class="kr-apply">
+          <h2>Szívesen dolgoznál velünk?</h2>
+          <p>Küldd el az önéletrajzodat és egy rövid bemutatkozást, és 5 munkanapon belül jelentkezünk. Két beszélgetéses körrel dolgozunk.</p>
+          <a class="kr-apply-btn" id="kr-apply" href="mailto:slam@stream.hu">
+            Jelentkezem
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="kr-404" id="kr-notfound" hidden>
+        <h2>Nincs ilyen pozíció</h2>
+        <p>A megadott pozícióhoz nem találtunk oldalt — lehet, hogy azóta betelt, vagy elírás történt.</p>
+        <a href="karrier.html">Vissza az összes pozícióhoz</a>
+      </div>
+    </section>
+  </main>
+
+<!-- Közös footer — ugyanaz a script tölti be, mint a kezdő oldalon -->
+<div id="slam-footer-mount"></div>
+
+<script src="slam-adatok.js"></script>
+<!-- lejátszó-sáv: a most élő műsor (schedule-data KÖTELEZŐ a nowplayinghez) -->
+<script src="schedule-data.js"></script>
+<script src="slam-nowplaying.js"></script>
+<script src="karrier-adatok.js"></script>
+<script>
+/* ══════════════════════════════════════════════════════════════
+   POZÍCIÓ-ALOLDAL (karrier-reszlet.html) — minden a ?nev=<slug>
+   paraméterből és a karrier-adatok.js KARRIER_JOBS listájából jön.
+   ══════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+
+  function esc(t) {
+    return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
+      return { '&': '&', '<': '<', '>': '>', '"': '"', "'": "'" }[c];
+    });
+  }
+
+  var ICON_CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  var ICON_PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
+
+  var slug = '';
+  try { slug = new URLSearchParams(location.search).get('nev') || ''; } catch (e) {}
+
+  var head = document.getElementById('kr-head');
+  var content = document.getElementById('kr-content');
+  var notfound = document.getElementById('kr-notfound');
+
+  function renderJob() {
+  var job = (typeof KARRIER_JOBS !== 'undefined' ? KARRIER_JOBS : [])
+    .filter(function (j) { return j.slug === slug; })[0] || null;
+
+  if (!job) {
+    if (head) head.hidden = true;
+    if (content) content.hidden = true;
+    if (notfound) notfound.hidden = false;
+    document.title = 'Nincs ilyen pozíció — SLAM Karrier';
+    return;
+  }
+  if (head) head.hidden = false;
+  if (content) content.hidden = false;
+  if (notfound) notfound.hidden = true;
+
+  /* ---- fejléc ---- */
+  document.title = job.title + ' — SLAM Karrier';
+  var setMeta = function (id, val) { var el = document.getElementById(id); if (el) el.setAttribute('content', val); };
+  setMeta('kr-meta-desc', job.title + ' — nyitott pozíció a SLAM-nél (' + job.cat + ', ' + job.place + ').');
+  setMeta('kr-og-title', job.title + ' — SLAM Karrier');
+  setMeta('kr-og-desc', job.intro);
+
+  var catEl = document.getElementById('kr-cat');
+  catEl.textContent = job.cat;
+  catEl.hidden = false;
+
+  document.getElementById('kr-title').textContent = job.title;
+
+  var badgeType = document.getElementById('kr-badge-type');
+  badgeType.innerHTML = ICON_CLOCK + esc(job.type);
+  var badgePlace = document.getElementById('kr-badge-place');
+  badgePlace.innerHTML = ICON_PIN + esc(job.place);
+  document.getElementById('kr-badges').hidden = false;
+
+  /* ---- tartalom ---- */
+  document.getElementById('kr-intro').textContent = job.intro;
+
+  function fillList(id, items) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = (items || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+  }
+  fillList('kr-duties', job.duties);
+  fillList('kr-requires', job.requires);
+  fillList('kr-offers', job.offers);
+
+  /* ---- jelentkezés gomb → mailto a pozíció nevével ---- */
+  var apply = document.getElementById('kr-apply');
+  if (apply) {
+    apply.setAttribute('href',
+      'mailto:slam@stream.hu?subject=' +
+      encodeURIComponent('Jelentkezés — ' + job.title + ' (SLAM Karrier)'));
+  }
+  }
+
+  renderJob();
+
+  /* az admin rekord (admin.html → Karrier fül) felülírja a statikus listát,
+     ha van karrier kulcs a rekordban */
+  if (window.SLAM_ADATOK && SLAM_ADATOK.get) {
+    SLAM_ADATOK.get().then(function (rec) {
+      if (!rec || !Array.isArray(rec.karrier)) return;
+      KARRIER_JOBS = rec.karrier;
+      renderJob();
+    }).catch(function () {});
+  }
+})();
+</script>
+
+</body>
+</html>

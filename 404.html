@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>404 — Az oldal nem található | SLAM</title>
+  <link rel="shortcut icon" href="/img/01/logos.png">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Az oldal nem található. Menj vissza a kezdőlapra, és onnan folytasd a SLAM-en!">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="404 — Az oldal nem található | SLAM">
+  <meta property="og:description" content="Az oldal nem található. Menj vissza a kezdőlapra, és onnan folytasd a SLAM-en!">
+
+  <!-- Közös fejléc / footer / lejátszó: ugyanazok a fájlok, mint a kezdő oldalon -->
+  <link href="_app/immutable/assets/0.b9ef364e.css" rel="stylesheet">
+  <link rel="stylesheet" href="_app/immutable/assets/slamcss-all.css?v=20261025a">
+  <script src="_app/immutable/entry/slam-all.js?v=20261025a"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      --nf-gut: clamp(1.6rem, 4vw, 3.2rem);
+      --nf-green: #11e281;
+      --nf-ink: #050708;
+    }
+
+    .nf-page { display: block; width: 100%; overflow-x: clip; }
+
+    /* ═══ HERO — ugyanaz a minta, mint a musorok/djs/hallgatas fejlécén ═══ */
+    .nf-hero {
+      position: relative;
+      isolation: isolate;
+      width: 100%;
+      min-height: clamp(30rem, 38vw, 54rem);
+      background: linear-gradient(180deg, #0062f2 0%, #0545a8 100%);
+      color: #fff;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+    }
+    .nf-hero-rings {
+      position: absolute;
+      z-index: 1;
+      right: -8%;
+      top: -55%;
+      width: 46%;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background: radial-gradient(circle closest-side,
+        rgba(255,255,255,.16) 0 40.84%,
+        rgba(255,255,255,.11) 40.84% 61.71%,
+        rgba(255,255,255,.07) 61.71% 80.63%,
+        rgba(255,255,255,.04) 80.63% 100%);
+      pointer-events: none;
+    }
+    .nf-hero-inner {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 130rem;
+      margin: 0 auto;
+      padding: clamp(4rem, 6vw, 7rem) var(--nf-gut);
+    }
+
+    .nf-code {
+      margin: 0 0 clamp(1rem, 1.6vw, 1.8rem);
+      font: 900 clamp(7rem, 15vw, 14rem)/.9 'Inter', var(--font-primary, sans-serif);
+      letter-spacing: .02em;
+      color: #fff;
+      text-shadow: 0 18px 50px rgba(0, 0, 0, .35);
+    }
+    .nf-title {
+      margin: 0 0 clamp(.8rem, 1.2vw, 1.6rem);
+      font: 800 clamp(2.2rem, 2.4vw, 3.8rem)/1.15 'Inter', var(--font-primary, sans-serif);
+      text-transform: uppercase;
+      color: #fff;
+    }
+    .nf-title::after {
+      content: '';
+      display: block;
+      width: 3.2rem;
+      height: .3rem;
+      margin-top: 1rem;
+      border-radius: 1rem;
+      background: var(--nf-green);
+    }
+    .nf-desc {
+      margin: 0;
+      max-width: min(64%, 64rem);
+      font: 400 clamp(1.5rem, 1.3vw, 2rem)/1.5 'Inter', var(--font-primary, sans-serif);
+      color: #fff;
+    }
+
+    .nf-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.4rem;
+      margin-top: clamp(2.2rem, 3vw, 3.2rem);
+    }
+    .nf-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .8rem;
+      padding: 1.4rem 3rem;
+      border-radius: 100px;
+      font: 800 1.5rem/1 'Inter', var(--font-primary, sans-serif);
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: background .2s ease, transform .2s ease, filter .2s ease;
+    }
+    .nf-btn-main {
+      background: var(--nf-green);
+      color: var(--nf-ink);
+    }
+    .nf-btn-main:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .nf-btn-ghost {
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, .35);
+      background: rgba(255, 255, 255, .08);
+    }
+    .nf-btn-ghost:hover { background: rgba(255, 255, 255, .16); transform: translateY(-1px); }
+    .nf-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+    .nf-code, .nf-title, .nf-desc, .nf-actions { animation: nf-rise .7s cubic-bezier(.2,.7,.2,1) both; }
+    .nf-title { animation-delay: .06s; }
+    .nf-desc { animation-delay: .12s; }
+    .nf-actions { animation-delay: .18s; }
+    @keyframes nf-rise { from { opacity: 0; transform: translateY(1.4rem); } }
+    @media (prefers-reduced-motion: reduce) {
+      .nf-code, .nf-title, .nf-desc, .nf-actions { animation: none !important; }
+    }
+    @media (max-width: 700px) {
+      .nf-hero { min-height: auto; }
+      .nf-desc { max-width: 100%; }
+      .nf-hero-rings { display: none; }
+      .nf-btn { width: 100%; justify-content: center; }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="nf-page">
+    <section class="nf-hero">
+      <div class="nf-hero-rings" aria-hidden="true"></div>
+      <div class="nf-hero-inner">
+        <p class="nf-code">404</p>
+        <h1 class="nf-title">Ez az oldal nem található</h1>
+        <p class="nf-desc">Lehet, hogy elírted a címet, vagy az oldalt időközben eltávolítottuk. Menj vissza a kezdőlapra — ott minden megvan!</p>
+        <div class="nf-actions">
+          <a class="nf-btn nf-btn-main" href="/">Kezdőlap</a>
+          <a class="nf-btn nf-btn-ghost" href="/musorok">Műsorok</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Közös footer — ugyanaz a script tölti be, mint a kezdő oldalon -->
+  <div id="slam-footer-mount"></div>
+
+  <!-- Lejátszó-sáv: a most élő műsor adatai (mint a többi oldalon) -->
+  <script src="schedule-data.js"></script>
+  <script src="slam-nowplaying.js"></script>
+</body>
+</html>

@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SLAM — Akcióink</title>
+  <link rel="shortcut icon" href="/img/ooslam-removebg-preview.png">
+
+  <!-- Közös fejléc / footer / lejátszó: ugyanazok a fájlok, mint a többi oldalon -->
+  <link rel="stylesheet" href="theme.css">
+  <link href="_app/immutable/assets/0.b9ef364e.css" rel="stylesheet">
+  <link rel="stylesheet" href="_app/immutable/assets/slamcss-all.css?v=20261025a">
+  <script src="_app/immutable/entry/slam-all.js?v=20261025a"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      --blg-gut: clamp(1.6rem, 2vw, 3.2rem);   /* oldalsó margó (hero szöveg + rács) */
+      --blg-date: #8c8f96;
+    }
+
+    .blg-page { display: block; width: 100%; overflow-x: clip; }
+
+    /* ---------- HERO: bal oldalt fekete + cím/leírás, jobb oldalt színátmenet + fotó ----------
+       Arányok a referenciából (1275×257): magasság = a szélesség ~20,2%-a. */
+    .blg-hero {
+      position: relative;
+      isolation: isolate;
+      width: 100%;
+      height: clamp(24rem, 20.16vw, 42rem);
+      background: linear-gradient(180deg, #0062f2 0%, #0545a8 100%);
+      color: #fff;
+      overflow: hidden;
+    }
+
+    .blg-hero-inner {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      max-width: 130rem;
+      margin: 0 auto;
+      padding: 0 var(--blg-gut);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .blg-hero-title {
+      margin: 0 0 clamp(.8rem, 1.2vw, 1.6rem);
+      font: 800 clamp(2.2rem, 2.2vw, 3.6rem)/1.15 'Inter', var(--font-primary, sans-serif);
+      text-transform: uppercase;
+      color: #fff;
+    }
+
+    .blg-hero-desc {
+      margin: 0;
+      max-width: min(60%, 72rem);
+      font: 400 clamp(1.4rem, 1.25vw, 2rem)/1.5 'Inter', var(--font-primary, sans-serif);
+      color: #fff;
+    }
+
+    .blg-hero-photo {
+      position: absolute;
+      z-index: 1;
+      right: 0;
+      bottom: 0;
+      height: 100%;
+      width: auto;
+      max-width: 48%;
+      object-fit: contain;
+      object-position: bottom right;
+      pointer-events: none;
+      user-select: none;
+    }
+
+
+    .blg-hero-title::after {
+      content: ''; display: block; width: 3.2rem; height: .3rem; margin-top: 1rem;
+      border-radius: 1rem; background: #11e281;
+    }
+    .blg-hero-title, .blg-hero-desc {
+      animation: blg-rise .7s cubic-bezier(.2,.7,.2,1) both;
+    }
+    .blg-hero-title { animation-delay: .08s; }
+    .blg-hero-desc { animation-delay: .16s; }
+    @keyframes blg-rise { from { opacity: 0; transform: translateY(1.4rem); } }
+    @media (prefers-reduced-motion: reduce) {
+      .blg-hero-title, .blg-hero-desc { animation: none !important; }
+    }
+
+    /* ---------- lista ---------- */
+    .blg-list {
+      max-width: 130rem;
+      margin: 0 auto;
+      padding: clamp(2.4rem, 3.2vw, 4rem) var(--blg-gut) 0;
+      /* hely a lebegő mini-lejátszónak az utolsó sor alatt */
+      padding-bottom: clamp(9rem, 14vw, 12rem);
+    }
+
+    .blg-title {
+      margin: 0 0 clamp(1.6rem, 1.9vw, 2.4rem);
+      font: 800 clamp(2rem, 1.9vw, 3rem)/1.15 'Inter', var(--font-primary, sans-serif);
+      text-transform: uppercase;
+      color: #fff;
+    }
+
+    .blg-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(2.4rem, 2.6vw, 3.6rem) clamp(1.2rem, 1.25vw, 1.6rem);
+    }
+
+    .blg-card {
+      display: block;
+      min-width: 0;
+      color: inherit;
+      text-decoration: none;
+    }
+    .blg-card:focus-visible { outline: 2px solid #11e281; outline-offset: 4px; border-radius: 1.4rem; }
+
+    .blg-card {
+      transition: transform .35s cubic-bezier(.2,.7,.2,1);
+    }
+    .blg-card-media {
+      display: block;
+      overflow: hidden;
+      border-radius: clamp(1rem, 1.1vw, 1.4rem);
+      background: #0f1b2e;
+      transition: box-shadow .35s ease;
+    }
+    .blg-card-img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      background: #0f1b2e;
+      transition: transform .6s cubic-bezier(.2,.7,.2,1), filter .35s ease;
+      will-change: transform;
+    }
+    .blg-card-title { transition: color .25s ease; }
+
+    @media (hover: hover) {
+      .blg-card:hover { transform: translateY(-4px); }
+      .blg-card:hover .blg-card-media { box-shadow: 0 1.2rem 3rem rgba(2, 96, 240, .35); }
+      .blg-card:hover .blg-card-img { transform: scale(1.08); filter: brightness(1.08); }
+      .blg-card:hover .blg-card-title { color: #11e281; }
+    }
+    .blg-card:active { transform: translateY(-1px) scale(.99); }
+    @media (prefers-reduced-motion: reduce) {
+      .blg-card, .blg-card-img, .blg-card-media, .blg-card-title { transition: none !important; }
+      .blg-card:hover, .blg-card:hover .blg-card-img { transform: none !important; }
+    }
+
+    .blg-card-title {
+      margin: clamp(1rem, 1.1vw, 1.4rem) 0 0;
+      font: 800 clamp(1.4rem, 1.18vw, 1.7rem)/1.45 'Inter', var(--font-primary, sans-serif);
+      text-transform: uppercase;
+      color: #fff;
+    }
+
+    .blg-card-date {
+      margin: clamp(.5rem, .6vw, .8rem) 0 0;
+      font: 400 clamp(1.2rem, .95vw, 1.4rem)/1.3 'Inter', var(--font-primary, sans-serif);
+      color: var(--blg-date);
+    }
+
+    .blg-empty {
+      margin: 0;
+      font: 400 clamp(1.4rem, 1.25vw, 1.8rem)/1.5 'Inter', var(--font-primary, sans-serif);
+      color: var(--blg-date);
+    }
+
+    @media (max-width: 900px) {
+      .blg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 700px) {
+      .blg-hero { height: auto; min-height: 20rem; padding: 3.2rem 0; }
+      .blg-hero-inner { height: auto; }
+      .blg-hero-desc { max-width: 100%; }
+      .blg-hero-photo { display: none; }
+      
+    }
+    @media (max-width: 560px) {
+      .blg-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ---------- footer: középre zárva (mint a többi oldalon) ---------- */
+    footer.footer.svelte-tk8rio {
+      width: 100% !important;
+      max-width: 130rem !important;
+      left: auto !important;
+      right: auto !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+      padding-left: clamp(1.6rem, 4vw, 3.2rem) !important;
+      padding-right: clamp(1.6rem, 4vw, 3.2rem) !important;
+      box-sizing: border-box !important;
+    }
+  </style>
+</head>
+<body>
+
+<main class="blg-page">
+  <section class="blg-hero">
+    <img class="blg-hero-photo" id="blg-hero-photo" src="img/01/bloghatter.png" alt="" onerror="this.remove()">
+    <div class="blg-hero-inner">
+      <h1 class="blg-hero-title">Akcióink</h1>
+      <p class="blg-hero-desc">Nyereményjátékok, rendezvények és különleges kampányok a SLAM-nél. Itt találod az összes akciónkat egy helyen.</p>
+    </div>
+  </section>
+
+  <section class="blg-list">
+    <h2 class="blg-title">Akcióink</h2>
+    <div class="blg-grid" id="blg-grid"></div>
+    <p class="blg-empty" id="blg-empty" hidden>Jelenleg nincs aktív akció — nézz vissza hamarosan!</p>
+  </section>
+</main>
+
+<div id="slam-footer-mount"></div>
+
+<script src="slam-adatok.js"></script>
+<script src="schedule-data.js"></script>
+<script>
+  /* ── Akciók: a SAJÁT szerver adatok.php tárolójából, mint a kezdőlap
+     AKCIÓINK szekciója és az admin.html is. Először a statikus tartalék
+     jelenik meg, majd ha az adatok betöltődik, az felülírja. Hiba /
+     üres tároló esetén a tartalék marad. */
+  var ADATOK_URL = window.SLAM_ADATOK_URL || 'adatok.php?f=tarolo';
+
+  /* Akciók: az admin.html „Akciók” füléről (record.actions).
+     Minden akciónak saját oldala van: blogs/actions/<cím-szlög>.html
+     (kivéve, ha az "Egyedi link" mezőben saját/külső URL van megadva).
+     FONTOS: ez a slugify UGYANAZ, mint az index.html-ben, az admin.html-ben és
+     a blogs/actions/alap.html-ben — ha módosítod, mindenhol ugyanúgy módosítsd! */
+  function slugify(str) {
+    var s = String(str == null ? '' : str);
+    if (s.normalize) s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return s.toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 72)
+      .replace(/-+$/, '');
+  }
+  function actionHref(p) {
+    var l = String((p && p.link) || '').trim();
+    if (l) return l;
+    return 'blogs/actions/' + (slugify(p && p.cim) || slugify(p && p.id) || ('akcio-' + (p && p.id || ''))) + '.html';
+  }
+
+  /* Tartalék (a kezdőlap kézzel írt akciója) — csak akkor látszik, ha a Binben még nincs "actions" kulcs. */
+  var FALLBACK_POSTS = [
+    {
+      "link": "artikelen/nyaronisslam.html",
+      "kep": "img/újabbak a webhez/FEJLÉC-SUMMER.png",
+      "cim": "Hallgasd nyáron is a legnagyobb kedvenceket!"
+    }
+  ];
+
+  var MONTHS = ['január','február','március','április','május','június','július','augusztus','szeptember','október','november','december'];
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function linkFor(p) {
+    return actionHref(p);
+  }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function sameDay(a, b) {
+    return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  }
+  /* "Ma, 08:00" / "Tegnap, 17:55" / "2025. augusztus 22." (az idő csak akkor, ha az adatban van) */
+  function fmtDate(p) {
+    var raw = p && p.datum;
+    if (!raw) return '';
+    var d = new Date(String(raw).replace(' ', 'T'));
+    if (isNaN(d.getTime())) return '';
+    var t = /\d{1,2}:\d{2}/.test(String(raw)) ? ', ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) : '';
+    var today = new Date(), yest = new Date();
+    yest.setDate(yest.getDate() - 1);
+    if (sameDay(d, today)) return 'Ma' + t;
+    if (sameDay(d, yest)) return 'Tegnap' + t;
+    return d.getFullYear() + '. ' + MONTHS[d.getMonth()] + ' ' + d.getDate() + '.' + t;
+  }
+  function sortByDate(list) {
+    return list.slice().sort(function (a, b) {
+      return String(b.datum || '').localeCompare(String(a.datum || ''));
+    });
+  }
+
+  function cardHtml(p) {
+    var cim = esc(p.cim || '');
+    var date = fmtDate(p);
+    return (
+      '<a class="blg-card" href="' + esc(linkFor(p)) + '">' +
+        '<span class="blg-card-media">' +
+          (p.kep ? '<img class="blg-card-img" src="' + esc(p.kep) + '" alt="' + cim + '" loading="lazy">'
+                 : '<span class="blg-card-img"></span>') +
+        '</span>' +
+        '<h3 class="blg-card-title">' + cim + '</h3>' +
+        (date ? '<p class="blg-card-date">' + esc(date) + '</p>' : '') +
+      '</a>'
+    );
+  }
+
+  function render(posts) {
+    var grid = document.getElementById('blg-grid');
+    var empty = document.getElementById('blg-empty');
+    posts = posts.filter(function (p) { return p && p.cim; });
+    if (grid) grid.innerHTML = sortByDate(posts).map(cardHtml).join('');
+    if (empty) empty.hidden = posts.length !== 0;
+  }
+
+  render(FALLBACK_POSTS);
+
+  /* a slam-adatok.js automatikusan a legjobban elérhető forrást választja
+     (Vercel /api/tarolo → régi PHP → statikus JSON) */
+  SLAM_ADATOK.get()
+    .then(function (rec) {
+      /* nincs "actions" kulcs → marad a tartalék; tömb (akár üres) → az admin vezérli */
+      if (rec && Array.isArray(rec.actions)) render(rec.actions);
+    })
+    .catch(function (err) {
+      console.error('SLAM: az akciókat nem sikerült betölteni (slam-adatok), a tartalék marad.', err);
+    });
+
+  /* Hero kép: img/01/bloghatter.png (a HTML-ben, a .blg-hero-photo elemben) */
+</script>
+
+<script>
+  /* Lejátszó-tartalék: ha a slam-all.js audio-motorja nem jön létre, a gomb akkor is működjön */
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('.slamp-play, .slam-mini-play');
+    if (!btn || typeof window.playPause === 'function') return;
+    e.stopImmediatePropagation();
+    if (!window.audio) {
+      window.audio = new Audio(window.SLAM_STREAM_URL || 'https://freestream.hu:8340/slamhu');
+    }
+    window.audio.paused ? window.audio.play() : window.audio.pause();
+  }, true);
+  window.addEventListener('load', function () {
+    console.log('SLAM player:', typeof window.playPause, window.audio ? 'audio OK' : 'NINCS audio', window.SLAM_STREAM_URL);
+  });
+</script>
+
+<script>
+  /* ── Lejátszó-sáv adatai: a most élő műsor (pl. "21:00 - 00:00 / EVENING BITES") ──
+     A slam-all.js a 'slam:now-playing' eseményből tölti ki a
+     műsor nevét, idősávját és fotóját. Ezt az eseményt a slam-all.js csak akkor küldi magától, ha van .hero. */
+  (function () {
+    function toMins(t){var p=t.split(':').map(Number); return p[0]*60+p[1];}
+
+    function showsFor(date) {
+      if (typeof SLAM_SCHEDULE !== 'undefined' && SLAM_SCHEDULE.getShowsFor) {
+        try { return SLAM_SCHEDULE.getShowsFor(date) || []; } catch (e) {}
+      }
+      var idx = date.getDay() === 0 ? 6 : date.getDay() - 1;
+      return (typeof SHOWS !== 'undefined' && SHOWS[idx]) || [];
+    }
+
+    function pick() {
+      var now = new Date();
+      var nowM = now.getHours() * 60 + now.getMinutes();
+      var list = showsFor(now), current = null, next = null;
+      for (var i = 0; i < list.length; i++) {
+        var s = list[i], start = toMins(s.time), end = toMins(s.end);
+        if (end <= start) end += 1440;
+        var n = nowM;
+        if (end > 1440 && nowM < start) n += 1440;
+        if (n >= start && n < end) { current = s; break; }
+      }
+      for (var j = 0; j < list.length; j++) {
+        if (toMins(list[j].time) > nowM) { next = list[j]; break; }
+      }
+      if (!next) { var t = new Date(now); t.setDate(t.getDate() + 1); next = showsFor(t)[0] || null; }
+      return { current: current, next: next, nowM: nowM };
+    }
+
+    function broadcast() {
+      var r = pick(), c = r.current, pct = null, remain = null;
+      if (c) {
+        var st = toMins(c.time), en = toMins(c.end), n = r.nowM;
+        if (en <= st) en += 1440;
+        if (en > 1440 && n < st) n += 1440;
+        pct = Math.max(0, Math.min(100, (n - st) / (en - st) * 100));
+        remain = Math.max(0, Math.round(en - n));
+      }
+      var photo = (c && (c.photo || (c.dj && typeof DJ_PHOTOS !== 'undefined' && DJ_PHOTOS[c.dj]))) || null;
+      document.dispatchEvent(new CustomEvent('slam:now-playing', { detail: {
+        current: !!c,
+        name: c ? c.name : 'SLAM Non-Stop',
+        dj: (c && c.dj) || 'SLAM Radio',
+        time: c ? c.time : null,
+        end: c ? c.end : null,
+        photo: photo,
+        initial: (c && c.initial) || (c ? c.name.charAt(0) : 'S'),
+        progressPct: pct,
+        remainMin: remain,
+        next: r.next ? { name: r.next.name, dj: r.next.dj, time: r.next.time } : null
+      }}));
+    }
+
+    /* a lejátszó-sáv DOM-ja kis késéssel épül fel -> többször elküldjük;
+       a dátum-felülírások betöltése után is, majd percenként */
+    window.addEventListener('load', function () {
+      [300, 900, 2000, 4000].forEach(function (ms) { setTimeout(broadcast, ms); });
+      if (typeof SLAM_SCHEDULE !== 'undefined' && SLAM_SCHEDULE.ready) SLAM_SCHEDULE.ready.then(broadcast);
+      setInterval(broadcast, 60000);
+    });
+  })();
+</script>
+
+</body>
+</html>
