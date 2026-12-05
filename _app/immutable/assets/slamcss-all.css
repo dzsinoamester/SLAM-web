@@ -4711,7 +4711,9 @@ body::after {
       ha mégis kelljen, vedd ki ezt a sort */
     .slam-nav-search { display: none !important; }
 
-    .slam-nav-right { gap: 0 !important; align-self: stretch !important; margin-left: auto !important; }
+    /* a .slam-nav-right hézagát/szélességét már a fejléc saját (snx-*) modulja
+       állítja — itt nem írjuk felül, hogy ne kelljen !important-tal harcolni */
+    .slam-nav-right { margin-left: auto !important; }
 
     /* ---------- FIÓKOM gomb — 1:1 a referenciakép (608 × 174) szerint ----------
       Minden méret a referencia egységeiben van megadva (--u = a sáv

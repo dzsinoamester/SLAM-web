@@ -2168,233 +2168,812 @@ window.SLAM_NOWPLAYING_FALLBACK = "mostszol.txt";
 })();
 
 (function () {
+  'use strict';
 
-  var CSS = ""
-  + "@import url('https://fonts.googleapis.com/css2?family=Inter:wght@700;900&display=swap');"
-  + ":root{--slam-green:#11E281;--slam-green-2:#27dc54;--slam-blue:#0260F0;--ink:#050708;--ink-2:#0c0f10;}"
-  + ".slam-nav{position:relative;background:var(--ink);color:#fff;display:flex;align-items:center;gap:25.6px;padding:0 25.6px;height:70.4px;box-sizing:border-box;}"
-  + ".slam-nav-left{display:flex;align-items:center;gap:30.4px;z-index:1;}"
-  + ".slam-nav-burger{flex-shrink:0;width:35.2px;height:35.2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5.44px;background:none;border:none;cursor:pointer;padding:0;}"
-  + ".slam-nav-burger span{display:block;width:100%;height:3.4px;background:#fff;border-radius:2px;transition:transform .25s ease,opacity .2s ease;}"
-  + ".slam-nav-burger.is-open span:nth-child(1){transform:translateY(7.4px) rotate(45deg);}"
-  + ".slam-nav-burger.is-open span:nth-child(2){opacity:0;}"
-  + ".slam-nav-burger.is-open span:nth-child(3){transform:translateY(-7.4px) rotate(-45deg);}"
-  + ".slam-nav-logo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;height:70px;max-width:44%;text-decoration:none;}"
-  + ".slam-nav-logo .logo-img{max-height:100%;max-width:100%;width:auto;height:auto;display:block;}"
-  + ".slam-nav-links{display:flex;align-items:center;gap:33.6px;}"
-  + ".slam-nav-links a{color:#fff;text-decoration:none;font:800 15.2px/1 'Inter',sans-serif;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;transition:opacity .15s ease;}"
-  + ".slam-nav-links a:hover{opacity:.75;}"
-  + ".slam-nav-right{display:flex;align-items:center;gap:22.4px;margin-left:auto;z-index:1;}"
-  + ".slam-nav-search{display:flex;flex-direction:row-reverse;align-items:center;gap:8px;background:none;border:none;color:#fff;cursor:pointer;font:800 13.12px/1 'Inter',sans-serif;text-transform:uppercase;letter-spacing:.04em;}"
-  + ".slam-nav-search svg{width:18.4px;height:18.4px;}"
-  + ".slam-nav-account{display:flex;align-items:center;gap:9.6px;color:var(--ink);text-decoration:none;background:#ffffff;padding:8px 24px 9.6px 11.2px;border-radius:1000px 0px 0px 1000px;font:800 16px/1 'Inter',sans-serif;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;margin-right:-25.6px;transition:background .2s ease,padding .2s ease;}"
-  + ".slam-nav-account:hover{background:#d5d5d8;}"
-  + ".slam-nav-account .avatar{width:32px;height:32px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}"
-  + ".slam-nav-account .avatar svg{width:100%;height:100%;color:var(--ink);}"
-  + ".slam-nav-links-row2{display:none;background:var(--ink-2);border-bottom:1px solid rgba(255,255,255,.08);padding:12.8px 25.6px;gap:27.2px;}"
-  + ".slam-nav-links-row2 a{color:#fff;text-decoration:none;font:800 14.08px/1 'Inter',sans-serif;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;transition:opacity .15s ease;}"
-  + ".slam-nav-links-row2 a:hover{opacity:.75;}"
-  + "@media (max-width:1024px){.slam-nav-links{display:none;}.slam-nav-links-row2{display:flex;}}"
-  + "@media (max-width:560px){.slam-nav{height:62.4px;padding:0 17.6px;gap:16px;}.slam-nav-logo{height:35.2px;max-width:46%;}.slam-nav-right{gap:12.8px;}.slam-nav-search span.label{display:none;}.slam-nav-account .label{display:none;}.slam-nav-account{padding:7.2px;margin-right:-17.6px;}.slam-nav-links-row2{overflow-x:auto;padding:11.2px 17.6px;}.slam-nav-links-row2::-webkit-scrollbar{display:none;}}"
-  + ".slam-drawer-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:998;opacity:0;pointer-events:none;transition:opacity .3s ease;}"
-  + ".slam-drawer-backdrop.is-open{opacity:1;pointer-events:auto;}"
-  + ".slam-drawer{position:fixed;top:0;bottom:0;left:0;width:100%;max-width:340px;background:var(--ink-2);color:#fff;z-index:999;display:flex;flex-direction:column;padding:22.4px 25.6px 32px;transform:translateX(-100%);transition:transform .32s cubic-bezier(.4,0,.2,1);overflow-y:auto;box-shadow:18px 0 40px -20px rgba(0,0,0,.6);}"
-  + ".slam-drawer.is-open{transform:translateX(0);}"
-  + ".slam-drawer-top{display:flex;justify-content:flex-end;margin-bottom:25.6px;}"
-  + ".slam-drawer-close{width:35.2px;height:35.2px;background:none;border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;}"
-  + ".slam-drawer-close svg{width:22.4px;height:22.4px;}"
-  + ".slam-drawer-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;}"
-  + ".slam-drawer-list li{border-bottom:1px solid rgba(255,255,255,.08);}"
-  + ".slam-drawer-list a{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18.4px 0;color:#fff;text-decoration:none;font:800 16.8px/1 'Inter',sans-serif;text-transform:uppercase;letter-spacing:.02em;}"
-  + ".slam-drawer-list a svg{width:18.4px;height:18.4px;flex-shrink:0;color:var(--slam-green);}"
-  + ".slam-drawer-list li.is-sub a{font-size:15.2px;color:rgba(255,255,255,.85);padding-left:3.2px;}"
-  + ".slam-drawer-social-label{margin-top:32px;font:800 12.8px/1 'Inter',sans-serif;text-transform:uppercase;letter-spacing:.04em;color:rgba(255,255,255,.55);}"
-  + ".slam-drawer-socials{display:flex;gap:11.2px;margin-top:12.8px;flex-wrap:wrap;}"
-  + ".slam-drawer-socials a{width:41.6px;height:41.6px;border-radius:9px;background:var(--slam-green);display:flex;align-items:center;justify-content:center;color:var(--ink);}"
-  + ".slam-drawer-socials a svg{width:20px;height:20px;}"
-  + ".slam-drawer-brand{margin-top:35.2px;display:flex;align-items:center;}"
-  + ".slam-drawer-brand .logo-img{height:25.6px;width:auto;opacity:.8;}"
-  + "body.no-scroll{overflow:hidden;}";
+  /* =========================================================
+     SLAM — ÚJ FEJLÉC (2026-12)
 
+     Felépítés (a beküldött referenciák szerint):
+       • felül egy „lebegő" üveges pirula: logó, menüpontok
+         (Kezdőlap / Blogjaink / Rádió / Toplisták / Kapcsolat),
+         jobbra kör alakú kereső / fiók / menü gombok
+       • a nyilas menüpontok alatt legördülő, üveges panel
+         (ikon + cím + leírás, két oszlopban)
+       • hamburgerre teljes képernyős kék menü: nagy tipográfiás
+         lista (+/- nyitható almenükkel), MOST SZÓL kártya,
+         Fiókom + kereső, közösségi ikonok; mobilon alul
+         lejátszó-sáv + Fiókom/közösségi sor
 
-  /* ---- ÚJ MENÜ (Radio 538-stílus): főlista nyilakkal + almenü "Vissza" gombbal ----
-     Ha egy menüponthoz TÖBB oldal tartozik, add meg a "children" tömböt —
-     ekkor a pont nyilat kap, és rákattintva almenü csúszik be.
-     Ha nincs "children", sima link lesz (nyíl nélkül). */
-  var DRAWER_ITEMS = [
-    { label: 'Kezdőlap',   href: 'index.html' },
-    { label: 'Blogjaink',  href: '', children: [
-        { label: 'Összes blog',       href: 'blogs.html' },
-        { label: 'Akciók',         href: 'action.html' }
-    ] },
-    { label: 'Rádió',  href: '', children: [        
-        { label: 'Archívum',    href: 'archivum.html' },
-        { label: 'Eddig szóltak',       href: 'playlist.html' },        
-        { label: 'Hallgatás',       href: 'hallgatas.html' },
-        { label: 'Műsorrend',         href: 'musorrend.html' },
-        { label: 'Műsorok',         href: 'musorok.html' },        
-        { label: 'Műsorvezetők',    href: 'djs.html' }
-    ] },
-    { label: 'Toplisták', href: '', children: [
-        { label: 'Összes toplista',       href: 'toplistak.html' },
-        { label: 'NON-STOP TOP 40',       href: 'top40.html' }
-    ] },
-    { label: 'Karrier',    href: 'karrier.html' },
-    { label: 'Kapcsolat',  href: 'kapcsolat.html' },
-    // { label: 'Fiókom', href: '#', account: true }
+     A fejléc a body legelejére, a normál folyásba kerül (mint
+     eddig), így nem takarja el a tartalmat és nem kell a
+     body-nak felső paddingot adni.
+     ========================================================= */
+
+  var GREEN = '#11e281';
+
+  var ICON = {
+    wave: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4"/></svg>',
+    calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>',
+    grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="4" width="6" height="6" rx="1.8"/><rect x="14" y="4" width="6" height="6" rx="1.8"/><rect x="4" y="14" width="6" height="6" rx="1.8"/><rect x="14" y="14" width="6" height="6" rx="1.8"/></svg>',
+    person: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/></svg>',
+    star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.2 1 5.9L12 17l-5.2 2.8 1-5.9-4.3-4.2 5.9-.8z"/></svg>',
+    headphones: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="13.5" width="4.5" height="7" rx="2.2"/><rect x="17" y="13.5" width="4.5" height="7" rx="2.2"/></svg>',
+    chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>',
+    article: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>'
+  };
+
+  var CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  var USER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/></svg>';
+  var SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>';
+  var CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  var PLUS = '<svg class="snx-ic-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+  var MINUS = '<svg class="snx-ic-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>';
+  var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>';
+  var BARS = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="10" width="2.6" height="8" rx="1.3"/><rect x="7.8" y="6" width="2.6" height="12" rx="1.3"/><rect x="12.6" y="3" width="2.6" height="15" rx="1.3"/><rect x="17.4" y="8" width="2.6" height="10" rx="1.3"/></svg>';
+  var PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+  var PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>';
+
+  var SOCIALS = [
+    { label: 'Facebook', href: 'https://www.facebook.com/slamwelovemusic', icon: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1V8c0-.9.25-1.5 1.55-1.5H17V3.6C16.7 3.55 15.7 3.5 14.6 3.5c-2.3 0-3.9 1.4-3.9 4v2.4H8v3.1h2.7V21h2.8Z"/></svg>' },
+    { label: 'Instagram', href: 'https://www.instagram.com/slamwelovemusic/', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>' },
+    { label: 'YouTube', href: 'https://www.youtube.com/@slamhu', icon: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2s-.2-1.5-.8-2.1c-.8-.8-1.7-.8-2.1-.9C15.9 4 12 4 12 4s-3.9 0-6.7.2c-.4 0-1.3.1-2.1.9-.6.6-.8 2.1-.8 2.1S2.2 9 2.2 10.7v1.6c0 1.8.2 3.5.2 3.5s.2 1.5.8 2.1c.8.8 1.8.8 2.3.9 1.7.1 6.5.2 6.5.2s3.9 0 6.7-.2c.4 0 1.3-.1 2.1-.9.6-.6.8-2.1.8-2.1s.2-1.7.2-3.5v-1.6c0-1.7-.2-3.5-.2-3.5ZM9.9 14.6V8.9l5.4 2.9-5.4 2.8Z"/></svg>' }
   ];
 
-  function buildDrawerHtml() {
-    var arrowSvg = '<svg class="nd-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M14 5l7 7-7 7"/></svg>';
-    var backSvg  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12H3M10 5l-7 7 7 7"/></svg>';
-    var closeSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 3l18 18M21 3 3 21"/></svg>';
-    var mainItems = '', subPanes = '';
-    DRAWER_ITEMS.forEach(function (it, i) {
-      if (it.children && it.children.length) {
-        mainItems += '<li><button type="button" class="nd-item" data-open="sub' + i + '"><span>' + it.label + '</span>' + arrowSvg + '</button></li>';
-        subPanes += '<div class="nd-pane" data-pane="sub' + i + '" aria-label="' + it.label + '"><ul class="nd-list">' +
-          it.children.map(function (c) {
-            return '<li><a class="nd-item" href="' + c.href + '"><span>' + c.label + '</span></a></li>';
-          }).join('') + '</ul></div>';
-      } else if (it.account) {
-        mainItems += '<li><a class="nd-item" href="#" aria-label="Fiókom"><span>' + it.label + '</span></a></li>';
-      } else {
-        mainItems += '<li><a class="nd-item" href="' + it.href + '"><span>' + it.label + '</span></a></li>';
-      }
+  /* ---------------------------------------------------------
+     MENÜSZERKEZET — itt szerkeszd a menüpontokat.
+     • children: almenük (legördülő panel + teljes képernyős lista)
+     • chips:    a teljes képernyős menüben megjelenő pirulák
+                 (ha nincs, a children jelenik meg)
+     --------------------------------------------------------- */
+  var NAV = [
+    { label: 'Kezdőlap', href: 'index.html' },
+    {
+      label: 'Blogjaink', children: [
+        { label: 'Blog', href: 'blogs.html', desc: 'A legfrissebb cikkek és hírek', icon: 'article' },
+        { label: 'Akciók', href: 'action.html', desc: 'Nyereményjátékok és események', icon: 'star' }
+      ]
+    },
+    {
+      label: 'Rádió', children: [
+        { label: 'Műsorrend', href: 'musorrend.html', desc: 'Mi szól ma, és mi jön holnap', icon: 'calendar' },
+        { label: 'Műsorok', href: 'musorok.html', desc: 'Minden műsorunk egy helyen', icon: 'grid' },
+        { label: 'Műsorvezetők', href: 'djs.html', desc: 'Ismerd meg a DJ-ket', icon: 'person' },
+        { label: 'Állomásaink', href: 'hallgatas.html', desc: 'Válassz a SLAM csatornák közül', icon: 'headphones' }
+      ],
+      chips: [
+        { label: 'Élő adás', href: 'index.html' },
+        { label: 'Műsorrend', href: 'musorrend.html' },
+        { label: 'Műsorok', href: 'musorok.html' },
+        { label: 'Műsorvezetők', href: 'djs.html' },
+        { label: 'Akcióink', href: 'action.html' },
+        { label: 'Archívum', href: 'archivum.html' },
+        { label: 'Eddig szóltak', href: 'playlist.html' }
+      ]
+    },
+    {
+      label: 'Toplisták', children: [
+        { label: 'Összes toplista', href: 'toplistak.html', desc: 'Minden listánk egy helyen', icon: 'chart' },
+        { label: 'NON-STOP TOP 40', href: 'top40.html', desc: 'A 40 legnagyobb sláger', icon: 'star' }
+      ]
+    },
+    { label: 'Karrier', href: 'karrier.html', top: false },
+    { label: 'Kapcsolat', href: 'kapcsolat.html' }
+  ];
+
+  var CSS = `#slam-custom-header{position:relative;z-index:1150;background:var(--slam-blue,#0260f0);font-family:'Inter',var(--font-primary,sans-serif);}
+#slam-custom-header *,#slam-custom-header *::before,#slam-custom-header *::after{box-sizing:border-box;}
+/* A kör-dísz EGYETLEN elem: a hero .slam-sl-rings-e, ami a slider teteje fölé is
+   kilóg (overflow-clip-margin), így nem két külön kör találkozik a fejléc aljánál,
+   tehát illesztési hiba nem lehetséges. A fejléc ezért dísz nélküli és áttetsző:
+   alatta látszik ugyanaz az egy kör. */
+.snx-ringclip{display:none !important;}
+#slam-custom-header.snx-with-rings{background:transparent;}
+.slam-slider .slam-sl-rings{background:radial-gradient(circle closest-side,
+  #2f8cf1 0 40.84%,#2374c6 40.84% 61.71%,#1e63a8 61.71% 80.63%,#1b5590 80.63% 100%);}
+.snx-shell{position:relative;padding:1.2rem clamp(1.2rem,2.6vw,3.2rem) 1rem;}
+.snx-bar{position:relative;display:flex;align-items:center;gap:clamp(1.2rem,1.8vw,2.8rem);
+  height:clamp(5.2rem,4.45vw,7.2rem);
+  padding:0 clamp(1rem,1vw,1.4rem) 0 clamp(1.5rem,1.8vw,2.4rem);
+  border-radius:999px;color:#fff;overflow:hidden;
+  border:1px solid rgba(255,255,255,.5);
+  background:
+    linear-gradient(140deg,rgba(255,255,255,.18) 0%,rgba(255,255,255,.05) 36%,rgba(255,255,255,.02) 64%,rgba(255,255,255,.12) 100%),
+    linear-gradient(140deg,#3f83ee 0%,#2a6ce4 38%,#1f60dc 66%,#3678ea 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.9),
+    inset 0 -.1rem 0 rgba(255,255,255,.3),
+    inset 0 0 2.6rem rgba(255,255,255,.16),
+    0 1.6rem 3.4rem -1.6rem rgba(0,22,90,.55);}
+.snx-bar::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:
+    radial-gradient(120% 170% at 10% -30%,rgba(255,255,255,.26) 0%,rgba(255,255,255,0) 46%),
+    radial-gradient(55% 150% at 92% 135%,rgba(255,255,255,.14) 0%,rgba(255,255,255,0) 58%);}
+.snx-bar>*{position:relative;z-index:1;}
+/* A logomenuhoz.png körül nagy átlátszó margó van, ezért a képet egy
+   pontosan a szóra méretezett, vágott dobozba tesszük (nem lóg ki a
+   sávból, és nem kerül rá szűrő — az a backdrop-filter alatt csúnya
+   téglalapot rajzolt nagyításnál). */
+.snx-logo,.snx-ov-logo{position:relative;display:block;flex:none;overflow:hidden;
+  text-decoration:none;color:#fff;line-height:1;
+  width:calc(var(--lh) * 2.152 + .3rem);height:calc(var(--lh) * .3244 + .3rem);}
+.snx-logo{--lh:clamp(4.4rem,4.6vw,6.6rem);}
+.snx-logo-img{position:absolute;display:block;height:var(--lh);width:auto;max-width:none;
+  top:calc(var(--lh) * -.3244 + .15rem);left:calc(var(--lh) * -.4127 + .15rem);}
+.snx-links{display:flex;align-items:center;gap:clamp(.1rem,.25vw,.4rem);}
+.snx-link{display:inline-flex;align-items:center;gap:.55rem;padding:.95rem clamp(1.1rem,1.1vw,1.6rem);border-radius:999px;
+  border:1px solid transparent;background:none;cursor:pointer;text-decoration:none;color:rgba(255,255,255,.96);
+  font:800 clamp(1.05rem,.98vw,1.45rem)/1 'Inter',sans-serif;letter-spacing:.045em;text-transform:uppercase;
+  white-space:nowrap;text-shadow:0 1px 2px rgba(0,26,86,.28);
+  transition:background-color .22s ease,border-color .22s ease,color .22s ease;}
+.snx-link:hover{background:rgba(255,255,255,.16);color:#fff;}
+.snx-link svg{width:1.15rem;height:1.15rem;opacity:.85;transition:transform .3s cubic-bezier(.16,1,.3,1);}
+.snx-link[aria-expanded="true"]{background:rgba(255,255,255,.26);border-color:rgba(255,255,255,.62);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 .6rem 1.6rem -1rem rgba(0,20,80,.5);}
+.snx-link[aria-expanded="true"] svg{transform:rotate(180deg);}
+.snx-link.is-current{color:#fff;background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.62);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 .6rem 1.6rem -1rem rgba(0,20,80,.45);}
+#slam-custom-header .snx-right{display:flex;align-items:center;gap:clamp(.9rem,1vw,1.3rem);margin-left:auto;flex:none;}
+.snx-ico{width:clamp(3.4rem,2.8vw,4.4rem);height:clamp(3.4rem,2.8vw,4.4rem);border-radius:50%;padding:0;
+  display:inline-flex;align-items:center;justify-content:center;flex:none;cursor:pointer;
+  border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff;text-decoration:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 .6rem 1.4rem -1rem rgba(0,20,80,.45);
+  transition:background-color .2s ease,transform .18s ease;}
+.snx-ico:hover{background:rgba(255,255,255,.28);}
+.snx-ico:active{transform:scale(.94);}
+.snx-ico svg{width:1.75rem;height:1.75rem;}
+/* a más modulok által beszúrt kereső gomb (.slam-nav-searchbtn) */
+.snx-right .slam-nav-searchbtn{width:clamp(3.4rem,2.8vw,4.4rem);height:clamp(3.4rem,2.8vw,4.4rem);margin:0;padding:0;
+  display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;
+  border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff;cursor:pointer;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 .6rem 1.4rem -1rem rgba(0,20,80,.45);
+  transition:background-color .2s ease,transform .18s ease;}
+.snx-right .slam-nav-searchbtn span{display:none;}
+.snx-right .slam-nav-searchbtn svg{width:1.75rem;height:1.75rem;flex:none;transition:none;}
+.snx-right .slam-nav-searchbtn:hover{background:rgba(255,255,255,.28);}
+.snx-right .slam-nav-searchbtn:active{transform:scale(.94);}
+.snx-right .slam-nav-searchbtn[aria-expanded="true"]{background:#11e281;color:#06230f;border-color:rgba(255,255,255,.5);}
+/* fiók gomb: a meglévő .slam-nav-account osztály marad (a fiók-overlay ezt figyeli) */
+.snx-right .slam-nav-account{width:clamp(3.4rem,2.8vw,4.4rem);height:clamp(3.4rem,2.8vw,4.4rem);margin:0;padding:0;
+  border-radius:50%;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;gap:0;flex:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 .6rem 1.4rem -1rem rgba(0,20,80,.45);
+  transition:background-color .2s ease,transform .18s ease;}
+.snx-right .slam-nav-account:hover{background:rgba(255,255,255,.28);filter:none;}
+.snx-right .slam-nav-account:active{transform:scale(.94);}
+.snx-right .slam-nav-account .avatar{width:1.8rem;height:1.8rem;padding:0;background:none;border-radius:0;filter:none;display:flex;align-items:center;justify-content:center;}
+.snx-right .slam-nav-account .avatar svg{display:block;width:100%;height:100%;color:#fff;}
+.snx-right .slam-nav-account .label{display:none;}
+.snx-burger{flex-direction:column;gap:.38rem;}
+.snx-burger span{display:block;width:1.7rem;height:.18rem;border-radius:999px;background:#fff;transition:transform .3s cubic-bezier(.16,1,.3,1),opacity .2s ease;}
+.snx-burger.is-open span:nth-child(1){transform:translateY(.56rem) rotate(45deg);}
+.snx-burger.is-open span:nth-child(2){opacity:0;}
+.snx-burger.is-open span:nth-child(3){transform:translateY(-.56rem) rotate(-45deg);}
+
+/* ---------- legördülő panel (ugyanaz az üveganyag) ---------- */
+.snx-panel{position:absolute;top:calc(100% - .2rem);left:2rem;z-index:6;
+  width:min(52rem,calc(100vw - 3.2rem));padding:1rem;
+  display:grid;grid-template-columns:1fr 1fr;gap:.2rem;
+  border-radius:2.2rem;border:1px solid rgba(255,255,255,.48);
+  background:linear-gradient(150deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.07) 45%,rgba(255,255,255,.05) 70%,rgba(255,255,255,.13) 100%),rgba(7,44,150,.5);
+  -webkit-backdrop-filter:blur(28px) saturate(190%);
+  backdrop-filter:blur(28px) saturate(190%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.9),
+    inset 0 -.1rem 0 rgba(255,255,255,.28),
+    inset 0 0 3rem rgba(255,255,255,.14),
+    0 3rem 6rem -2.4rem rgba(0,16,70,.6);
+  opacity:0;visibility:hidden;transform:translateY(-1.2rem) scale(.98);transform-origin:top left;filter:blur(8px);
+  transition:opacity .26s ease,transform .42s cubic-bezier(.16,1,.3,1),filter .3s ease,visibility 0s linear .42s;}
+.snx-panel::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(110% 150% at 8% -20%,rgba(255,255,255,.4) 0%,rgba(255,255,255,0) 52%);}
+.snx-panel.is-open{opacity:1;visibility:visible;transform:none;filter:none;transition-delay:0s;}
+.snx-pi{position:relative;display:flex;align-items:center;gap:1.2rem;padding:1.05rem 1.2rem;border-radius:1.6rem;
+  text-decoration:none;color:#fff;text-shadow:0 1px 3px rgba(0,24,80,.3);
+  transition:background-color .2s ease;}
+.snx-panel.is-open .snx-pi{animation:snxPanelIn .45s cubic-bezier(.16,1,.3,1) both;}
+.snx-panel.is-open .snx-pi:nth-child(2){animation-delay:.045s;}
+.snx-panel.is-open .snx-pi:nth-child(3){animation-delay:.09s;}
+.snx-panel.is-open .snx-pi:nth-child(4){animation-delay:.135s;}
+@keyframes snxPanelIn{from{opacity:0;transform:translateY(1rem);}to{opacity:1;transform:none;}}
+.snx-pi:hover,.snx-pi:focus-visible,.snx-pi.is-current{background:rgba(255,255,255,.22);}
+.snx-pi.is-current{box-shadow:inset 0 0 0 1px rgba(255,255,255,.55);}
+.snx-pi-ico{width:3.6rem;height:3.6rem;flex:none;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.24);border:1px solid rgba(255,255,255,.45);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6);}
+.snx-pi-ico svg{width:1.7rem;height:1.7rem;}
+.snx-pi-txt{display:flex;flex-direction:column;gap:.35rem;min-width:0;}
+.snx-pi-txt strong{font:800 1.5rem/1.15 'Inter',sans-serif;letter-spacing:-.01em;}
+.snx-pi-txt em{font-style:normal;font:500 1.2rem/1.35 'Inter',sans-serif;color:rgba(255,255,255,.82);}
+
+/* ---------- teljes képernyős menü ---------- */
+.snx-ov{position:fixed;inset:0;z-index:1400;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior:contain;color:#fff;
+  padding:clamp(1.6rem,2.2vw,2.6rem) clamp(1.6rem,3.6vw,4.4rem) clamp(1.8rem,2.6vw,3.2rem);
+  background:
+    radial-gradient(95% 70% at 0% 0%,rgba(4,22,86,.9) 0%,rgba(4,22,86,0) 62%),
+    radial-gradient(115% 90% at 92% 116%,rgba(17,226,129,.5) 0%,rgba(17,226,129,0) 58%),
+    linear-gradient(158deg,#0a46d8 0%,#0b3fc9 45%,#0836b4 100%);
+  opacity:0;visibility:hidden;transform:translateY(-2%) scale(.99);
+  transition:opacity .32s ease,transform .5s cubic-bezier(.16,1,.3,1),visibility 0s linear .42s;}
+.snx-ov.is-open{opacity:1;visibility:visible;transform:none;transition-delay:0s;}
+.snx-ov-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+.snx-ov-bg::before{content:'';position:absolute;right:-16vw;bottom:-30vw;width:58vw;height:58vw;border-radius:50%;
+  background:radial-gradient(circle closest-side,#31f5a2 0 30%,#1ce28c 30% 50%,#12c474 50% 68%,#0a9a5c 68% 100%);
+  opacity:.6;}
+.snx-ov-bg::after{content:'';position:absolute;left:-12vw;top:-26vw;width:46vw;height:46vw;border-radius:50%;
+  background:radial-gradient(circle closest-side,#2079f7 0 46%,#165ccc 46% 74%,#0d3f9c 74% 100%);
+  opacity:.5;}
+.snx-ov-top{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:2rem;}
+.snx-ov-logo{--lh:clamp(5.8rem,5.8vw,8.6rem);}
+.snx-ov-close{display:inline-flex;align-items:center;gap:1rem;padding:.7rem .7rem .7rem 1.9rem;cursor:pointer;
+  border-radius:999px;border:1px solid rgba(255,255,255,.42);background:rgba(255,255,255,.14);color:#fff;
+  font:800 1.3rem/1 'Inter',sans-serif;letter-spacing:.06em;text-transform:uppercase;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45);
+  transition:background-color .2s ease,transform .2s ease;}
+.snx-ov-close:hover{background:rgba(255,255,255,.24);}
+.snx-ov-close:active{transform:scale(.97);}
+.snx-ov-close-txt{white-space:nowrap;}
+.snx-ov-close .x{width:3.6rem;height:3.6rem;border-radius:50%;background:#fff;color:#0b3fc9;display:flex;align-items:center;justify-content:center;}
+.snx-ov-close .x svg{width:1.7rem;height:1.7rem;}
+.snx-ov-body{position:relative;z-index:2;flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.58fr);
+  gap:clamp(2.4rem,4.4vw,6rem);align-content:center;align-items:start;
+  padding:clamp(1.6rem,3.4vh,3.4rem) 0 clamp(.8rem,1.6vh,1.6rem);}
+.snx-ov-left{min-width:0;}
+.snx-big{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:clamp(.1rem,.7vh,.8rem);}
+.snx-item{padding:0;}
+.snx-brow{display:flex;align-items:center;gap:1.4rem;}
+.snx-biglink{display:inline-flex;align-items:center;gap:1.2rem;padding:0;margin:0;border:0;background:none;
+  font:800 clamp(2.5rem,3.9vw,6rem)/1.05 'Inter',sans-serif;letter-spacing:-.04em;text-align:left;
+  color:rgba(255,255,255,.62);text-decoration:none;cursor:pointer;transition:color .22s ease;}
+.snx-item.is-current .snx-biglink,.snx-item.is-open .snx-biglink,.snx-biglink:hover,.snx-biglink:focus-visible{color:#fff;}
+.snx-bdot{width:.8rem;height:.8rem;flex:none;border-radius:50%;background:#11e281;box-shadow:0 0 1.2rem rgba(17,226,129,.9);}
+.snx-btoggle{flex:none;width:clamp(3.2rem,2.6vw,4.2rem);height:clamp(3.2rem,2.6vw,4.2rem);padding:0;cursor:pointer;
+  border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;
+  transition:background-color .2s ease,transform .2s ease;}
+.snx-btoggle:hover{background:rgba(255,255,255,.2);}
+.snx-btoggle:active{transform:scale(.94);}
+.snx-btoggle svg{width:44%;height:44%;}
+.snx-btoggle .snx-ic-minus{display:none;}
+.snx-item.is-open .snx-btoggle .snx-ic-plus{display:none;}
+.snx-item.is-open .snx-btoggle .snx-ic-minus{display:block;}
+.snx-barrow{flex:none;width:clamp(3.2rem,2.6vw,4.2rem);height:clamp(3.2rem,2.6vw,4.2rem);border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;background:#11e281;color:#06230f;
+  box-shadow:0 0 2rem rgba(17,226,129,.5);}
+.snx-barrow svg{width:44%;height:44%;}
+.snx-subs{display:flex;flex-wrap:wrap;gap:.8rem;max-height:0;overflow:hidden;opacity:0;margin:0;
+  padding-left:.2rem;transition:max-height .4s cubic-bezier(.16,1,.3,1),opacity .26s ease,margin .35s ease;}
+.snx-item.is-open .snx-subs{max-height:26rem;opacity:1;margin:1.1rem 0 1.4rem;}
+.snx-chip{display:inline-block;padding:1.1rem 1.9rem;border-radius:999px;text-decoration:none;color:#fff;
+  border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.13);
+  font:600 1.3rem/1 'Inter',sans-serif;transition:background-color .2s ease,transform .18s ease;}
+.snx-chip:hover{background:rgba(255,255,255,.26);transform:translateY(-2px);}
+.snx-social{display:flex;align-items:center;gap:.9rem;margin-top:clamp(1.6rem,3vh,2.8rem);}
+.snx-social>span{font:800 1.05rem/1 'Inter',sans-serif;letter-spacing:.16em;text-transform:uppercase;
+  color:rgba(255,255,255,.75);margin-right:.5rem;}
+.snx-social a{width:3.8rem;height:3.8rem;flex:none;border-radius:50%;background:#fff;color:#0b3fc9;
+  display:inline-flex;align-items:center;justify-content:center;text-decoration:none;
+  transition:transform .2s ease,background-color .2s ease;}
+.snx-social a:hover{transform:translateY(-3px);background:#e8eff9;}
+.snx-social a svg{width:1.6rem;height:1.6rem;}
+
+/* animáció megnyitáskor: a lista pontjai egymás után úsznak be */
+.snx-ov.is-open .snx-item{animation:snxListIn .55s cubic-bezier(.16,1,.3,1) both;}
+.snx-ov.is-open .snx-item:nth-child(1){animation-delay:.05s;}
+.snx-ov.is-open .snx-item:nth-child(2){animation-delay:.095s;}
+.snx-ov.is-open .snx-item:nth-child(3){animation-delay:.14s;}
+.snx-ov.is-open .snx-item:nth-child(4){animation-delay:.185s;}
+.snx-ov.is-open .snx-item:nth-child(5){animation-delay:.23s;}
+.snx-ov.is-open .snx-item:nth-child(6){animation-delay:.275s;}
+.snx-ov.is-open .snx-ov-left>.snx-social{animation:snxListIn .5s cubic-bezier(.16,1,.3,1) .3s both;}
+.snx-ov.is-open .snx-ov-right{animation:snxCardIn .6s cubic-bezier(.16,1,.3,1) .12s both;}
+@keyframes snxListIn{from{opacity:0;transform:translateY(1.8rem);}to{opacity:1;transform:none;}}
+@keyframes snxCardIn{from{opacity:0;transform:translateY(1.4rem) scale(.97);}to{opacity:1;transform:none;}}
+
+/* ---------- jobb oszlop: MOST SZÓL kártya (liquid glass) ---------- */
+.snx-ov-right{width:100%;max-width:34rem;justify-self:end;display:flex;flex-direction:column;gap:1.1rem;}
+.snx-np{position:relative;overflow:hidden;padding:clamp(1.6rem,1.7vw,2.2rem);border-radius:2.4rem;
+  border:1px solid rgba(255,255,255,.46);
+  background:linear-gradient(150deg,rgba(255,255,255,.3) 0%,rgba(255,255,255,.13) 45%,rgba(255,255,255,.09) 70%,rgba(255,255,255,.2) 100%);
+  -webkit-backdrop-filter:blur(24px) saturate(180%) brightness(1.06);
+  backdrop-filter:blur(24px) saturate(180%) brightness(1.06);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -.1rem 0 rgba(255,255,255,.26),0 2.4rem 5rem -2.2rem rgba(0,12,60,.6);
+  display:flex;flex-direction:column;gap:.9rem;}
+.snx-np::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(110% 140% at 6% -20%,rgba(255,255,255,.5) 0%,rgba(255,255,255,0) 55%);}
+.snx-np>*{position:relative;z-index:1;}
+.snx-np-lab{display:flex;align-items:center;gap:.8rem;color:#0b3fc9;
+  font:800 1.08rem/1 'Inter',sans-serif;letter-spacing:.18em;text-transform:uppercase;}
+.snx-np-lab svg{width:1.7rem;height:1.7rem;}
+.snx-np-title{margin:.4rem 0 0;font:800 clamp(1.9rem,1.7vw,2.5rem)/1.15 'Inter',sans-serif;letter-spacing:-.02em;color:#fff;
+  text-shadow:0 1px 3px rgba(0,24,80,.3);
+  overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+.snx-np-artist{font:500 1.35rem/1.35 'Inter',sans-serif;color:rgba(255,255,255,.86);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.snx-np-play{display:flex;align-items:center;justify-content:space-between;gap:1.2rem;width:100%;
+  margin-top:.9rem;padding:.8rem .8rem .8rem 2.1rem;border:0;border-radius:999px;cursor:pointer;
+  background:linear-gradient(100deg,#33f392 0%,#11cf6e 100%);color:#04331f;
+  font:900 1.35rem/1 'Inter',sans-serif;letter-spacing:.06em;text-transform:uppercase;
+  box-shadow:0 1.2rem 2.6rem -1rem rgba(10,200,110,.7);
+  transition:filter .2s ease,transform .18s ease;}
+.snx-np-play:hover{filter:brightness(1.05);}
+.snx-np-play:active{transform:scale(.985);}
+.snx-np-pp{width:3.9rem;height:3.9rem;flex:none;border-radius:50%;background:#062a1a;color:#fff;
+  display:flex;align-items:center;justify-content:center;}
+.snx-np-pp svg{width:1.7rem;height:1.7rem;}
+.snx-np-row{display:flex;align-items:center;gap:.9rem;}
+.snx-np-fio{flex:1;height:4.8rem;border-radius:999px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.16);color:#fff;
+  font:800 1.25rem/1 'Inter',sans-serif;letter-spacing:.06em;text-transform:uppercase;
+  display:flex;align-items:center;justify-content:center;gap:.9rem;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6);
+  transition:background-color .2s ease,transform .18s ease;}
+.snx-np-fio:hover{background:rgba(255,255,255,.26);}
+.snx-np-fio:active{transform:scale(.98);}
+.snx-np-fio svg{width:1.8rem;height:1.8rem;}
+.snx-np-search{width:4.8rem;height:4.8rem;flex:none;border-radius:50%;cursor:pointer;
+  border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.16);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6);
+  transition:background-color .2s ease,transform .18s ease;}
+.snx-np-search:hover{background:rgba(255,255,255,.26);}
+.snx-np-search:active{transform:scale(.94);}
+.snx-np-search svg{width:1.9rem;height:1.9rem;}
+
+/* ---------- mobil alsó sáv (csak telefonon/tableten) ---------- */
+.snx-mbar{display:none;}
+
+body.no-scroll{overflow:hidden !important;}
+#slam-custom-header :focus-visible{outline:2px solid #fff;outline-offset:3px;}
+
+@media (max-width:1200px){
+  .snx-links{display:none;}
+  .snx-bar{padding-left:1.8rem;}
+}
+@media (max-width:900px){
+  .snx-ov{padding:1.6rem 1.6rem 15rem;}
+  .snx-ov-body{grid-template-columns:1fr;align-items:start;padding:2.4rem 0 0;}
+  .snx-ov-right{display:none;}
+  .snx-ov-left>.snx-social{display:none;}
+  .snx-biglink{font-size:clamp(2.4rem,7.4vw,3.8rem);}
+  .snx-btoggle,.snx-barrow{width:3.6rem;height:3.6rem;}
+  .snx-ov-close{padding:.8rem;border-radius:50%;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.34);}
+  .snx-ov-close-txt{display:none;}
+  .snx-ov-close .x{width:4rem;height:4rem;background:transparent;color:#fff;}
+  .snx-ov-close .x svg{width:2rem;height:2rem;}
+  .snx-chip{padding:1.1rem 1.8rem;font-size:1.3rem;}
+  .snx-social a{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3);}
+  .snx-social a:hover{background:rgba(255,255,255,.24);}
+
+  .snx-mbar{position:fixed;z-index:3;left:1.2rem;right:1.2rem;
+    bottom:calc(1.2rem + env(safe-area-inset-bottom,0px));
+    display:flex;flex-direction:column;gap:1rem;
+    animation:snxListIn .5s cubic-bezier(.16,1,.3,1) .2s both;}
+  .snx-mnp{display:flex;align-items:center;gap:1.1rem;padding:.9rem .9rem .9rem 2.1rem;
+    border-radius:999px;border:1px solid rgba(255,255,255,.42);
+    background:linear-gradient(140deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,.12) 50%,rgba(46,220,160,.22) 100%);
+    -webkit-backdrop-filter:blur(20px) saturate(180%) brightness(1.05);
+    backdrop-filter:blur(20px) saturate(180%) brightness(1.05);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 1.6rem 3rem -1.6rem rgba(0,10,50,.7);}
+  .snx-mnp-txt{min-width:0;display:flex;flex-direction:column;gap:.4rem;}
+  .snx-mnp-lab{font:800 1rem/1 'Inter',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#0b3fc9;}
+  .snx-mnp-title{font:700 1.3rem/1.2 'Inter',sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    text-shadow:0 1px 2px rgba(0,24,80,.3);}
+  .snx-mplay{margin-left:auto;width:4.8rem;height:4.8rem;flex:none;border-radius:50%;border:0;cursor:pointer;
+    background:linear-gradient(140deg,#33f392,#11cf6e);color:#04331f;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 0 2rem rgba(17,226,129,.5);
+    transition:transform .18s ease;}
+  .snx-mplay:active{transform:scale(.94);}
+  .snx-mplay svg{width:2.1rem;height:2.1rem;}
+  .snx-mrow{display:flex;align-items:center;gap:.9rem;}
+  .snx-mfio{flex:1;height:5.2rem;border-radius:999px;cursor:pointer;
+    border:1px solid rgba(255,255,255,.42);background:rgba(255,255,255,.14);color:#fff;
+    font:800 1.4rem/1 'Inter',sans-serif;letter-spacing:.06em;text-transform:uppercase;
+    display:flex;align-items:center;justify-content:center;gap:.9rem;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.5);}
+  .snx-mfio svg{width:1.9rem;height:1.9rem;}
+  .snx-mrow .snx-social{margin:0;gap:.8rem;}
+  .snx-mrow .snx-social>span{display:none;}
+  .snx-mrow .snx-social a{width:5.2rem;height:5.2rem;}
+  .snx-mrow .snx-social a svg{width:2rem;height:2rem;}
+}
+@media (max-width:560px){
+  .snx-shell{padding:.9rem 1rem;}
+  .snx-bar{height:5rem;padding:0 .8rem 0 1.5rem;gap:.8rem;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -.1rem 0 rgba(255,255,255,.3),inset 0 0 2rem rgba(255,255,255,.14),
+      0 .7rem 1.8rem -.7rem rgba(0,22,90,.45);}
+  .snx-ico,.snx-right .slam-nav-searchbtn,.snx-right .slam-nav-account{width:3.6rem;height:3.6rem;}
+  .snx-ico svg,.snx-right .slam-nav-searchbtn svg,.snx-right .slam-nav-account .avatar{width:1.7rem;height:1.7rem;}
+  #slam-custom-header .snx-right{gap:.7rem;}
+  .snx-burger span{width:1.6rem;}
+}
+@media (prefers-reduced-motion:reduce){
+  .snx-panel,.snx-ov,.snx-subs,.snx-link,.snx-ico,.snx-pi,.snx-item,.snx-chip{transition:none !important;animation:none !important;}
+}
+`;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
-    return ''
-      + '<div class="nd-drawer" id="scDrawer" role="dialog" aria-modal="true" aria-label="Menü">'
-      +   '<div class="nd-top">'
-      +     '<button type="button" class="nd-back" id="scDrawerBack" aria-label="Vissza">' + backSvg + '<span>Vissza</span></button>'
-      +     '<button type="button" class="nd-close" id="scDrawerClose" aria-label="Bezárás">' + closeSvg + '</button>'
-      +   '</div>'
-      +   '<div class="nd-panes">'
-      +     '<div class="nd-pane is-active" data-pane="main">'
-      +       '<ul class="nd-list">' + mainItems + '</ul>'
-      +       '<div class="nd-foot">'
-      +         '<div class="nd-foot-label">Kövess minket!</div>'
-      +         '<div class="nd-socials">'
-  +           '<a href="https://www.facebook.com/slamwelovemusic" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1V8c0-.9.25-1.5 1.55-1.5H17V3.6C16.7 3.55 15.7 3.5 14.6 3.5c-2.3 0-3.9 1.4-3.9 4v2.4H8v3.1h2.7V21h2.8Z"/></svg></a>'
-  +           '<a href="https://www.instagram.com/slamwelovemusic/" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1"/></svg></a>'
-  +           '<a href="https://www.youtube.com/@slamhu" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2s-.2-1.5-.8-2.1c-.8-.8-1.7-.8-2.1-.9C15.9 4 12 4 12 4h0s-3.9 0-6.7.2c-.4 0-1.3.1-2.1.9-.6.6-.8 2.1-.8 2.1S2.2 9 2.2 10.7v1.6c0 1.8.2 3.5.2 3.5s.2 1.5.8 2.1c.8.8 1.8.8 2.3.9 1.7.1 6.5.2 6.5.2s3.9 0 6.7-.2c.4 0 1.3-.1 2.1-.9.6-.6.8-2.1.8-2.1s.2-1.7.2-3.5v-1.6c0-1.7-.2-3.5-.2-3.5ZM9.9 14.6V8.9l5.4 2.9-5.4 2.8Z"/></svg></a>'
-      +         '</div>'
-      +       '</div>'
-      +     '</div>'
-      +     subPanes
-      +   '</div>'
-      + '</div>';
   }
 
-  function wireDrawer() {
-    var burger   = document.getElementById('scBurgerBtn');
-    var drawer   = document.getElementById('scDrawer');
-    var closeBtn = document.getElementById('scDrawerClose');
-    var backBtn  = document.getElementById('scDrawerBack');
-    var backdrop = document.getElementById('scBackdrop');
-    if (!burger || !drawer) return;
-    var panes = drawer.querySelectorAll('.nd-pane');
+  function fileOf(url) {
+    var path = String(url || '').split('#')[0].split('?')[0];
+    var name = path.split('/').filter(Boolean).pop() || '';
+    return (name || 'index.html').toLowerCase();
+  }
 
-    function showPane(id) {
-      Array.prototype.forEach.call(panes, function (p) {
-        p.classList.toggle('is-active', p.getAttribute('data-pane') === id);
+  var currentFile = (function () {
+    var f = fileOf(window.location.pathname);
+    if (f.indexOf('.') === -1) f += '.html';
+    return f;
+  })();
+
+  function itemContains(it, file) {
+    if (it.href && fileOf(it.href) === file) return true;
+    if (!it.children) return false;
+    return it.children.some(function (c) { return fileOf(c.href) === file; });
+  }
+
+  function isCurrent(item) {
+    if (item.href) return fileOf(item.href) === currentFile;
+    return !!(item.children && item.children.some(function (c) { return fileOf(c.href) === currentFile; }));
+  }
+
+  function socialsHtml(cls) {
+    return '<div class="snx-social' + (cls ? ' ' + cls : '') + '">' +
+      '<span>Kövess minket</span>' +
+      SOCIALS.map(function (s) {
+        return '<a href="' + s.href + '" aria-label="' + esc(s.label) + '" target="_blank" rel="noopener">' + s.icon + '</a>';
+      }).join('') +
+      '</div>';
+  }
+
+  function linksHtml() {
+    return NAV.map(function (it, i) {
+      if (it.top === false) return ''; // csak a teljes képernyős menüben szerepel
+      if (it.children) {
+        return '<button type="button" class="snx-link snx-has" data-panel="' + i + '"' +
+          ' aria-expanded="false" aria-controls="snx-panel-' + i + '"><span>' + esc(it.label) + '</span>' + CHEV + '</button>';
+      }
+      return '<a class="snx-link" href="' + esc(it.href) + '">' + esc(it.label) + '</a>';
+    }).join('');
+  }
+
+  function panelsHtml() {
+    return NAV.map(function (it, i) {
+      if (!it.children) return '';
+      return '<div class="snx-panel" id="snx-panel-' + i + '" data-panel-for="' + i + '">' +
+        it.children.map(function (c) {
+          return '<a class="snx-pi" href="' + esc(c.href) + '">' +
+            '<span class="snx-pi-ico">' + (ICON[c.icon] || ICON.article) + '</span>' +
+            '<span class="snx-pi-txt"><strong>' + esc(c.label) + '</strong><em>' + esc(c.desc || '') + '</em></span>' +
+            '</a>';
+        }).join('') +
+        '</div>';
+    }).join('');
+  }
+
+  function bigListHtml() {
+    return NAV.map(function (it, i) {
+      var cur = isCurrent(it);
+      var out = '<li class="snx-item' + (cur ? ' is-current' : '') + '" data-item="' + i + '">' +
+        '<div class="snx-brow">';
+
+      if (it.children) {
+        out += '<button type="button" class="snx-biglink" data-sub="' + i + '" aria-expanded="false">' +
+          esc(it.label) + '</button>' +
+          '<button type="button" class="snx-btoggle" data-sub="' + i + '" aria-label="' + esc(it.label) + ' almenü" aria-expanded="false">' +
+          PLUS + MINUS + '</button>';
+      } else {
+        out += '<a class="snx-biglink" href="' + esc(it.href) + '">' + esc(it.label) +
+          (cur ? '<span class="snx-bdot" aria-hidden="true"></span>' : '') + '</a>' +
+          (cur ? '<span class="snx-barrow" aria-hidden="true">' + ARROW + '</span>' : '');
+      }
+
+      out += '</div>';
+
+      if (it.children) {
+        var chips = it.chips || it.children;
+        out += '<div class="snx-subs">' + chips.map(function (c) {
+          return '<a class="snx-chip" href="' + esc(c.href) + '">' + esc(c.label) + '</a>';
+        }).join('') + '</div>';
+      }
+
+      return out + '</li>';
+    }).join('');
+  }
+
+  var LOGO_IMG = '<img class="snx-logo-img" src="img/01/logomenuhoz.png" alt="SLAM" aria-hidden="true">';
+
+  var HTML =
+    '<div class="snx-ringclip" aria-hidden="true"><span class="snx-rings"></span></div>' +
+    '<div class="snx-shell">' +
+      '<nav class="snx-bar" aria-label="Főmenü">' +
+        '<a class="snx-logo" href="index.html" aria-label="SLAM — főoldal">' + LOGO_IMG + '</a>' +
+        '<div class="snx-links">' + linksHtml() + '</div>' +
+        '<div class="snx-right slam-nav-right">' +
+          '<a class="snx-ico slam-nav-account" href="#" aria-label="Fiókom">' +
+            '<span class="avatar">' + USER + '</span><span class="label">Fiókom</span>' +
+          '</a>' +
+          '<button type="button" class="snx-ico snx-burger" id="scBurgerBtn" aria-label="Menü"' +
+            ' aria-expanded="false" aria-controls="scDrawer"><span></span><span></span><span></span></button>' +
+        '</div>' +
+      '</nav>' +
+      panelsHtml() +
+    '</div>' +
+    '<div class="snx-ov" id="scDrawer" role="dialog" aria-modal="true" aria-label="Menü" aria-hidden="true">' +
+      '<div class="snx-ov-bg" aria-hidden="true"></div>' +
+      '<div class="snx-ov-top">' +
+        '<a class="snx-ov-logo" href="index.html" aria-label="SLAM — főoldal">' + LOGO_IMG + '</a>' +
+        '<button type="button" class="snx-ov-close" id="scDrawerClose" aria-label="Bezárás">' +
+          '<span class="snx-ov-close-txt">Bezár</span><span class="x">' + CLOSE + '</span>' +
+        '</button>' +
+      '</div>' +
+      '<div class="snx-ov-body">' +
+        '<div class="snx-ov-left">' +
+          '<ul class="snx-big">' + bigListHtml() + '</ul>' +
+          socialsHtml() +
+        '</div>' +
+        '<div class="snx-ov-right">' +
+          '<div class="snx-np">' +
+            '<div class="snx-np-lab">' + BARS + 'Most szól</div>' +
+            '<div class="snx-np-title" id="snx-np-title">Zene címe</div>' +
+            '<div class="snx-np-artist" id="snx-np-artist">Zene előadója</div>' +
+            '<button type="button" class="snx-np-play" data-snx-play aria-label="Élő adás indítása">' +
+              '<span>Élő adás</span>' +
+              '<span class="snx-np-pp" data-snx-play-ico>' + PLAY + '</span>' +
+            '</button>' +
+          '</div>' +
+          '<div class="snx-np-row">' +
+            '<button type="button" class="snx-np-fio" aria-label="Fiókom">' + USER + '<span>Fiókom</span></button>' +
+            '<button type="button" class="snx-np-search" data-snx-search aria-label="Keresés">' + SEARCH + '</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="snx-mbar">' +
+        '<div class="snx-mnp">' +
+          '<div class="snx-mnp-txt">' +
+            '<span class="snx-mnp-lab">Most szól</span>' +
+            '<span class="snx-mnp-title" id="snx-mnp-title">Zene címe · Zene előadója</span>' +
+          '</div>' +
+          '<button type="button" class="snx-mplay" data-snx-play aria-label="Lejátszás" data-snx-play-ico>' + PLAY + '</button>' +
+        '</div>' +
+        '<div class="snx-mrow">' +
+          '<button type="button" class="snx-mfio" aria-label="Fiókom">' + USER + '<span>Fiókom</span></button>' +
+          socialsHtml() +
+        '</div>' +
+      '</div>' +
+    '</div>';
+
+  /* ---------------- legördülő panelek ---------------- */
+  function wirePanels(wrap) {
+    var shell = wrap.querySelector('.snx-shell');
+    if (!shell) return;
+    var panels = wrap.querySelectorAll('.snx-panel');
+    var btns = wrap.querySelectorAll('.snx-link[data-panel]');
+
+    function closeAll(except) {
+      Array.prototype.forEach.call(panels, function (p) {
+        if (p !== except) p.classList.remove('is-open');
       });
-      drawer.classList.toggle('is-sub', id !== 'main');
+      Array.prototype.forEach.call(btns, function (b) {
+        var target = wrap.querySelector('#snx-panel-' + b.getAttribute('data-panel'));
+        if (target !== except) b.setAttribute('aria-expanded', 'false');
+      });
     }
-    function open() {
-      burger.classList.add('is-open');
-      drawer.classList.add('is-open');
-      if (backdrop) backdrop.classList.add('is-open');
-      document.body.classList.add('no-scroll');
+
+    function open(btn) {
+      var panel = wrap.querySelector('#snx-panel-' + btn.getAttribute('data-panel'));
+      if (!panel) return;
+      closeAll(panel);
+      panel.classList.add('is-open');
+      btn.setAttribute('aria-expanded', 'true');
+
+      var sr = shell.getBoundingClientRect();
+      var br = btn.getBoundingClientRect();
+      var w = panel.offsetWidth || 0;
+      var left = Math.max(12, Math.min(br.left - sr.left, sr.width - w - 12));
+      panel.style.left = left + 'px';
     }
-    function close() {
-      burger.classList.remove('is-open');
-      drawer.classList.remove('is-open');
-      if (backdrop) backdrop.classList.remove('is-open');
-      document.body.classList.remove('no-scroll');
-      showPane('main');
-    }
-    burger.addEventListener('click', function () {
-      if (drawer.classList.contains('is-open')) close(); else open();
+
+    Array.prototype.forEach.call(btns, function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        var panel = wrap.querySelector('#snx-panel-' + btn.getAttribute('data-panel'));
+        if (btn.getAttribute('aria-expanded') === 'true' && panel && panel.classList.contains('is-open')) {
+          closeAll(null);
+        } else {
+          open(btn);
+        }
+      });
+
+      btn.addEventListener('mouseenter', function () {
+        if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) open(btn);
+      });
+
+      btn.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          open(btn);
+          var first = wrap.querySelector('#snx-panel-' + btn.getAttribute('data-panel') + ' .snx-pi');
+          if (first) first.focus();
+        }
+      });
     });
-    closeBtn.addEventListener('click', close);
-    backBtn.addEventListener('click', function () { showPane('main'); });
-    if (backdrop) backdrop.addEventListener('click', close);
-    drawer.addEventListener('click', function (e) {
-      var t = e.target.closest ? e.target.closest('[data-open]') : null;
-      if (t) showPane(t.getAttribute('data-open'));
+
+    shell.addEventListener('mouseleave', function () { closeAll(null); });
+    document.addEventListener('click', function (e) {
+      if (!shell.contains(e.target)) closeAll(null);
     });
     document.addEventListener('keydown', function (e) {
-      if (e.key !== 'Escape' || !drawer.classList.contains('is-open')) return;
-      if (drawer.classList.contains('is-sub')) showPane('main'); else close();
+      if (e.key === 'Escape') closeAll(null);
     });
-    /* A drawer "Fiókom" pontjára kattintva a fiókom-overlay nyílik meg
-       (a slam-all.js későbbi, document-capture figyelője kezeli, és
-       stopPropagation-t hív — azonos csomóponton a mi capture
-       hallgatónk így is lefut). A drawer ne maradjon nyitva az
-       overlay mögött, ezért bezárjuk. */
-    document.addEventListener('click', function (e) {
-      if (!drawer.classList.contains('is-open')) return;
-      if (e.target.closest && e.target.closest('[aria-label="Fiókom"]')) close();
-    }, true);
   }
 
-  var HTML = ''
-  + '<nav class="slam-nav">'
-  +   '<div class="slam-nav-left">'
-  +     '<button class="slam-nav-burger" id="scBurgerBtn" aria-label="Menü"><span></span><span></span><span></span></button>'
-  +     '<div class="slam-nav-links">'
-  +       '<a href="index.html">Kezdőlap</a>'
-  +       '<a href="blogs.html">Blogjaink</a>'
-  +       '<a href="musorrend.html">Műsorrend</a>'
-  +       '<a href="kapcsolat.html">Kapcsolat</a>'
-  +     '</div>'
-  +   '</div>'
-  +   '<a class="slam-nav-logo" href="index.html">'
-  +     '<img src="img/01/logomenuhoz.png" alt="SLAM Rádió" class="logo-img">'
-  +   '</a>'
-  +   '<div class="slam-nav-right">'
-  +     '<a class="slam-nav-account" href="#">'
-  +       '<span class="avatar"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-4 0-9 2-9 6v2h18v-2c0-4-5-6-9-6Z"/></svg></span>'
-  +       '<span class="label">Fiókom</span>'
-  +     '</a>'
-  +   '</div>'
-  + '</nav>'
-  + '<div class="slam-nav-links-row2">'
-  +   '<a href="index.html">Kezdőlap</a>'
-  +   '<a href="musorok.html">Műsorok</a>'
-  +   '<a href="musorrend.html">Műsorrend</a>'
-  +   '<a href="blogs.html">Blogjaink</a>'
-  +   '<a href="kapcsolat.html">Kapcsolat</a>'
-  + '</div>'
-  + '<div class="slam-drawer-backdrop" id="scBackdrop"></div>'
-  + buildDrawerHtml();
+  /* ---------------- teljes képernyős menü ---------------- */
+  function wireOverlay(wrap) {
+    var ov = wrap.querySelector('#scDrawer');
+    var burger = wrap.querySelector('#scBurgerBtn');
+    var closeBtn = wrap.querySelector('#scDrawerClose');
+    if (!ov || !burger) return;
 
-  function wireBurger(burgerId, drawerId, closeId, backdropId){
-    var burger = document.getElementById(burgerId);
-    var drawer = drawerId ? document.getElementById(drawerId) : null;
-    var closeBtn = closeId ? document.getElementById(closeId) : null;
-    var backdrop = backdropId ? document.getElementById(backdropId) : null;
-    if(!burger) return;
-    function close(){
+    function setSub(key, on) {
+      var li = ov.querySelector('[data-item="' + key + '"]');
+      if (!li) return;
+      li.classList.toggle('is-open', on);
+      Array.prototype.forEach.call(li.querySelectorAll('[data-sub]'), function (b) {
+        b.setAttribute('aria-expanded', on ? 'true' : 'false');
+      });
+    }
+
+    function open() {
+      ov.classList.add('is-open');
+      ov.setAttribute('aria-hidden', 'false');
+      burger.classList.add('is-open');
+      burger.setAttribute('aria-expanded', 'true');
+      document.body.classList.add('no-scroll');
+    }
+
+    function close() {
+      ov.classList.remove('is-open');
+      ov.setAttribute('aria-hidden', 'true');
       burger.classList.remove('is-open');
-      if(drawer) drawer.classList.remove('is-open');
-      if(backdrop) backdrop.classList.remove('is-open');
+      burger.setAttribute('aria-expanded', 'false');
       document.body.classList.remove('no-scroll');
     }
-    burger.addEventListener('click', function(){
-      var open = burger.classList.toggle('is-open');
-      if(drawer){
-        drawer.classList.toggle('is-open', open);
-        document.body.classList.toggle('no-scroll', open);
-      }
-      if(backdrop) backdrop.classList.toggle('is-open', open);
+
+    burger.addEventListener('click', function () {
+      if (ov.classList.contains('is-open')) close(); else open();
     });
-    if(closeBtn) closeBtn.addEventListener('click', close);
-    if(backdrop) backdrop.addEventListener('click', close);
+    if (closeBtn) closeBtn.addEventListener('click', close);
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && ov.classList.contains('is-open')) close();
+    });
+
+    /* +/- almenük: egyszerre csak egy szekció lehet nyitva */
+    ov.addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target.closest('[data-sub]') : null;
+      if (t) {
+        var key = t.getAttribute('data-sub');
+        var li = ov.querySelector('[data-item="' + key + '"]');
+        var willOpen = li && !li.classList.contains('is-open');
+        Array.prototype.forEach.call(ov.querySelectorAll('.snx-item.is-open'), function (el) {
+          if (el !== li) setSub(el.getAttribute('data-item'), false);
+        });
+        setSub(key, !!willOpen);
+        return;
+      }
+
+      if (e.target.closest && e.target.closest('[data-snx-search]')) {
+        var sb = wrap.querySelector('.slam-nav-searchbtn');
+        close();
+        if (sb) sb.click();
+        return;
+      }
+
+      /* navigáció: a menü bezárul, a Fiókom gombra a fiók-overlay nyílik */
+      var a = e.target.closest ? e.target.closest('a.snx-chip, a.snx-biglink, a.snx-ov-logo') : null;
+      if (a) close();
+      var fio = e.target.closest ? e.target.closest('[aria-label="Fiókom"]') : null;
+      if (fio && ov.contains(fio)) close();
+    });
+
+    /* az aktuális oldal szekciója nyitva indul */
+    Array.prototype.forEach.call(ov.querySelectorAll('.snx-item.is-current'), function (li) {
+      if (li.querySelector('[data-sub]')) setSub(li.getAttribute('data-item'), true);
+    });
   }
 
+  /* ---------------- aktív menüpont ---------------- */
+  function markCurrent(wrap) {
+    Array.prototype.forEach.call(wrap.querySelectorAll('.snx-link'), function (a) {
+      var href = a.getAttribute('href');
+      if (href && fileOf(href) === currentFile) a.classList.add('is-current');
+    });
+    Array.prototype.forEach.call(wrap.querySelectorAll('.snx-pi'), function (a) {
+      var href = a.getAttribute('href');
+      if (href && fileOf(href) === currentFile) a.classList.add('is-current');
+    });
+    /* a nyilas menüpontok csak akkor kapnak aktív-jelzést, ha az oldal
+       nincs közvetlenül a felső listában (pl. djs.html -> Műsorvezetők) */
+    var direct = wrap.querySelector('.snx-link.is-current');
+    if (direct) return;
+    Array.prototype.forEach.call(wrap.querySelectorAll('.snx-link[data-panel]'), function (b) {
+      var idx = Number(b.getAttribute('data-panel'));
+      var it = NAV[idx];
+      if (it && itemContains(it, currentFile)) b.classList.add('is-current');
+    });
+  }
+
+  /* ---------------- MOST SZÓL ---------------- */
+  function wireNowPlaying(wrap) {
+    var titleEl = wrap.querySelector('#snx-np-title');
+    var artistEl = wrap.querySelector('#snx-np-artist');
+    var mEl = wrap.querySelector('#snx-mnp-title');
+
+    function apply(t) {
+      if (!t) return;
+      var title = t.title || '';
+      var artist = t.artist || '';
+      if (title && titleEl) titleEl.textContent = title;
+      if (artist && artistEl) artistEl.textContent = artist;
+      if (mEl) {
+        var parts = [title || 'Zene címe', artist].filter(Boolean);
+        mEl.textContent = parts.join(' · ');
+      }
+    }
+
+    document.addEventListener('slam:track', function (e) { apply(e.detail); });
+    if (window.SLAM_TRACK) apply(window.SLAM_TRACK);
+
+    function setPlaying(on) {
+      Array.prototype.forEach.call(wrap.querySelectorAll('[data-snx-play-ico]'), function (el) {
+        el.innerHTML = on ? PAUSE : PLAY;
+      });
+      Array.prototype.forEach.call(wrap.querySelectorAll('[data-snx-play]'), function (b) {
+        b.classList.toggle('is-playing', on);
+        if (b.classList.contains('snx-mplay')) b.setAttribute('aria-label', on ? 'Szünet' : 'Lejátszás');
+      });
+    }
+
+    function togglePlay() {
+      if (typeof window.playPause === 'function') { window.playPause(); return; }
+      if (window.audio) {
+        if (window.audio.paused) window.audio.play(); else window.audio.pause();
+      }
+    }
+
+    Array.prototype.forEach.call(wrap.querySelectorAll('[data-snx-play]'), function (b) {
+      b.addEventListener('click', togglePlay);
+    });
+
+    function bindAudio() {
+      if (!window.audio) return false;
+      window.audio.addEventListener('play', function () { setPlaying(true); });
+      window.audio.addEventListener('pause', function () { setPlaying(false); });
+      setPlaying(!window.audio.paused);
+      return true;
+    }
+    if (!bindAudio()) {
+      var tries = 0;
+      var iv = setInterval(function () { if (bindAudio() || ++tries > 20) clearInterval(iv); }, 300);
+    }
+  }
+
+  /* ---------------- beszúrás ---------------- */
   function inject() {
     if (document.getElementById('slam-custom-header')) return; // ne szúrja be kétszer
+
+    if (!document.querySelector('link[href*="family=Inter"]')) {
+      var font = document.createElement('link');
+      font.rel = 'stylesheet';
+      font.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap';
+      document.head.appendChild(font);
+    }
 
     var style = document.createElement('style');
     style.id = 'slam-custom-header-style';
@@ -2404,42 +2983,18 @@ window.SLAM_NOWPLAYING_FALLBACK = "mostszol.txt";
     var wrap = document.createElement('div');
     wrap.id = 'slam-custom-header';
     wrap.innerHTML = HTML;
+    /* ahol a hero saját koncentrikus gyűrű-díszt rajzol (főoldal), ott a fejléc
+       alá is átnyúlik ugyanaz a kör, így nem szakad meg a minta */
+    if (document.querySelector('.slam-sl-rings')) wrap.classList.add('snx-with-rings');
 
-    // A body LEGELEJÉRE szúrjuk be, a Svelte-app DOM-fáján KÍVÜLRE,
-    // hogy az app újrarenderelése soha ne tudja eltávolítani/felülírni.
+    /* a body legelejére, a Svelte-app DOM-fáján KÍVÜLRE kerül, hogy az
+       app újrarenderelése ne tudja eltávolítani */
     document.body.insertBefore(wrap, document.body.firstChild);
 
-    wireDrawer();
-    markActiveLink(wrap);
-
-    /* az aktív fül mindig látszódjon a görgethető mobil/tablet
-       link-sorban (Radio 538-stílus) */
-    var row2 = wrap.querySelector('.slam-nav-links-row2');
-    var act = row2 && row2.querySelector('a.active');
-    if (act && row2.scrollWidth > row2.clientWidth) {
-      row2.scrollLeft = act.offsetLeft - (row2.clientWidth - act.offsetWidth) / 2;
-    }
-  }
-
-  /* Az aktuális oldalhoz tartozó menüpont kapja az .active osztályt
-     (felső menü, keskeny-képernyős 2. sor és a lenyíló mobilmenü is).
-     Összehasonlítás: a link fájlneve == az oldal fájlneve; a gyökér (/)
-     az index.html. Ha az oldal nincs a menüben (pl. djs.html), egyik
-     pont sem lesz aktív. */
-  function markActiveLink(root) {
-    function fileOf(url) {
-      var path = String(url).split('#')[0].split('?')[0];
-      var name = path.split('/').filter(Boolean).pop() || '';
-      return (name || 'index.html').toLowerCase();
-    }
-    var current = fileOf(window.location.pathname);
-    if (current.indexOf('.') === -1) current += '.html'; // tiszta URL (pl. /blogs)
-    var links = root.querySelectorAll('.slam-nav-links a, .slam-nav-links-row2 a, .slam-drawer-list a, .nd-list a');
-    Array.prototype.forEach.call(links, function (a) {
-      var href = a.getAttribute('href') || '';
-      if (!href || href === '#' || /^https?:/i.test(href)) return;
-      a.classList.toggle('active', fileOf(href) === current);
-    });
+    wirePanels(wrap);
+    wireOverlay(wrap);
+    markCurrent(wrap);
+    wireNowPlaying(wrap);
   }
 
   if (document.readyState === 'loading') {
@@ -4394,7 +4949,7 @@ window.SLAM_NOWPLAYING_FALLBACK = "mostszol.txt";
                       class="link-item svelte-tk8rio" href="index.html">Kezdőlap</a> <a
                       class="link-item svelte-tk8rio" href="musorrend.html">Műsorrend</a> <a
                       class="link-item svelte-tk8rio" href="ontdek.html">Blog</a> <a
-                      class="link-item svelte-tk8rio" href="artikelen/slam-events.html">Események</a>
+                      class="link-item svelte-tk8rio" href="esemenyek.html">Események</a>
                   </div>
                   <div class="links-table svelte-tk8rio">
                     <div class="link-header svelte-tk8rio">Általános linkek</div> <a

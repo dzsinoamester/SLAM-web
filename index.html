@@ -151,7 +151,9 @@
     Minden méret a slider saját méretéhez (cqw/cqh) van kötve; az arányok a
     beküldött referencia-képből (2880×1316) mért értékek. */
   .slam-slider {
-    position: relative; isolation: isolate; overflow: hidden;
+    /* overflow:clip + nagy clip-margin: a kör-dísz a slider teteje FÖLÉ (a fejléc
+       alá) is kilóghat, így egyetlen kör díszíti a fejlécet és a herót is */
+    position: relative; isolation: isolate; overflow: clip; overflow-clip-margin: 34vw;
     container-type: size; container-name: slamsl;
     width: 100%;
     height: calc(100svh - var(--slam-sl-top, var(--slam-nav-h, 6.6rem)));
@@ -163,14 +165,22 @@
   }
   .slam-slider *, .slam-slider *::before, .slam-slider *::after { box-sizing: border-box; }
 
+  /* a fejléc sávja: a slider fölé kilógó kék csík (csak ott, ahol a fejléc
+     áttetsző), így a kör-dísz alatta kék alapon folytatódik — a lap többi
+     részének háttere változatlan marad */
+  .slam-slider::before {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 100%; z-index: -1;
+    height: var(--slam-sl-top, var(--slam-nav-h, 6.6rem));
+    background: #0260f0; pointer-events: none;
+  }
+
   /* koncentrikus gyűrűk + lágy fehér ragyogás a bal-felső sarokban */
   .slam-sl-rings {
     position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none;
-    width: 30cqw; aspect-ratio: 1 / 1; transform: translate(-50%, -50%);
+    width: 30vw; aspect-ratio: 1 / 1; transform: translate(-50%, -50%);
     border-radius: 50%;
     background: radial-gradient(circle closest-side,
       #1c7cf6 0 40.84%, #1b6bd2 40.84% 61.71%, #155bb4 61.71% 80.63%, #13488c 80.63% 100%);
-    box-shadow: 0 0 17cqw rgba(255, 255, 255, .55);
   }
 
   .slam-sl-slide {
@@ -272,7 +282,7 @@
 
   /* keskeny/álló nézet: kép fent, szöveg alatta, nyilak alul */
   @container slamsl (max-width: 820px) {
-    .slam-sl-rings { width: 62cqw; box-shadow: 0 0 30cqw rgba(255, 255, 255, .5); }
+    .slam-sl-rings { width: 62vw; }
     /* a tartalom (kép + cím + leírás) függőlegesen középre kerül, nem a tetejére tapad;
       alul a nyilak sávja marad szabadon (nyíl: 2.4rem + 46px) */
     .slam-sl-slide { flex-direction: column; align-items: stretch; justify-content: center; padding: 4.5rem 0 calc(2.4rem + 46px + 1.2rem); }

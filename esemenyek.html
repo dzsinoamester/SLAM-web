@@ -1,0 +1,1325 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SLAM — Események és program</title>
+  <meta name="description" content="A SLAM eseményei és programja: bulik, nyereményjátékok és találkozók egy helyen.">
+  <meta property="og:title" content="SLAM — Események">
+  <meta property="og:description" content="A SLAM eseményei és programja: bulik, nyereményjátékok és találkozók egy helyen.">
+  <meta property="og:type" content="website">
+  <link rel="shortcut icon" href="/img/ooslam-removebg-preview.png">
+
+  <!-- Közös fejléc / footer / lejátszó: ugyanazok a fájlok, mint a többi oldalon -->
+  <link href="_app/immutable/assets/0.b9ef364e.css" rel="stylesheet">
+  <link rel="stylesheet" href="_app/immutable/assets/slamcss-all.css?v=20261025a">
+  <script src="_app/immutable/entry/slam-all.js?v=20261025a"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      --ev-gut: clamp(1.6rem, 2.4vw, 3.6rem);
+      --ev-blue: #2f8cf1;
+      --ev-green: #11e281;
+      --ev-ink: #060d22;
+      --ev-line: rgba(255, 255, 255, .09);
+      --ev-dim: rgba(255, 255, 255, .62);
+      --ev-radius: clamp(1.6rem, 1.6vw, 2.4rem);
+
+      /* a „papír” program lap színei */
+      --paper: #ffffff;
+      --ink: #0a0a0a;
+      --hair: #0a0a0a;
+      --lav: #a98bf7;
+      --pblue: #2370e8;
+      --pgreen: #2ba676;
+      --pink: #f3acf0;
+      --grey: #d8d8d8;
+      --mono: ui-monospace, 'SF Mono', 'JetBrains Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+    }
+
+    html, body { background: #000 !important; }
+
+    .ev-page { display: block; width: 100%; overflow-x: clip; color: #fff;
+      font-family: 'Inter', var(--font-primary, sans-serif);
+      background:
+        radial-gradient(120% 60% at 12% 0%, rgba(255, 255, 255, .05) 0%, rgba(255, 255, 255, 0) 60%),
+        #000;
+    }
+
+    /* ---------------- HERO (SLAM-arculat, mint a Toplistákon) ---------------- */
+    .ev-hero {
+      position: relative; isolation: isolate; overflow: hidden;
+      display: flex; align-items: center;
+      min-height: clamp(24rem, 20.16vw, 42rem);
+      padding: clamp(2.4rem, 3vw, 4rem) 0;
+      background: linear-gradient(180deg, #0062f2 0%, #0545a8 100%);
+      color: #fff;
+    }
+    .ev-hero-rings {
+      position: absolute; z-index: 1;
+      right: -8%; top: -55%; width: 46%; aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background: radial-gradient(circle closest-side,
+        rgba(255, 255, 255, .16) 0 40.84%,
+        rgba(255, 255, 255, .11) 40.84% 61.71%,
+        rgba(255, 255, 255, .07) 61.71% 80.63%,
+        rgba(255, 255, 255, .04) 80.63% 100%);
+      pointer-events: none;
+    }
+    .ev-hero-inner {
+      position: relative; z-index: 2;
+      width: 100%; max-width: 130rem; margin: 0 auto;
+      padding: 0 var(--ev-gut);
+      box-sizing: border-box;
+    }
+    .ev-hero-title {
+      margin: 0 0 clamp(.8rem, 1.2vw, 1.6rem);
+      font: 800 clamp(2.2rem, 2.2vw, 3.6rem)/1.15 'Inter', sans-serif;
+      text-transform: uppercase; letter-spacing: .01em;
+    }
+    .ev-hero-title::after {
+      content: ''; display: block;
+      width: 3.2rem; height: .3rem;
+      margin-top: 1rem; border-radius: 1rem;
+      background: var(--ev-green);
+    }
+    .ev-hero-desc {
+      margin: 0; max-width: 62rem;
+      font: 500 clamp(1.3rem, 1.1vw, 1.6rem)/1.5 'Inter', sans-serif;
+      color: rgba(255, 255, 255, .85);
+    }
+
+    /* ---------------- TARTALOM ---------------- */
+    .ev-wrap {
+      max-width: 132rem; margin: 0 auto;
+      padding: clamp(2.4rem, 3vw, 4rem) var(--ev-gut) clamp(10rem, 14vw, 14rem);
+    }
+
+    /* ---------------- PAPÍR PROGRAM LAP ---------------- */
+    .ev-sheet {
+      position: relative;
+      background: var(--paper); color: var(--ink);
+      border: 1px solid var(--hair);
+      box-shadow: 0 3rem 7rem -3.4rem rgba(0, 0, 0, .85);
+    }
+
+    /* felső vezérlősáv */
+    .ev-bar {
+      display: flex; flex-wrap: wrap; align-items: stretch; gap: .8rem;
+      padding: 1.1rem 1.2rem; border-bottom: 1px solid var(--hair);
+      background: var(--paper);
+    }
+    /* naptár-választó */
+    .ev-datepick { position: relative; }
+    .ev-datebtn {
+      appearance: none; cursor: pointer;
+      display: inline-flex; align-items: center; gap: .9rem;
+      padding: 1rem 1.3rem; border: 1px solid var(--hair);
+      background: var(--paper); color: var(--ink);
+      font: 700 1.2rem/1 'Inter', sans-serif;
+      letter-spacing: .06em; text-transform: uppercase;
+      transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+    }
+    .ev-datebtn svg { width: 1.7rem; height: 1.7rem; flex: none;
+      fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .ev-datebtn .ev-datebtn-caret { width: 1.2rem; height: 1.2rem; }
+    .ev-datebtn:hover { background: #f4f4f4; }
+    .ev-datebtn[aria-expanded="true"] { background: var(--ev-blue); color: #fff; border-color: var(--ev-blue); }
+    .ev-datebtn:focus-visible { outline: 2px solid var(--pblue); outline-offset: 2px; }
+
+    .ev-cal {
+      position: absolute; z-index: 60; left: 0; top: calc(100% + .8rem);
+      width: 42rem; max-width: calc(100vw - 3.2rem);
+      padding: 1.2rem;
+      background: var(--paper); color: var(--ink);
+      border: 1px solid var(--hair);
+      box-shadow: 0 2.6rem 5.2rem -2rem rgba(0, 0, 0, .6);
+      animation: evCalIn .12s ease-out;
+    }
+    @keyframes evCalIn {
+      from { opacity: 0; transform: translateY(-.6rem); }
+      to { opacity: 1; transform: none; }
+    }
+    .ev-cal[hidden] { display: none; }
+    .ev-cal-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem;
+      padding-bottom: .9rem; border-bottom: 1px solid var(--hair); }
+    .ev-cal-month { display: block; text-align: center;
+      font: 800 1.4rem/1 'Inter', sans-serif; text-transform: uppercase; letter-spacing: .04em; }
+    .ev-cal-month::after {
+      content: ''; display: block;
+      width: 2.6rem; height: .3rem; margin: .6rem auto 0; border-radius: 1rem;
+      background: var(--ev-green);
+    }
+    .ev-cal-nav {
+      appearance: none; cursor: pointer; padding: 0;
+      width: 2.9rem; height: 2.9rem; display: grid; place-items: center;
+      border: 1px solid var(--hair); background: var(--paper); color: var(--ink);
+      font: 700 1.7rem/1 var(--mono);
+    }
+    .ev-cal-nav:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .ev-cal-nav:focus-visible { outline: 2px solid var(--pblue); outline-offset: 1px; }
+    .ev-cal-wd {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: .3rem;
+      margin: .9rem 0 .4rem;
+      font: 700 .95rem/1 var(--mono); letter-spacing: .06em;
+      text-transform: uppercase; text-align: center;
+      color: rgba(10, 10, 10, .48);
+    }
+    .ev-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: .3rem; }
+    .ev-cal-day {
+      position: relative; appearance: none; cursor: pointer; padding: 0;
+      aspect-ratio: 1 / 1; display: grid; place-items: center;
+      border: 1px solid transparent; background: var(--paper); color: var(--ink);
+      font: 800 1.35rem/1 'Inter', sans-serif;
+    }
+    .ev-cal-day:hover { background: #eef4ff; border-color: var(--ev-blue); color: var(--ev-blue); }
+    .ev-cal-day.is-empty { color: rgba(10, 10, 10, .38); }
+    .ev-cal-day.is-off { cursor: default; pointer-events: none; }
+    .ev-cal-day.is-today { border-color: var(--ev-green); }
+    .ev-cal-day.is-sel { background: var(--ev-blue); color: #fff; border-color: var(--ev-blue); }
+    .ev-cal-day.is-sel:hover { background: var(--ev-blue); color: #fff; }
+    .ev-cal-day.has-ev::after {
+      content: ''; position: absolute; left: 50%; bottom: .45rem; transform: translateX(-50%);
+      width: .5rem; height: .5rem; border-radius: 50%; background: var(--pblue);
+    }
+    .ev-cal-day.is-sel::after { background: var(--pgreen); }
+    .ev-cal-day:focus-visible { outline: 2px solid var(--pblue); outline-offset: 1px; }
+    .ev-cal-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: .8rem;
+      margin-top: 1rem; padding-top: .9rem; border-top: 1px solid var(--hair);
+    }
+    .ev-cal-foot button {
+      appearance: none; cursor: pointer;
+      padding: .7rem 1.1rem; border: 1px solid var(--hair);
+      background: var(--paper); color: var(--ink);
+      font: 800 1.05rem/1 'Inter', sans-serif;
+      letter-spacing: .06em; text-transform: uppercase;
+    }
+    .ev-cal-foot button:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .ev-cal-foot button[data-caltoday], .ev-cal-foot button[data-caltoday]:hover {
+      background: var(--ev-green); border-color: var(--ev-green); color: #04240f;
+    }
+    .ev-cal-foot span { font: 400 1.02rem/1.3 var(--mono); color: rgba(10, 10, 10, .6); text-align: right; }
+
+    .ev-cats { display: flex; flex-wrap: wrap; gap: .8rem; }
+    .ev-cat {
+      appearance: none; cursor: pointer;
+      display: inline-flex; align-items: center; gap: .7rem;
+      padding: 1rem 1.2rem; border: 1px solid var(--hair); background: var(--paper); color: var(--ink);
+      font: 400 1.15rem/1 var(--mono);
+      transition: background-color .15s ease;
+    }
+    .ev-cat:hover { background: #f4f4f4; }
+    .ev-cat i { width: 1rem; height: 1rem; border: 1px solid var(--hair); display: block; flex: none; }
+    .ev-cat[aria-pressed="true"] { background: var(--ink); color: #fff; }
+    .ev-cat[aria-pressed="true"] i { border-color: #fff; }
+    .ev-cat:focus-visible { outline: 2px solid var(--pblue); outline-offset: 2px; }
+
+    .ev-press {
+      appearance: none; cursor: pointer;
+      padding: 1rem 1.3rem; border: 1px solid var(--hair); background: var(--paper); color: var(--ink);
+      font: 400 1.15rem/1 var(--mono);
+      transition: background-color .15s ease;
+    }
+    .ev-press:hover { background: #f4f4f4; }
+    .ev-press[aria-pressed="true"] { background: var(--ink); color: #fff; }
+    .ev-press:focus-visible { outline: 2px solid var(--pblue); outline-offset: 2px; }
+    .ev-views { display: flex; }
+    .ev-views .ev-press + .ev-press { margin-left: -1px; }
+
+    .ev-icsall {
+      appearance: none; cursor: pointer; background: none; border: 0; color: var(--ink);
+      padding: 1rem .4rem; font: 400 1.15rem/1 var(--mono);
+      text-decoration: underline; text-underline-offset: .35rem; text-decoration-thickness: 1px;
+    }
+    .ev-icsall:hover { color: var(--pblue); }
+    .ev-icsall:focus-visible { outline: 2px solid var(--pblue); outline-offset: 3px; }
+
+    .ev-count {
+      margin: 0; padding: 1rem 1.4rem; border-bottom: 1px solid var(--hair);
+      font: 400 1.15rem/1.3 var(--mono); color: rgba(10, 10, 10, .72);
+    }
+
+    /* ---------------- IDŐSÁV ---------------- */
+    .ev-tl { --pxm: 1.15px; --axis: 7.2rem; }
+    .ev-tl-head {
+      display: grid; grid-template-columns: var(--axis) repeat(var(--cols), minmax(0, 1fr));
+      border-bottom: 1px solid var(--hair);
+    }
+    .ev-tl-head > span { padding: 1.1rem .8rem 1rem; font: 400 1.15rem/1.2 var(--mono); }
+    .ev-tl-axis-lab { color: rgba(10, 10, 10, .6); }
+    .ev-tl-stage { position: relative; padding-left: 1.6rem !important; border-left: 1px solid var(--hair); }
+    .ev-tl-stage::before {
+      content: ''; position: absolute; left: 0; top: 50%; width: .8rem; height: 1px; background: var(--hair);
+    }
+
+    .ev-tl-body {
+      position: relative; display: grid;
+      grid-template-columns: var(--axis) repeat(var(--cols), minmax(0, 1fr));
+    }
+    .ev-tl-axis { position: relative; }
+    .ev-tl-axis span {
+      position: absolute; right: 1.2rem; transform: translateY(-50%);
+      font: 400 1.15rem/1 var(--mono); color: rgba(10, 10, 10, .78);
+    }
+    .ev-tl-axis span::after {
+      content: ''; position: absolute; right: -1.2rem; top: 50%; width: .8rem; height: 1px; background: var(--hair);
+    }
+    .ev-tl-col { position: relative; z-index: 1; border-left: 1px solid var(--hair); }
+    .ev-tl-lines { position: absolute; z-index: 0; left: var(--axis); right: 0; top: 0; bottom: 0; pointer-events: none; }
+    .ev-tl-lines i { position: absolute; left: 0; right: 0; height: 1px; background: var(--hair); opacity: .5; }
+
+    .ev-tl-block {
+      position: absolute; overflow: hidden; text-align: left;
+      border: 1px solid var(--hair); background: var(--c); color: var(--t);
+      padding: .6rem 3.2rem .6rem .8rem; cursor: pointer; font-family: 'Inter', sans-serif;
+      transition: filter .15s ease, transform .15s ease;
+    }
+    .ev-tl-block:hover { filter: brightness(.96); }
+    .ev-tl-block:focus-visible { outline: 2px solid var(--pblue); outline-offset: -3px; }
+    .ev-tl-block .ev-tl-meta { display: block; font: 400 1.05rem/1.3 var(--mono); opacity: .95; }
+    .ev-tl-block .ev-tl-title { display: block; font: 700 1.28rem/1.25 'Inter', sans-serif; margin-top: .25rem; }
+    .ev-tl-block .ev-tl-sub { display: block; font: 400 1.1rem/1.3 var(--mono); opacity: .9; margin-top: .3rem;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ev-tl-block.is-short { padding-top: .35rem; padding-bottom: .35rem; }
+    .ev-tl-block.is-short .ev-tl-sub { display: none; }
+
+    .ev-plus {
+      appearance: none; cursor: pointer; position: absolute; right: .4rem; top: .4rem;
+      width: 2.2rem; height: 2.2rem; display: grid; place-items: center;
+      background: #fff; color: var(--ink); border: 1px solid var(--ink);
+      font: 700 1.4rem/1 var(--mono); padding: 0;
+    }
+    .ev-plus:hover { background: var(--ink); color: #fff; }
+    .ev-plus[aria-pressed="true"] { background: var(--ink); color: #fff; }
+    .ev-plus:focus-visible { outline: 2px solid var(--pblue); outline-offset: 2px; }
+
+    /* egész napos / időpont nélküli sáv */
+    .ev-allday { padding: 1rem 1.2rem; border-bottom: 1px solid var(--hair); display: grid; gap: .6rem; }
+    .ev-allday-row {
+      display: flex; align-items: center; gap: 1rem; text-align: left; cursor: pointer;
+      border: 1px solid var(--hair); background: var(--paper); color: var(--ink);
+      padding: .8rem 1rem; font: 400 1.1rem/1.2 var(--mono);
+    }
+    .ev-allday-row b { font: 700 1.25rem/1.2 'Inter', sans-serif; }
+    .ev-allday-row .ev-plus { position: static; margin-left: auto; }
+
+    /* ---------------- MOBIL AGENDA LISTA ---------------- */
+    .ev-alist { display: block; }
+    .ev-alist-row {
+      display: grid; grid-template-columns: 6.4rem minmax(0, 1fr) auto; gap: 1rem; align-items: center;
+      width: 100%; text-align: left; cursor: pointer; border: 0; border-bottom: 1px solid var(--hair);
+      background: var(--paper); color: var(--ink); padding: 1.2rem 1.2rem 1.2rem 1.2rem;
+      border-left: 6px solid var(--c);
+    }
+    .ev-alist-time { font: 400 1.1rem/1.3 var(--mono); }
+    .ev-alist-main b { display: block; font: 700 1.3rem/1.3 'Inter', sans-serif; }
+    .ev-alist-main small { font: 400 1.05rem/1.3 var(--mono); color: rgba(10, 10, 10, .68); }
+    .ev-alist-row .ev-plus { position: static; width: 2.6rem; height: 2.6rem; }
+
+    /* ---------------- TÁBLA (SLAM-arculat) ---------------- */
+    .ev-tbl { width: 100%; border-collapse: collapse; }
+    .ev-tbl thead th {
+      text-align: left; padding: 1.05rem 1rem; border: 0;
+      background: var(--ink); color: #fff;
+      font: 800 .95rem/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase;
+    }
+    .ev-tbl thead th:first-child { box-shadow: inset 4px 0 0 var(--pgreen); }
+    .ev-tbl td {
+      padding: 1.05rem 1rem; border-bottom: 1px solid rgba(10, 10, 10, .16); vertical-align: top;
+      font: 400 1.15rem/1.35 var(--mono);
+    }
+    .ev-tbl tbody tr { cursor: pointer; transition: background-color .15s ease; }
+    .ev-tbl tbody tr:hover { background: #eff5ff; }
+    .ev-tbl tbody td:first-child { border-left: 4px solid transparent; font-weight: 700; }
+    .ev-tbl tbody tr:hover td:first-child { border-left-color: var(--pblue); }
+    .ev-tbl-title {
+      font: 800 1.25rem/1.3 'Inter', sans-serif !important;
+      text-transform: uppercase; letter-spacing: -.01em;
+    }
+    .ev-tbl-act { white-space: nowrap; }
+    .ev-tbl .ev-plus { position: static; display: inline-grid; width: 2.2rem; height: 2.2rem; }
+    .ev-tbl .ev-tag {
+      display: inline-block; padding: .4rem .75rem; border: 1px solid var(--ink);
+      background: var(--c); color: var(--t);
+      font: 800 1rem/1 var(--mono); text-transform: uppercase; letter-spacing: .06em;
+    }
+    .ev-tag {
+      display: inline-block; padding: .4rem .7rem; border: 1px solid var(--hair);
+      background: var(--c); color: var(--t); font: 400 1.05rem/1 var(--mono);
+    }
+    .ev-mini-ics {
+      appearance: none; cursor: pointer; background: none; border: 0; padding: 0 .2rem;
+      color: var(--ink); font: 400 1.05rem/1 var(--mono); text-decoration: underline;
+      text-underline-offset: .3rem;
+    }
+    .ev-mini-ics:hover { color: var(--pblue); }
+
+    /* ---------------- KÁRTYA NÉZET (papír) ---------------- */
+    .ev-kgrid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.2rem; padding: 1.2rem;
+    }
+    .ev-kcard {
+      display: flex; flex-direction: column; text-align: left; cursor: pointer;
+      border: 1px solid var(--hair); background: var(--paper); color: var(--ink);
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .ev-kcard:hover { transform: translateY(-3px); box-shadow: 0 1.4rem 2.6rem -1.6rem rgba(0, 0, 0, .6); }
+    .ev-kcard:focus-visible { outline: 2px solid var(--pblue); outline-offset: 3px; }
+    .ev-kcard-media { position: relative; aspect-ratio: 16 / 9; border-bottom: 1px solid var(--hair);
+      background: repeating-linear-gradient(45deg, #f2f2f2 0 8px, #fff 8px 16px); overflow: hidden; }
+    .ev-kcard-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ev-kcard-date {
+      position: absolute; left: 0; bottom: 0; background: var(--ink); color: #fff;
+      padding: .5rem .8rem; font: 400 1.1rem/1 var(--mono);
+    }
+    .ev-kcard-media.is-empty { aspect-ratio: 16 / 5; }
+    .ev-kcard-body { padding: 1.1rem; display: flex; flex-direction: column; gap: .6rem; flex: 1; }
+    .ev-kcard-body .ev-tag { align-self: flex-start; }
+    .ev-kcard-title { margin: 0; font: 700 1.45rem/1.3 'Inter', sans-serif; }
+    .ev-kcard-meta { margin: 0; font: 400 1.1rem/1.35 var(--mono); color: rgba(10, 10, 10, .7); }
+    .ev-kcard-foot { margin-top: auto; padding-top: .8rem; display: flex; align-items: center;
+      justify-content: space-between; gap: .8rem; font: 400 1.05rem/1 var(--mono); }
+    .ev-kcard-foot .ev-plus { position: static; width: 2.2rem; height: 2.2rem; }
+
+    /* ---------------- ÜRES ÁLLAPOT ---------------- */
+    .ev-empty { padding: clamp(3rem, 4vw, 5rem) 2rem; text-align: center; color: rgba(10, 10, 10, .7); }
+    .ev-empty b { display: block; margin-bottom: .8rem; color: var(--ink); font-size: 1.7rem; }
+    .ev-empty p { margin: 0 0 1.4rem; font: 400 1.3rem/1.6 'Inter', sans-serif; }
+    .ev-empty button {
+      appearance: none; cursor: pointer; background: var(--paper); color: var(--ink);
+      border: 1px solid var(--hair); padding: .9rem 1.4rem; font: 400 1.15rem/1 var(--mono);
+    }
+    .ev-empty button:hover { background: var(--ink); color: #fff; }
+
+    /* ---------------- MODAL ---------------- */
+    .ev-modal {
+      width: min(72rem, calc(100vw - 3.2rem)); max-height: calc(100vh - 3.2rem);
+      padding: 0; border: 1px solid var(--hair); border-radius: 0;
+      background: var(--paper); color: var(--ink); overflow: auto;
+      box-shadow: 0 4rem 10rem -3rem rgba(0, 0, 0, .9);
+    }
+    .ev-modal::backdrop { background: rgba(2, 6, 18, .72); backdrop-filter: blur(6px); }
+    .ev-modal-media { position: relative; aspect-ratio: 16 / 8; background: #f2f2f2;
+      border-bottom: 1px solid var(--hair); }
+    .ev-modal-media:empty { display: none; }
+    .ev-modal-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ev-modal-close {
+      position: absolute; right: 1.2rem; top: 1.2rem; z-index: 3;
+      width: 3.6rem; height: 3.6rem; cursor: pointer;
+      border: 1px solid var(--hair); background: #fff; color: var(--ink);
+      display: grid; place-items: center;
+      transition: background-color .15s ease;
+    }
+    .ev-modal-close:hover { background: var(--ink); color: #fff; }
+    .ev-modal-close svg { width: 1.8rem; height: 1.8rem; }
+    .ev-modal-body { padding: clamp(2rem, 2.6vw, 3.2rem); display: flex; flex-direction: column; gap: 1.2rem; }
+    .ev-badge {
+      align-self: flex-start; display: inline-flex; align-items: center; gap: .6rem;
+      padding: .5rem .9rem; border: 1px solid var(--hair); background: var(--pink); color: var(--ink);
+      font: 400 1.05rem/1 var(--mono);
+    }
+    .ev-modal-title { margin: 0; font: 800 clamp(2.2rem, 2.6vw, 3.2rem)/1.15 'Inter', sans-serif; letter-spacing: -.02em; }
+    .ev-meta { display: flex; flex-wrap: wrap; gap: .6rem 1.6rem; align-items: center;
+      font: 400 1.15rem/1.3 var(--mono); color: rgba(10, 10, 10, .78); }
+    .ev-meta-item { display: inline-flex; align-items: center; gap: .5rem; }
+    .ev-meta svg { width: 1.5rem; height: 1.5rem; flex: none; }
+    .ev-modal-text { font: 400 1.4rem/1.7 'Inter', sans-serif; color: rgba(10, 10, 10, .82); }
+    .ev-modal-text:empty { display: none; }
+    .ev-modal-text p:first-child { margin-top: 0; }
+    .ev-modal-actions { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: .6rem; align-items: center; }
+    .ev-btn {
+      display: inline-flex; align-items: center; gap: .7rem; cursor: pointer; text-decoration: none;
+      padding: 1.1rem 1.6rem; border: 1px solid var(--hair);
+      font: 400 1.15rem/1 var(--mono); background: var(--paper); color: var(--ink);
+      transition: background-color .15s ease, color .15s ease;
+    }
+    .ev-btn:hover { background: #f4f4f4; }
+    .ev-btn-primary { background: var(--ink); color: #fff; }
+    .ev-btn-primary:hover { background: #262626; }
+    .ev-btn svg { width: 1.6rem; height: 1.6rem; }
+    .ev-price { font: 400 1.15rem/1 var(--mono); padding: .8rem 1rem; border: 1px dashed rgba(10, 10, 10, .4); }
+
+    /* ---------------- REJTETT NÉZETEK ---------------- */
+    .ev-view { display: none; }
+    .ev-view.is-on { display: block; }
+    .ev-alist-wrap { display: none; }
+
+    /* ---------------- RESZPONZÍV ---------------- */
+    @media (max-width: 1100px) {
+      .ev-kgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 900px) {
+      .ev-tl, .ev-tbl-wrap { display: none !important; }
+      .ev-alist-wrap { display: block; }
+      .ev-kgrid { grid-template-columns: 1fr; }
+      .ev-bar { gap: .6rem; padding: .9rem; }
+      .ev-datebtn, .ev-cat, .ev-press { padding: .85rem 1.1rem; font-size: 1.05rem; }
+    }
+    @media (max-width: 640px) {
+      .ev-hero-rings { width: 80vw; height: 80vw; right: -34vw; top: -20vw; }
+      .ev-datepick { width: 100%; }
+      .ev-datebtn { width: 100%; justify-content: flex-start; }
+      .ev-cal { left: 0; right: 0; width: auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ev-kcard, .ev-tl-block, .ev-plus, .ev-btn { transition: none !important; }
+      .ev-cal { animation: none !important; }
+    }
+
+    /* footer: középre zárva, mint a többi oldalon */
+    footer.footer.svelte-tk8rio {
+      width: 100% !important; max-width: 132rem !important;
+      left: auto !important; right: auto !important;
+      margin-left: auto !important; margin-right: auto !important;
+      padding-left: var(--ev-gut) !important; padding-right: var(--ev-gut) !important;
+      box-sizing: border-box !important;
+    }
+  </style>
+</head>
+<body>
+
+<main class="ev-page">
+  <header class="ev-hero">
+    <div class="ev-hero-rings" aria-hidden="true"></div>
+    <div class="ev-hero-inner">
+      <h1 class="ev-hero-title">Program</h1>
+      <p class="ev-hero-desc">
+        Bulik, fesztiválok és találkozók — napokra, színpadokra és időpontokra bontva.
+        Válassz napot a naptárból, szűrj kategóriára, tedd be a saját programodba, és töltsd le a naptáradba.
+      </p>
+    </div>
+  </header>
+
+  <section class="ev-wrap">
+    <div class="ev-sheet">
+      <div class="ev-bar">
+        <div class="ev-datepick">
+          <button type="button" class="ev-datebtn" id="ev-datebtn" aria-expanded="false" aria-haspopup="dialog" aria-controls="ev-cal">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
+            <span id="ev-datelabel">Naptár</span>
+            <svg class="ev-datebtn-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="ev-cal" id="ev-cal" role="dialog" aria-label="Naptár" hidden>
+            <div class="ev-cal-head">
+              <button type="button" class="ev-cal-nav" data-calnav="-1" aria-label="Előző hónap">‹</button>
+              <span class="ev-cal-month" id="ev-calmonth"></span>
+              <button type="button" class="ev-cal-nav" data-calnav="1" aria-label="Következő hónap">›</button>
+            </div>
+            <div class="ev-cal-wd" aria-hidden="true">
+              <span>H</span><span>K</span><span>Sze</span><span>Cs</span><span>P</span><span>Szo</span><span>V</span>
+            </div>
+            <div class="ev-cal-grid" id="ev-cal-grid"></div>
+            <div class="ev-cal-foot">
+              <button type="button" data-caltoday>Ma</button>
+              <span id="ev-caldays"></span>
+            </div>
+          </div>
+        </div>
+        <div class="ev-cats" id="ev-cats"></div>
+        <button type="button" class="ev-press" id="ev-agenda-only" aria-pressed="false">(Csak a sajátom)</button>
+        <div class="ev-views">
+          <button type="button" class="ev-press is-on" data-view="timeline" aria-pressed="true">(Idősáv)</button>
+          <button type="button" class="ev-press" data-view="table" aria-pressed="false">(Tábla)</button>
+          <button type="button" class="ev-press" data-view="cards" aria-pressed="false">(Kártyák)</button>
+        </div>
+        <button type="button" class="ev-icsall" id="ev-ics-day">(.ics letöltése)</button>
+      </div>
+      <p class="ev-count" id="ev-count" aria-live="polite"></p>
+      <div id="ev-body"></div>
+    </div>
+  </section>
+</main>
+
+<dialog class="ev-modal" id="ev-modal" aria-labelledby="ev-modal-title">
+  <div class="ev-modal-media" id="ev-modal-media"></div>
+  <button type="button" class="ev-modal-close" id="ev-modal-close" aria-label="Bezárás">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+  </button>
+  <div class="ev-modal-body">
+    <span class="ev-badge" id="ev-modal-badge" hidden>Kiemelt</span>
+    <h2 class="ev-modal-title" id="ev-modal-title"></h2>
+    <div class="ev-meta" id="ev-modal-meta"></div>
+    <div class="ev-modal-text" id="ev-modal-text"></div>
+    <div class="ev-modal-actions" id="ev-modal-actions"></div>
+  </div>
+</dialog>
+
+<div id="slam-footer-mount"></div>
+
+<script src="slam-adatok.js"></script>
+<script src="schedule-data.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var MONTHS_SHORT = ['JAN', 'FEB', 'MÁRC', 'ÁPR', 'MÁJ', 'JÚN', 'JÚL', 'AUG', 'SZEPT', 'OKT', 'NOV', 'DEC'];
+  var MONTHS_LONG = ['január', 'február', 'március', 'április', 'május', 'június', 'július',
+                     'augusztus', 'szeptember', 'október', 'november', 'december'];
+  var WEEKDAYS = ['vasárnap', 'hétfő', 'kedd', 'szerda', 'csütörtök', 'péntek', 'szombat'];
+
+  /* kategória-színek: a referencia "papír" palettája */
+  var PALETTE = [
+    { bg: '#a98bf7', fg: '#0a0a0a' },
+    { bg: '#2370e8', fg: '#ffffff' },
+    { bg: '#2ba676', fg: '#0a0a0a' },
+    { bg: '#f3acf0', fg: '#0a0a0a' },
+    { bg: '#d8d8d8', fg: '#0a0a0a' },
+    { bg: '#22c98a', fg: '#0a0a0a' },
+    { bg: '#ff5a5a', fg: '#ffffff' }
+  ];
+
+  var ICON = {
+    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3.2 2"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>',
+    ticket: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6Z"/><path d="M14 5v14" stroke-dasharray="2 3"/></svg>',
+    star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 18l-5.9 3 1.2-6.5L2.5 9.9l6.6-.9Z"/></svg>'
+  };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  /* ---------------- dátum / idő ---------------- */
+  function parseDate(ev) {
+    var d = String(ev.datum || '').trim();
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d);
+    if (!m) return null;
+    var s = startMin(ev);
+    return new Date(+m[1], +m[2] - 1, +m[3], s === null ? 0 : Math.floor(s / 60), s === null ? 0 : s % 60, 0, 0);
+  }
+  function startMin(ev) {
+    var m = /^(\d{1,2}):(\d{2})/.exec(String(ev.idopont || '').trim());
+    return m ? (+m[1]) * 60 + (+m[2]) : null;
+  }
+  function endMin(ev) {
+    var s = startMin(ev);
+    if (s === null) return null;
+    var m = /^(\d{1,2}):(\d{2})/.exec(String(ev.veg || '').trim());
+    if (!m) return s + 120;
+    var e = (+m[1]) * 60 + (+m[2]);
+    if (e <= s) e += 1440;
+    return Math.min(e, 24 * 60);
+  }
+  function hhmm(min) {
+    if (min === null || min === undefined) return '';
+    return pad(Math.floor(min / 60) % 24) + ':' + pad(min % 60);
+  }
+  function timeRange(ev) {
+    var s = startMin(ev);
+    if (s === null) return 'egész nap';
+    var e = endMin(ev);
+    return hhmm(s) + '–' + hhmm(e === 1440 ? 24 * 60 : e);
+  }
+  function dateKey(ev) { return String(ev.datum || '').trim(); }
+  function dayDate(key) {
+    var p = String(key).split('-');
+    return new Date(+p[0], +p[1] - 1, +p[2], 12, 0, 0, 0);
+  }
+  function isPast(ev) {
+    var d = parseDate(ev);
+    if (!d) return false;
+    var e = new Date(d.getTime() + 3 * 60 * 60 * 1000);
+    return e.getTime() < Date.now();
+  }
+  function daysUntil(ev) {
+    var s = parseDate(ev);
+    if (!s) return null;
+    var a = new Date(); a.setHours(0, 0, 0, 0);
+    var b = new Date(s.getTime()); b.setHours(0, 0, 0, 0);
+    return Math.round((b - a) / 86400000);
+  }
+  function fmtLong(key) {
+    var d = dayDate(key);
+    if (isNaN(d.getTime())) return '';
+    return d.getFullYear() + '. ' + MONTHS_LONG[d.getMonth()] + ' ' + d.getDate() + '.';
+  }
+  function placeOf(ev) {
+    return [String(ev.helyszin || '').trim(), String(ev.varos || '').trim()]
+      .filter(Boolean).join(' · ');
+  }
+  function stageOf(ev) { return String(ev.szinpad || '').trim() || 'Színpad'; }
+  function catOf(ev) { return String(ev.kategoria || '').trim() || 'Esemény'; }
+
+  /* ---------------- adat ---------------- */
+  var events = [];
+  var state = {
+    day: null,
+    cats: [],
+    agendaOnly: false,
+    view: 'timeline',
+    agenda: [],
+    calMonth: null,
+    calOpen: false
+  };
+
+  try {
+    var savedView = localStorage.getItem('slamProgView');
+    if (savedView === 'timeline' || savedView === 'table' || savedView === 'cards') state.view = savedView;
+    var savedAgenda = JSON.parse(localStorage.getItem('slamProgAgenda') || '[]');
+    if (Array.isArray(savedAgenda)) state.agenda = savedAgenda.map(String);
+  } catch (e) {}
+
+  function saveAgenda() {
+    try { localStorage.setItem('slamProgAgenda', JSON.stringify(state.agenda)); } catch (e) {}
+  }
+
+  /* Minta-program: CSAK addig látszik, amíg az admin „Események” fülén nincs
+     elmentve egyetlen esemény sem. Amint ott mentés történik, kizárólag a valódi adat jelenik meg. */
+  function offsetDate(napok) {
+    var d = new Date(); d.setDate(d.getDate() + napok);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  function minta(o) {
+    return {
+      id: 'minta-' + Math.random().toString(36).slice(2, 8),
+      cim: o.cim, datum: o.datum, idopont: o.idopont, veg: o.veg || '',
+      kategoria: o.kategoria, szinpad: o.szinpad,
+      helyszin: o.helyszin || '', varos: o.varos || 'Budapest',
+      leiras: o.leiras || '', tartalom: '', link: o.link || '', ar: o.ar || '',
+      kep: '', kiemelt: !!o.kiemelt
+    };
+  }
+
+  var FALLBACK = [
+    minta({ datum: offsetDate(45), idopont: '17:00', veg: '18:00', kategoria: 'Kapunyitás', szinpad: 'SLAM Lounge',
+      cim: 'Kapunyitás — SLAM Lounge', helyszin: 'Akvárium Klub',
+      leiras: 'Belépés, első ital és a SLAM DJ-i a teraszon.' }),
+    minta({ datum: offsetDate(45), idopont: '18:00', veg: '19:30', kategoria: 'DJ set', szinpad: 'Nagyszínpad',
+      cim: 'SLAM Afterwork', helyszin: 'Akvárium Klub',
+      leiras: 'Naplementés deep house és a hét legjobb SLAM-válogatása.' }),
+    minta({ datum: offsetDate(45), idopont: '18:30', veg: '20:00', kategoria: 'Beszélgetés', szinpad: 'SLAM Lounge',
+      cim: 'Vinyl Sarok — lemezbemutató', helyszin: 'Akvárium Klub',
+      leiras: 'A SLAM zenei szerkesztői és meghívott lemezgyűjtők a legújabb vinyl kiadványokról.' }),
+    minta({ datum: offsetDate(45), idopont: '20:00', veg: '21:30', kategoria: 'Koncert', szinpad: 'Nagyszínpad',
+      cim: 'Summer 101 Toplista — élőben', helyszin: 'Akvárium Klub', kiemelt: true,
+      leiras: 'A Summer 101 toplista élőben, a csapat legjobb DJ-ivel és egy meglepetés vendéggel.' }),
+    minta({ datum: offsetDate(45), idopont: '21:30', veg: '23:59', kategoria: 'DJ set', szinpad: 'Nagyszínpad',
+      cim: 'SLAM x Warehouse', helyszin: 'Akvárium Klub',
+      leiras: 'Zárás hajnalig: techno, breakbeat és a SLAM éjszakai műsorának kedvencei.' }),
+    minta({ datum: offsetDate(46), idopont: '14:00', veg: '16:00', kategoria: 'Közösségi', szinpad: 'SLAM Lounge',
+      cim: 'SLAM Napközi — kertmozi', helyszin: 'Akvárium Klub',
+      leiras: 'Filmklub pokrócon, ingyenes limonádéval.' }),
+    minta({ datum: offsetDate(46), idopont: '16:00', veg: '17:30', kategoria: 'Beszélgetés', szinpad: 'Nagyszínpad',
+      cim: 'Beszélgetés: hogyan lesz sláger?', helyszin: 'Akvárium Klub',
+      leiras: 'Zeneipari kerekasztal arról, mi történik egy dal útján a demótól a rádióig.' }),
+    minta({ datum: offsetDate(46), idopont: '17:30', veg: '19:00', kategoria: 'DJ set', szinpad: 'SLAM Lounge',
+      cim: 'Afterwork Session', helyszin: 'Akvárium Klub',
+      leiras: 'Lazulós szeánsz a második nap előtti ráhangolódáshoz.' }),
+    minta({ datum: offsetDate(46), idopont: '19:00', veg: '20:30', kategoria: 'Koncert', szinpad: 'Nagyszínpad',
+      cim: 'Akusztik — élő zenekar', helyszin: 'Akvárium Klub',
+      leiras: 'A SLAM slágerei akusztikus hangszereken.' }),
+    minta({ datum: offsetDate(46), idopont: '20:30', veg: '23:59', kategoria: 'DJ set', szinpad: 'Nagyszínpad',
+      cim: 'SLAM x Warehouse Night', helyszin: 'Akvárium Klub',
+      leiras: 'Egész éjszakás house és techno, a SLAM színpadán.' })
+  ];
+
+  /* ---------------- szűrés ---------------- */
+  function allDays() {
+    var map = {};
+    events.forEach(function (e) { var k = dateKey(e); if (/^\d{4}-\d{2}-\d{2}$/.test(k)) map[k] = 1; });
+    return Object.keys(map).sort();
+  }
+  function catsOfDay(key) {
+    var out = [];
+    events.filter(function (e) { return dateKey(e) === key; }).forEach(function (e) {
+      var c = catOf(e);
+      if (out.indexOf(c) < 0) out.push(c);
+    });
+    return out.sort();
+  }
+  function catStyle(name) {
+    var i = state.allCats ? state.allCats.indexOf(name) : -1;
+    return PALETTE[(i < 0 ? 0 : i) % PALETTE.length];
+  }
+  function eventsOfDay(key) {
+    return events.filter(function (e) { return dateKey(e) === key; });
+  }
+  function filtered(list) {
+    if (state.agendaOnly) list = list.filter(function (e) { return state.agenda.indexOf(String(e.id)) >= 0; });
+    if (state.cats.length) list = list.filter(function (e) { return state.cats.indexOf(catOf(e)) >= 0; });
+    return list;
+  }
+  function inAgenda(ev) { return state.agenda.indexOf(String(ev.id)) >= 0; }
+
+  /* ---------------- HTML darabok ---------------- */
+  function plusBtn(ev, extra) {
+    var on = inAgenda(ev);
+    return '<button type="button" class="ev-plus" data-agenda="' + esc(ev.id) + '" aria-pressed="' + (on ? 'true' : 'false') +
+      '" title="' + (on ? 'Kivétel a saját programból' : 'Hozzáadás a saját programhoz') + '"' +
+      ' aria-label="' + (on ? 'Kivétel a saját programból' : 'Hozzáadás a saját programhoz') + '">' + (on ? '✓' : '+') + '</button>';
+  }
+
+  function timelineHtml(list) {
+    var timed = list.filter(function (e) { return startMin(e) !== null; });
+    if (!timed.length) return '';
+
+    var stages = [];
+    timed.forEach(function (e) { var s = stageOf(e); if (stages.indexOf(s) < 0) stages.push(s); });
+
+    var minS = 24 * 60, maxE = 0;
+    timed.forEach(function (e) {
+      minS = Math.min(minS, startMin(e));
+      maxE = Math.max(maxE, endMin(e));
+    });
+    var firstH = Math.floor(minS / 60);
+    var lastH = Math.ceil(maxE / 60);
+    if (lastH - firstH < 3) lastH = firstH + 3;
+    if (lastH > 24) lastH = 24;
+
+    var axis = '', lines = '';
+    for (var h = firstH; h <= lastH; h++) {
+      var off = 'top:calc(' + ((h - firstH) * 60) + ' * var(--pxm))';
+      axis += '<span style="' + off + '">' + pad(h % 24) + '.00</span>';
+      if (h > firstH) lines += '<i style="' + off + '"></i>';
+    }
+
+    var cols = stages.map(function (st) {
+      var items = timed.filter(function (e) { return stageOf(e) === st; });
+      items.sort(function (a, b) { return startMin(a) - startMin(b); });
+
+      /* egyszerű sávkezelés: az átfedő blokkok egymás mellett, keskenyebben */
+      var lanes = [];
+      var placed = items.map(function (e) {
+        var s = startMin(e), en = endMin(e), lane = 0;
+        while (lanes[lane] !== undefined && lanes[lane] > s) lane++;
+        lanes[lane] = en;
+        return { ev: e, lane: lane };
+      });
+      var total = lanes.length;
+
+      return '<div class="ev-tl-col">' + placed.map(function (p) {
+        var e = p.ev;
+        var s = startMin(e), en = endMin(e);
+        var top = Math.max(0, s - firstH * 60);
+        var hgt = Math.max(en - s, 25);
+        var c = catStyle(catOf(e));
+        var meta = timeRange(e) + ' · ' + catOf(e);
+        var sub = placeOf(e) || stageOf(e);
+        return '<article class="ev-tl-block' + (hgt < 55 ? ' is-short' : '') + '" data-ev="' + esc(e.id) + '" tabindex="0" role="button"' +
+          ' aria-label="' + esc((e.cim || '') + ', ' + timeRange(e)) + '"' +
+          ' style="--c:' + c.bg + '; --t:' + c.fg + '; top:calc(' + top + ' * var(--pxm));' +
+          ' height:calc(' + hgt + ' * var(--pxm) - 4px);' +
+          ' width:calc((100% - 8px) / ' + total + '); left:calc(4px + ' + p.lane + ' * ((100% - 8px) / ' + total + '));">' +
+          '<span class="ev-tl-meta">' + esc(meta) + '</span>' +
+          '<span class="ev-tl-title">' + esc(e.cim || '') + '</span>' +
+          '<span class="ev-tl-sub">' + esc(sub) + '</span>' +
+          plusBtn(e) +
+        '</article>';
+      }).join('') + '</div>';
+    }).join('');
+
+    return '<div class="ev-tl" style="--cols:' + stages.length + '">' +
+      '<div class="ev-tl-head">' +
+        '<span class="ev-tl-axis-lab">Idő</span>' +
+        stages.map(function (s) { return '<span class="ev-tl-stage">' + esc(s) + '</span>'; }).join('') +
+      '</div>' +
+      '<div class="ev-tl-body" style="height:calc(' + ((lastH - firstH) * 60) + ' * var(--pxm))">' +
+        '<div class="ev-tl-lines">' + lines + '</div>' +
+        '<div class="ev-tl-axis">' + axis + '</div>' + cols +
+      '</div>' +
+    '</div>';
+  }
+
+  function alldayHtml(list) {
+    var untimed = list.filter(function (e) { return startMin(e) === null; });
+    if (!untimed.length) return '';
+    return '<div class="ev-allday">' + untimed.map(function (e) {
+      return '<button type="button" class="ev-allday-row" data-ev="' + esc(e.id) + '">' +
+        '<span>' + esc(catOf(e)) + '</span>' +
+        '<b>' + esc(e.cim || '') + '</b>' +
+        plusBtn(e) +
+      '</button>';
+    }).join('') + '</div>';
+  }
+
+  function agendaHtml(list) {
+    var ordered = list.slice().sort(function (a, b) {
+      var sa = startMin(a), sb = startMin(b);
+      return (sa === null ? -1 : sa) - (sb === null ? -1 : sb);
+    });
+    return '<div class="ev-alist-wrap"><div class="ev-alist">' + ordered.map(function (e) {
+      var c = catStyle(catOf(e));
+      return '<div class="ev-alist-row" data-ev="' + esc(e.id) + '" tabindex="0" role="button" style="--c:' + c.bg + '">' +
+        '<span class="ev-alist-time">' + esc(timeRange(e)) + '</span>' +
+        '<span class="ev-alist-main"><b>' + esc(e.cim || '') + '</b>' +
+          '<small>' + esc(catOf(e) + ' · ' + stageOf(e)) + '</small></span>' +
+        plusBtn(e) +
+      '</div>';
+    }).join('') + '</div></div>';
+  }
+
+  function tableHtml(list) {
+    var ordered = list.slice().sort(function (a, b) {
+      var sa = startMin(a), sb = startMin(b);
+      return (sa === null ? -1 : sa) - (sb === null ? -1 : sb);
+    });
+    return '<div class="ev-tbl-wrap"><table class="ev-tbl">' +
+      '<thead><tr>' +
+        '<th>Idő</th><th>Színpad</th><th>Kategória</th><th>Esemény</th><th>Helyszín</th><th>Saját program</th>' +
+      '</tr></thead><tbody>' +
+      ordered.map(function (e) {
+        var c = catStyle(catOf(e));
+        return '<tr data-ev="' + esc(e.id) + '">' +
+          '<td>' + esc(timeRange(e)) + '</td>' +
+          '<td>' + esc(stageOf(e)) + '</td>' +
+          '<td><span class="ev-tag" style="--c:' + c.bg + '; --t:' + c.fg + '">' + esc(catOf(e)) + '</span></td>' +
+          '<td class="ev-tbl-title">' + esc(e.cim || '') + '</td>' +
+          '<td>' + esc(placeOf(e)) + '</td>' +
+          '<td class="ev-tbl-act">' + plusBtn(e) +
+            ' <button type="button" class="ev-mini-ics" data-ics="' + esc(e.id) + '">.ics</button></td>' +
+        '</tr>';
+      }).join('') +
+      '</tbody></table></div>';
+  }
+
+  function cardsHtml(list) {
+    if (!list.length) return '';
+    return '<div class="ev-kgrid">' + list.map(function (e) {
+      var img = String(e.kep || '').trim();
+      var d = parseDate(e);
+      var c = catStyle(catOf(e));
+      return '<article class="ev-kcard" data-ev="' + esc(e.id) + '" tabindex="0" role="button">' +
+        '<div class="ev-kcard-media' + (img ? '' : ' is-empty') + '">' +
+          (img ? '<img src="' + esc(img) + '" alt="" loading="lazy" onerror="this.remove()">' : '') +
+          (d ? '<span class="ev-kcard-date">' + d.getMonth() + 1 + '.' + pad(d.getDate()) + ' · ' + esc(timeRange(e)) + '</span>' : '') +
+        '</div>' +
+        '<div class="ev-kcard-body">' +
+          '<span class="ev-tag" style="--c:' + c.bg + '; --t:' + c.fg + '">' + esc(catOf(e)) + '</span>' +
+          '<h3 class="ev-kcard-title">' + esc(e.cim || '') + '</h3>' +
+          '<p class="ev-kcard-meta">' + esc([stageOf(e), placeOf(e)].filter(Boolean).join(' · ')) + '</p>' +
+          '<div class="ev-kcard-foot"><span>Részletek →</span>' + plusBtn(e) + '</div>' +
+        '</div>' +
+      '</article>';
+    }).join('') + '</div>';
+  }
+
+  /* ---------------- render ---------------- */
+  function renderDays() {
+    var btn = document.getElementById('ev-datebtn');
+    var lab = document.getElementById('ev-datelabel');
+    if (!btn || !lab) return;
+    var days = allDays();
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+
+    if (!state.day) {
+      var next = days.filter(function (k) { return dayDate(k).getTime() >= today.getTime(); })[0];
+      state.day = next || days[0] ||
+        (today.getFullYear() + '-' + pad(today.getMonth() + 1) + '-' + pad(today.getDate()));
+    }
+
+    var d = dayDate(state.day);
+    if (isNaN(d.getTime())) {
+      d = new Date(today.getTime());
+      state.day = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    }
+    lab.textContent = d.getFullYear() + '. ' + MONTHS_LONG[d.getMonth()] + ' ' + d.getDate() +
+      '. · ' + WEEKDAYS[d.getDay()];
+    state.calMonth = new Date(d.getFullYear(), d.getMonth(), 1);
+    renderCalendar();
+  }
+
+  function renderCalendar() {
+    var grid = document.getElementById('ev-cal-grid');
+    var monthLab = document.getElementById('ev-calmonth');
+    if (!grid || !monthLab) return;
+
+    var first = state.calMonth || new Date();
+    var y = first.getFullYear(), mo = first.getMonth();
+    monthLab.textContent = y + '. ' + MONTHS_LONG[mo];
+
+    var lead = (new Date(y, mo, 1).getDay() + 6) % 7; /* hétfő az első oszlop */
+    var total = new Date(y, mo + 1, 0).getDate();
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+
+    var byDay = {};
+    events.forEach(function (e) {
+      var k = dateKey(e);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(k)) byDay[k] = (byDay[k] || 0) + 1;
+    });
+
+    var html = '', i;
+    for (i = 0; i < lead; i++) html += '<span class="ev-cal-day is-off" aria-hidden="true"></span>';
+    for (i = 1; i <= total; i++) {
+      var dt = new Date(y, mo, i);
+      var key = y + '-' + pad(mo + 1) + '-' + pad(i);
+      var num = byDay[key] || 0;
+      var cls = 'ev-cal-day' + (num ? ' has-ev' : ' is-empty');
+      if (dt.getTime() === today.getTime()) cls += ' is-today';
+      if (key === state.day) cls += ' is-sel';
+      html += '<button type="button" class="' + cls + '" data-calday="' + key + '"' +
+        ' aria-label="' + esc(fmtLong(key) + (num ? ', ' + num + ' esemény' : ', nincs esemény')) + '"' +
+        ' aria-pressed="' + (key === state.day ? 'true' : 'false') + '">' + i + '</button>';
+    }
+    grid.innerHTML = html;
+
+    var monthKeys = 0;
+    Object.keys(byDay).forEach(function (k) {
+      if (k.indexOf(y + '-' + pad(mo + 1) + '-') === 0) monthKeys++;
+    });
+    var foot = document.getElementById('ev-caldays');
+    if (foot) foot.textContent = monthKeys ? monthKeys + ' nap eseménnyel' : 'nincs esemény ebben a hónapban';
+  }
+
+  function setCal(open) {
+    var cal = document.getElementById('ev-cal');
+    var btn = document.getElementById('ev-datebtn');
+    if (!cal || !btn) return;
+    cal.hidden = !open;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    state.calOpen = !!open;
+  }
+
+  function selectDay(key) {
+    state.day = key;
+    state.cats = [];
+    setCal(false);
+    render();
+  }
+
+  function renderCats() {
+    var cats = catsOfDay(state.day || '');
+    var box = document.getElementById('ev-cats');
+    box.innerHTML = cats.map(function (c) {
+      var s = catStyle(c);
+      var on = state.cats.indexOf(c) >= 0;
+      return '<button type="button" class="ev-cat" data-cat="' + esc(c) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        '<i style="background:' + s.bg + '"></i>(' + esc(c) + ')</button>';
+    }).join('');
+  }
+
+  function render() {
+    renderDays();
+    renderCats();
+
+    var dayAll = eventsOfDay(state.day || '');
+    var list = filtered(dayAll);
+    var body = document.getElementById('ev-body');
+    var count = document.getElementById('ev-count');
+
+    document.querySelectorAll('.ev-views .ev-press').forEach(function (b) {
+      var on = b.getAttribute('data-view') === state.view;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.classList.toggle('is-on', on);
+    });
+
+    if (!dayAll.length) {
+      body.innerHTML = '<div class="ev-empty"><b>Ezen a napon nincs esemény</b>' +
+        '<p>Válassz másik napot a naptárból.</p></div>';
+      count.textContent = '0 esemény';
+      return;
+    }
+
+    count.textContent = list.length + ' / ' + dayAll.length + ' esemény megjelenítve' +
+      (state.agendaOnly ? ' · saját program' : '');
+
+    if (!list.length) {
+      body.innerHTML = '<div class="ev-empty"><b>Nincs a szűrőknek megfelelő esemény</b>' +
+        '<p>Próbálj másik kategóriát, vagy kapcsold ki a szűrőket.</p>' +
+        '<button type="button" id="ev-clear">Szűrők törlése</button></div>';
+      return;
+    }
+
+    if (state.view === 'table') {
+      body.innerHTML = tableHtml(list);
+    } else if (state.view === 'cards') {
+      body.innerHTML = cardsHtml(list);
+    } else {
+      body.innerHTML = alldayHtml(list) + timelineHtml(list) + agendaHtml(list);
+    }
+  }
+
+  /* ---------------- naptár (.ics) ---------------- */
+  function icsStamp(d, allDay) {
+    var s = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
+    return allDay ? s : s + 'T' + pad(d.getHours()) + pad(d.getMinutes()) + '00';
+  }
+  function icsText(t) {
+    return String(t || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,')
+      .replace(/\r?\n/g, '\\n');
+  }
+  function vevent(ev) {
+    var start = parseDate(ev);
+    if (!start) return [];
+    var allDay = startMin(ev) === null;
+    var end;
+    if (allDay) {
+      start.setHours(0, 0, 0, 0);
+      end = new Date(start.getTime() + 86400000);
+    } else {
+      var e = endMin(ev);
+      end = new Date(start.getTime());
+      end.setHours(0, 0, 0, 0);
+      end = new Date(end.getTime() + e * 60000);
+    }
+    return [
+      'BEGIN:VEVENT',
+      'UID:' + (ev.id || 'esemeny') + '@slam.hu',
+      'DTSTAMP:' + icsStamp(new Date(), false) + 'Z',
+      'DTSTART' + (allDay ? ';VALUE=DATE:' + icsStamp(start, true) : ':' + icsStamp(start, false)),
+      'DTEND' + (allDay ? ';VALUE=DATE:' + icsStamp(end, true) : ':' + icsStamp(end, false)),
+      'SUMMARY:' + icsText(ev.cim || 'SLAM esemény'),
+      'LOCATION:' + icsText(placeOf(ev)),
+      'DESCRIPTION:' + icsText([catOf(ev), stageOf(ev), ev.leiras].filter(Boolean).join(' · ')),
+      'END:VEVENT'
+    ];
+  }
+  function downloadIcs(list, fname) {
+    var rows = list || [];
+    if (!rows.length) return;
+    var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SLAM//Esemenyek//HU', 'CALSCALE:GREGORIAN'];
+    rows.forEach(function (e) { lines = lines.concat(vevent(e)); });
+    lines.push('END:VCALENDAR');
+    var blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = fname || 'slam-program.ics';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  }
+
+  /* ---------------- modal ---------------- */
+  var modal = document.getElementById('ev-modal');
+
+  function openEvent(ev) {
+    if (!ev) return;
+    var img = String(ev.kep || '').trim();
+    document.getElementById('ev-modal-media').innerHTML =
+      img ? '<img src="' + esc(img) + '" alt="">' : '';
+    document.getElementById('ev-modal-badge').hidden = !ev.kiemelt;
+    document.getElementById('ev-modal-title').textContent = ev.cim || 'Esemény';
+    var meta = [];
+    var day = fmtLong(dateKey(ev));
+    if (day) meta.push('<span class="ev-meta-item">' + ICON.cal + esc(day + ' · ' + timeRange(ev)) + '</span>');
+    var place = placeOf(ev);
+    if (place) meta.push('<span class="ev-meta-item">' + ICON.pin + esc(place) + '</span>');
+    meta.push('<span class="ev-meta-item">' + ICON.clock + esc(catOf(ev) + ' · ' + stageOf(ev)) + '</span>');
+    document.getElementById('ev-modal-meta').innerHTML = meta.join('');
+    document.getElementById('ev-modal-text').innerHTML =
+      (String(ev.tartalom || '').trim() || '<p>' + esc(ev.leiras || '') + '</p>');
+    document.getElementById('ev-modal-actions').innerHTML =
+      (String(ev.link || '').trim()
+        ? '<a class="ev-btn ev-btn-primary" href="' + esc(ev.link) + '" target="_blank" rel="noopener">' + ICON.ticket + 'Jegyek / részletek</a>'
+        : '') +
+      '<button type="button" class="ev-btn" data-ics="' + esc(ev.id) + '">' + ICON.cal + '.ics letöltése</button>' +
+      '<button type="button" class="ev-btn" data-agenda="' + esc(ev.id) + '">' + (inAgenda(ev) ? '✓ Kivétel a programból' : '+ Saját programhoz') + '</button>' +
+      (String(ev.ar || '').trim() ? '<span class="ev-price">' + esc(ev.ar) + '</span>' : '');
+    if (typeof modal.showModal === 'function') modal.showModal();
+    else modal.setAttribute('open', '');
+  }
+  function closeModal() {
+    if (typeof modal.close === 'function') modal.close();
+    else modal.removeAttribute('open');
+  }
+  document.getElementById('ev-modal-close').addEventListener('click', closeModal);
+  modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+
+  /* ---------------- eseménykezelés ---------------- */
+  function byId(id) {
+    return events.filter(function (e) { return String(e.id) === String(id); })[0] || null;
+  }
+  function toggleAgenda(id) {
+    var k = String(id);
+    var i = state.agenda.indexOf(k);
+    if (i >= 0) state.agenda.splice(i, 1);
+    else state.agenda.push(k);
+    saveAgenda();
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+
+    if (state.calOpen && !(t.closest && t.closest('.ev-datepick'))) setCal(false);
+
+    var plus = t.closest && t.closest('[data-agenda]');
+    if (plus) {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleAgenda(plus.getAttribute('data-agenda'));
+      render();
+      if (modal.open) { var cur = byId(plus.getAttribute('data-agenda')); if (cur) openEvent(cur); }
+      return;
+    }
+
+    var icsBtn = t.closest && t.closest('[data-ics]');
+    if (icsBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      var ev = byId(icsBtn.getAttribute('data-ics'));
+      if (ev) downloadIcs([ev], 'slam-' + String(ev.cim || 'esemeny').toLowerCase()
+        .replace(/[^a-z0-9áéíóöőúüű]+/g, '-').replace(/^-+|-+$/g, '') + '.ics');
+      return;
+    }
+
+    var dateBtn = t.closest && t.closest('#ev-datebtn');
+    if (dateBtn) { setCal(!state.calOpen); return; }
+
+    var calNav = t.closest && t.closest('[data-calnav]');
+    if (calNav) {
+      var m = state.calMonth || new Date();
+      state.calMonth = new Date(m.getFullYear(), m.getMonth() + (+calNav.getAttribute('data-calnav')), 1);
+      renderCalendar();
+      return;
+    }
+
+    var calDayBtn = t.closest && t.closest('[data-calday]');
+    if (calDayBtn) { selectDay(calDayBtn.getAttribute('data-calday')); return; }
+
+    var calToday = t.closest && t.closest('[data-caltoday]');
+    if (calToday) {
+      var now = new Date();
+      selectDay(now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()));
+      return;
+    }
+
+    var catBtn = t.closest && t.closest('.ev-cat');
+    if (catBtn) {
+      var c = catBtn.getAttribute('data-cat');
+      var i = state.cats.indexOf(c);
+      if (i >= 0) state.cats.splice(i, 1); else state.cats.push(c);
+      render();
+      return;
+    }
+
+    var viewBtn = t.closest && t.closest('.ev-views .ev-press');
+    if (viewBtn) {
+      state.view = viewBtn.getAttribute('data-view');
+      try { localStorage.setItem('slamProgView', state.view); } catch (err) {}
+      render();
+      return;
+    }
+
+    if (t.closest && t.closest('#ev-agenda-only')) {
+      state.agendaOnly = !state.agendaOnly;
+      t.closest('#ev-agenda-only').setAttribute('aria-pressed', state.agendaOnly ? 'true' : 'false');
+      render();
+      return;
+    }
+
+    if (t.closest && t.closest('#ev-ics-day')) {
+      var day = eventsOfDay(state.day || '');
+      downloadIcs(filtered(day).length ? filtered(day) : day, 'slam-program-' + (state.day || '') + '.ics');
+      return;
+    }
+
+    if (t.closest && t.closest('#ev-clear')) {
+      state.cats = [];
+      state.agendaOnly = false;
+      var ab = document.getElementById('ev-agenda-only');
+      if (ab) ab.setAttribute('aria-pressed', 'false');
+      render();
+      return;
+    }
+
+    var openBtn = t.closest && t.closest('[data-ev]');
+    if (openBtn) openEvent(byId(openBtn.getAttribute('data-ev')));
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && state.calOpen) setCal(false);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var el = e.target;
+    if (!el || !el.getAttribute || !el.getAttribute('data-ev')) return;
+    if (el.tagName === 'BUTTON' && el.hasAttribute('data-agenda')) return;
+    if (el.closest('[data-agenda]') && el !== el.closest('[data-ev]')) return;
+    e.preventDefault();
+    openEvent(byId(el.getAttribute('data-ev')));
+  });
+
+  /* ---------------- betöltés ---------------- */
+  function normalize(list) {
+    return (list || []).filter(function (e) { return e && String(e.cim || '').trim(); })
+      .map(function (e) {
+        var o = {};
+        for (var k in e) if (Object.prototype.hasOwnProperty.call(e, k)) o[k] = e[k];
+        o.id = o.id || ('ev-' + Math.random().toString(36).slice(2, 9));
+        return o;
+      });
+  }
+
+  function applyData(list) {
+    events = normalize(list);
+    state.allCats = [];
+    events.forEach(function (e) { var c = catOf(e); if (state.allCats.indexOf(c) < 0) state.allCats.push(c); });
+    state.allCats.sort();
+    state.day = null;
+    render();
+  }
+
+  applyData(FALLBACK);
+
+  if (window.SLAM_ADATOK && typeof SLAM_ADATOK.get === 'function') {
+    SLAM_ADATOK.get().then(function (rec) {
+      if (rec && Array.isArray(rec.esemenyek)) applyData(rec.esemenyek);
+    }).catch(function (err) {
+      console.warn('SLAM: az eseményeket nem sikerült betölteni, a minta marad.', err);
+    });
+  }
+})();
+</script>
+
+<script>
+  /* Lejátszó-tartalék: ha a slam-all.js audio-motorja nem jön létre, a gomb akkor is működjön */
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('.slamp-play, .slam-mini-play');
+    if (!btn || typeof window.playPause === 'function') return;
+    e.stopImmediatePropagation();
+    if (!window.audio) {
+      window.audio = new Audio(window.SLAM_STREAM_URL || 'https://freestream.hu:8340/slamhu');
+    }
+    window.audio.paused ? window.audio.play() : window.audio.pause();
+  }, true);
+
+  /* A mini lejátszó sávja az aktuális műsort mutassa (mint a többi oldalon) */
+  (function () {
+    function toMins(t) { var p = String(t || '0:0').split(':').map(Number); return p[0] * 60 + p[1]; }
+    function showsFor(date) {
+      if (typeof SLAM_SCHEDULE !== 'undefined' && SLAM_SCHEDULE.getShowsFor) {
+        try { return SLAM_SCHEDULE.getShowsFor(date) || []; } catch (e) {}
+      }
+      var idx = date.getDay() === 0 ? 6 : date.getDay() - 1;
+      return (typeof SHOWS !== 'undefined' && SHOWS[idx]) || [];
+    }
+    function broadcast() {
+      var now = new Date(), nowM = now.getHours() * 60 + now.getMinutes(), cur = null;
+      var list = showsFor(now);
+      for (var i = 0; i < list.length; i++) {
+        var s = list[i], st = toMins(s.time), en = toMins(s.end);
+        if (en <= st) en += 1440;
+        var n = nowM; if (en > 1440 && nowM < st) n += 1440;
+        if (n >= st && n < en) { cur = s; break; }
+      }
+      var photo = (cur && (cur.photo || (cur.dj && typeof DJ_PHOTOS !== 'undefined' && DJ_PHOTOS[cur.dj]))) || null;
+      document.dispatchEvent(new CustomEvent('slam:now-playing', { detail: {
+        current: !!cur,
+        name: cur ? cur.name : 'SLAM Non-Stop',
+        dj: (cur && cur.dj) || 'SLAM Radio',
+        time: cur ? cur.time : null,
+        end: cur ? cur.end : null,
+        photo: photo,
+        initial: (cur && cur.initial) || (cur ? cur.name.charAt(0) : 'S')
+      }}));
+    }
+    window.addEventListener('load', function () {
+      [300, 900, 2000].forEach(function (ms) { setTimeout(broadcast, ms); });
+      if (typeof SLAM_SCHEDULE !== 'undefined' && SLAM_SCHEDULE.ready) SLAM_SCHEDULE.ready.then(broadcast);
+      setInterval(broadcast, 60000);
+    });
+  })();
+</script>
+
+</body>
+</html>

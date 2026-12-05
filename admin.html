@@ -417,6 +417,7 @@
         <button type="button" class="admin-tab" data-tab="karrier">Karrier</button>
         <button type="button" class="admin-tab" data-tab="schedule">Műsorrend</button>
         <button type="button" class="admin-tab" data-tab="actions">Akciók</button>
+        <button type="button" class="admin-tab" data-tab="esemenyek">Események</button>
       </div>
 
       <div class="admin-tab-panel" id="tabPosts">
@@ -577,6 +578,103 @@
 
         <div class="post-list" id="actList"></div>
         <p class="post-empty" id="actEmpty" hidden>Még nincs egy akció sem.</p>
+      </div>
+
+      <div class="admin-tab-panel" id="tabEsemenyek" hidden>
+        <div class="admin-head">
+          <h1>Események</h1>
+          <span class="admin-status" id="evStatusText"></span>
+        </div>
+
+        <p class="sched-intro">
+          Az <b>esemenyek.html</b> oldal ebből a listából építi fel a programot: napfülek dátum szerint,
+          a <b>színpad</b> adja az idősáv oszlopait, a <b>kategória</b> pedig a színt és a szűrőchipet.
+          A <b>befejezés</b> ideje határozza meg, milyen hosszú sáv jelenik meg az idősávban.
+          Amíg itt nincs egyetlen esemény sem, az oldal minta-programot mutat.
+        </p>
+
+        <form class="post-form" id="evForm">
+          <h2 id="evFormTitle">Új esemény</h2>
+          <input type="hidden" id="evId">
+          <div class="form-grid">
+            <label class="field field-full">
+              <span>Esemény neve</span>
+              <input type="text" id="evCim" placeholder="pl. SLAM Summer 101 — Nyitóbulí" required>
+            </label>
+
+            <label class="field">
+              <span>Dátum</span>
+              <input type="date" id="evDatum" required>
+            </label>
+            <label class="field">
+              <span>Kezdés (óra:perc)</span>
+              <input type="text" id="evIdopont" placeholder="22:00">
+            </label>
+            <label class="field">
+              <span>Befejezés (óra:perc — az idősáv hossza)</span>
+              <input type="text" id="evVeg" placeholder="23:30">
+            </label>
+            <label class="field">
+              <span>Utolsó nap (opcionális, többnapos esemény)</span>
+              <input type="date" id="evDatumVeg">
+            </label>
+            <label class="field">
+              <span>Belépő / ár (opcionális)</span>
+              <input type="text" id="evAr" placeholder="pl. 3 000 Ft / ingyenes">
+            </label>
+
+            <label class="field">
+              <span>Helyszín</span>
+              <input type="text" id="evHelyszin" placeholder="pl. Akvárium Klub">
+            </label>
+            <label class="field">
+              <span>Város</span>
+              <input type="text" id="evVaros" placeholder="pl. Budapest">
+            </label>
+
+            <label class="field">
+              <span>Színpad / terem (idősáv-oszlop)</span>
+              <input type="text" id="evSzinpad" placeholder="pl. Nagyszínpad">
+            </label>
+            <label class="field">
+              <span>Kategória (szín + szűrő)</span>
+              <input type="text" id="evKategoria" placeholder="pl. Koncert, DJ set, Beszélgetés">
+            </label>
+
+            <label class="field field-full">
+              <span>Kép URL</span>
+              <input type="text" id="evKep" placeholder="https://… vagy img/valami.png">
+              <div class="thumb-preview" id="evThumb"><span>Nincs kép</span></div>
+            </label>
+
+            <label class="field field-full">
+              <span>Rövid leírás (a kártyán jelenik meg)</span>
+              <textarea id="evLeiras" placeholder="1–2 mondat"></textarea>
+            </label>
+
+            <label class="field field-full">
+              <span>Részletes leírás (a felugró ablakban — használhatsz HTML-t is)</span>
+              <textarea id="evTartalom" rows="6" placeholder="&lt;p&gt;Írd le a részleteket…&lt;/p&gt;"></textarea>
+            </label>
+
+            <label class="field field-full">
+              <span>Jegyek / részletek link (opcionális)</span>
+              <input type="text" id="evLink" placeholder="https://…">
+            </label>
+
+            <label class="field-check field-full">
+              <input type="checkbox" id="evKiemelt">
+              <span>Kiemelt — ez jelenjen meg nagy kártyaként az oldal tetején</span>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-ghost" id="evCancelBtn" hidden>Mégse</button>
+            <button type="submit" class="btn btn-primary" style="width:auto; padding:0 28px;">Mentés</button>
+          </div>
+        </form>
+
+        <div class="post-list" id="evList"></div>
+        <p class="post-empty" id="evEmpty" hidden>Még nincs egy esemény sem.</p>
       </div>
 
       <div class="admin-tab-panel" id="tabSchedule" hidden>
@@ -1155,7 +1253,7 @@
   function setStatus(text, kind) {
     statusText.textContent = text;
     statusText.className = 'admin-status' + (kind ? ' is-' + kind : '');
-    [schedStatusText, actStatusText, musorokStatusText, mvStatusText, stStatusText, jobStatusText].forEach(function (el) {
+    [schedStatusText, actStatusText, musorokStatusText, mvStatusText, stStatusText, jobStatusText, document.getElementById('evStatusText')].forEach(function (el) {
       if (!el) return;
       el.textContent = text;
       el.className = 'admin-status' + (kind ? ' is-' + kind : '');
@@ -1885,6 +1983,63 @@
       };
     }
   }));
+
+  cruds.push(createCrud({
+    key: 'esemenyek', prefix: 'ev',
+    list: document.getElementById('evList'),
+    empty: document.getElementById('evEmpty'),
+    form: document.getElementById('evForm'),
+    formTitle: document.getElementById('evFormTitle'),
+    idEl: document.getElementById('evId'),
+    cancelBtn: document.getElementById('evCancelBtn'),
+    label: 'Esemény', singular: 'esemény',
+    delMsg: 'Biztosan törlöd ezt az eseményt?',
+    fields: [
+      { id: 'evCim', prop: 'cim' },
+      { id: 'evDatum', prop: 'datum' },
+      { id: 'evIdopont', prop: 'idopont' },
+      { id: 'evVeg', prop: 'veg' },
+      { id: 'evDatumVeg', prop: 'datumVeg' },
+      { id: 'evSzinpad', prop: 'szinpad' },
+      { id: 'evKategoria', prop: 'kategoria' },
+      { id: 'evAr', prop: 'ar' },
+      { id: 'evHelyszin', prop: 'helyszin' },
+      { id: 'evVaros', prop: 'varos' },
+      { id: 'evKep', prop: 'kep' },
+      { id: 'evLeiras', prop: 'leiras' },
+      { id: 'evTartalom', prop: 'tartalom' },
+      { id: 'evLink', prop: 'link' },
+      { id: 'evKiemelt', prop: 'kiemelt', type: 'check' }
+    ],
+    keyOf: function (s) { return String((s.cim || '') + '|' + (s.datum || '')).toLowerCase(); },
+    row: function (it) {
+      var meta = '<span class="post-date">' + esc(fmtDate(it.datum)) + '</span>';
+      var extra = [it.idopont, it.veg ? '–' + it.veg : '', it.kategoria, it.varos].filter(Boolean).join(' · ');
+      if (extra) meta += '<span class="post-cat">' + esc(extra) + '</span>';
+      if (it.kiemelt) meta += '<span class="post-hero-badge">Kiemelt</span>';
+      return {
+        thumb: it.kep ? '<img src="' + esc(it.kep) + '" alt="" onerror="this.remove()">' : '',
+        meta: meta,
+        title: esc(it.cim || ''),
+        href: 'esemenyek.html'
+      };
+    }
+  }));
+
+  /* kép-előnézet az esemény űrlapon */
+  (function () {
+    var kep = document.getElementById('evKep');
+    var thumb = document.getElementById('evThumb');
+    if (!kep || !thumb) return;
+    function upd() {
+      var url = kep.value.trim();
+      thumb.innerHTML = url
+        ? '<img src="' + esc(url) + '" alt="" onerror="this.parentNode.innerHTML=\'<span>Nem sikerült betölteni a képet</span>\'">'
+        : '<span>Nincs kép</span>';
+    }
+    kep.addEventListener('input', upd);
+    kep.addEventListener('blur', upd);
+  })();
 
   /* ---------------- MŰSORREND (dátum szerinti felülírás) ---------------- */
   function schedWeekdayIdx(dateStr) {
