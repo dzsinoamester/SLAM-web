@@ -70,9 +70,11 @@ var SLAM_EVENTS = {
     accent: '#22e07a',
     pill: '#1f55e0', /* az esemény idő-pirulájának és play-gombjának színe (referencia: kék) */
     blocks: [
-      { time: '10:00', end: '13:00' },
-      { time: '13:00', end: '16:00' },
-      { time: '16:00', end: '18:00' }
+      { time: '09:00', end: '10:00' },
+      { time: '10:00', end: '12:00' },
+      { time: '12:00', end: '14:00' },
+      { time: '14:00', end: '16:00' },
+      { time: '16:00', end: '17:00' }
     ]
   },
   housetop1000: {
@@ -85,9 +87,11 @@ var SLAM_EVENTS = {
     accent: '#26e07d',
     pill: '#1f55e0', /* HOUSE TOP: KÉK idő-pirula és play-gomb a referencia szerint (a cím zöld) */
     blocks: [
-      { time: '10:00', end: '13:00' },
-      { time: '13:00', end: '16:00' },
-      { time: '16:00', end: '18:00' }
+      { time: '09:00', end: '10:00' },
+      { time: '10:00', end: '12:00' },
+      { time: '12:00', end: '14:00' },
+      { time: '14:00', end: '16:00' },
+      { time: '16:00', end: '17:00' }
     ]
   }
 };
@@ -165,7 +169,7 @@ var SHOWS = {
     {time:'07:00',end:'10:00',name:'GOOD MORNING!', dj:'', desc:'',genre:'Music',initial:'EARLY B.', url:'.'},
     {time:'10:00',end:'12:00',name:'WEEKEND', dj:'', desc:'',genre:'Music',initial:'WEEKEND', url:'.'},
     {time:'12:00',end:'14:00',name:'HOUSE AT WEEKEND', dj:'', desc:'',genre:'Music',initial:'HOUSE', url:'.'},
-    {time:'14:00',end:'17:00',name:'WEEKEND', dj:'', desc:'',genre:'Music',initial:'WEEKEND', url:'.'},
+    {time:'14:00',end:'17:00',name:'NON-STOP TOP 40', dj:'', desc:'',genre:'Music',initial:'NON-STOP TOP 40', url:'.'},
     {time:'17:00',end:'20:00',name:'WEEKEND', dj:'', desc:'',genre:'Music',initial:'WEEKEND', url:'.'},
     {time:'20:00',end:'21:00',name:'Global Dance Radio', dj:'Rudy Cassago', desc:'',genre:'Music',initial:'GDC TOP20', url:'.'},          
     {time:'21:00',end:'00:00',name:'Club Vibes Radio', dj:'Kalla Dzsínó', desc:'',genre:'Music',initial:'CVR', url:'.'},          
@@ -177,10 +181,11 @@ var SHOWS = {
     {time:'03:00',end:'04:00',name:'SLAM MIXES', dj:'', desc:'',genre:'Music',initial:'MIXES', url:'.'},
     {time:'04:00',end:'05:00',name:'SLAM MIXES', dj:'', desc:'',genre:'Music',initial:'MIXES', url:'.'},
     {time:'05:00',end:'06:00',name:'SLAM MIXES', dj:'', desc:'',genre:'Music',initial:'MIXES', url:'.'},
-    {time:'06:00',end:'10:00',name:'GOOD MORNING!', dj:'', desc:'',genre:'Music',initial:'GOOD MORNING!', url:'.'},
+    {time:'06:00',end:'07:00',name:'SLAM MIXES', dj:'', desc:'',genre:'Music',initial:'MIXES', url:'.'},
+    {time:'07:00',end:'10:00',name:'GOOD MORNING!', dj:'', desc:'',genre:'Music',initial:'GOOD MORNING!', url:'.'},
     {time:'10:00',end:'12:00',name:'WEEKEND', dj:'', desc:'',genre:'Music',initial:'WEEKEND', url:'.'},
     {time:'12:00',end:'14:00',name:'HOUSE AT WEEKEND', dj:'', desc:'',genre:'Music',initial:'HOUSE', url:'.'},
-    {time:'14:00',end:'17:00',name:'WEEKEND', dj:'', desc:'',genre:'Music',initial:'WEEKEND', url:'.'},
+    {time:'14:00',end:'17:00',name:'NON-STOP TOP 40', dj:'', desc:'',genre:'Music',initial:'NON-STOP TOP 40', url:'.'},
     {time:'17:00',end:'21:00',name:'WEEKEND', dj:'', desc:'',genre:'Music',initial:'WEEKEND', url:'.'},
     {time:'21:00',end:'00:00',name:'ChillOUT WEEKEND', dj:'', desc:'Megállás nélkül a legjobb lazító mixek a vasárnapi esti pihenéshez.',genre:'Music',initial:'CHILL', url:'.'},
   ]
