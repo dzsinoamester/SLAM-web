@@ -31,7 +31,8 @@ var DJ_PHOTOS = {
   'Oliver Heldens': 'img/01/oliver.png',
   'Spinnin Records': 'img/01/Spinnin.png',
   'DJ Dark': 'img/01/djdark.png',
-  'Lucas & Steve': 'img/01/lucasandsteve2.png'
+  'Lucas & Steve': 'img/01/lucasandsteve2.png',
+  'Top 40' : 'img/01/top%2040.png'
   // 'Dance 1000': 'img/01/dance1000.png',
   // 'House Top 1000': 'img/01/housetop1000.png'
   // 'Hardwell': 'img/01/hardwell.png',
@@ -169,7 +170,7 @@ var SHOWS = {
     {time:'07:00',end:'10:00',name:'GOOD MORNING!', dj:'', desc:'',genre:'Music',initial:'EARLY B.', url:'.'},
     {time:'10:00',end:'12:00',name:'WEEKEND', dj:'', desc:'',genre:'Music',initial:'WEEKEND', url:'.'},
     {time:'12:00',end:'14:00',name:'HOUSE AT WEEKEND', dj:'', desc:'',genre:'Music',initial:'HOUSE', url:'.'},
-    {time:'14:00',end:'17:00',name:'NON-STOP TOP 40', dj:'', desc:'',genre:'Music',initial:'NON-STOP TOP 40', url:'.'},
+    {time:'14:00',end:'17:00',name:'NON-STOP TOP 40', dj:'Top 40', desc:'',genre:'Music',initial:'NON-STOP TOP 40', url:'.'},
     {time:'17:00',end:'20:00',name:'WEEKEND', dj:'', desc:'',genre:'Music',initial:'WEEKEND', url:'.'},
     {time:'20:00',end:'21:00',name:'Global Dance Radio', dj:'Rudy Cassago', desc:'',genre:'Music',initial:'GDC TOP20', url:'.'},          
     {time:'21:00',end:'00:00',name:'Club Vibes Radio', dj:'Kalla Dzsínó', desc:'',genre:'Music',initial:'CVR', url:'.'},          
@@ -185,7 +186,7 @@ var SHOWS = {
     {time:'07:00',end:'10:00',name:'GOOD MORNING!', dj:'', desc:'',genre:'Music',initial:'GOOD MORNING!', url:'.'},
     {time:'10:00',end:'12:00',name:'WEEKEND', dj:'', desc:'',genre:'Music',initial:'WEEKEND', url:'.'},
     {time:'12:00',end:'14:00',name:'HOUSE AT WEEKEND', dj:'', desc:'',genre:'Music',initial:'HOUSE', url:'.'},
-    {time:'14:00',end:'17:00',name:'NON-STOP TOP 40', dj:'', desc:'',genre:'Music',initial:'NON-STOP TOP 40', url:'.'},
+    {time:'14:00',end:'17:00',name:'NON-STOP TOP 40', dj:'Top 40', desc:'',genre:'Music',initial:'NON-STOP TOP 40', url:'.'},
     {time:'17:00',end:'21:00',name:'WEEKEND', dj:'', desc:'',genre:'Music',initial:'WEEKEND', url:'.'},
     {time:'21:00',end:'00:00',name:'ChillOUT WEEKEND', dj:'', desc:'Megállás nélkül a legjobb lazító mixek a vasárnapi esti pihenéshez.',genre:'Music',initial:'CHILL', url:'.'},
   ]
