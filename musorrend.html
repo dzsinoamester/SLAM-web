@@ -374,6 +374,160 @@
        Szándékosan ITT, a musorrend.html saját <style>-jában van felülírva
        (nem csak a megosztott slamcss-all.css-ben) */
 
+    /* ── az élő hero teljes szélességben (mint a Kapcsolat oldal fejléce) ──
+       A hero kikerült a .schedule-page oszlopából, így a <body> teljes
+       szélességét kapja. A megosztott slamcss-all.css 130rem-es felső
+       korlátját és 3.2rem-es oldalsó gutterét itt nullázzuk, hogy a kártya
+       a viewport szélétől a viewport széléig érjen. */
+    /* A fejléc-sáv a lap tetején marad (a kék sáv = fejléc + banner, mint a
+       Toplisták oldalon). A fejléc háttere áttetsző, alatta egy kék csík fut,
+       így a bannerból kilógó kör-dísz belóg a menü alá, nem vágja le semmi. */
+    #slam-custom-header {
+      position: relative !important;
+      background: transparent !important;
+    }
+
+    /* Az idősáv-pirula felirata pontosan középen: a megosztott CSS
+       text-box trimmelése böngészönként mást ad, ezért itt normalizáljuk,
+       és a flex-középre állított szöveget finoman lejjebb húzzuk. */
+    .slam-live-time-pill {
+      text-box: normal !important;
+      line-height: 1 !important;
+      padding-top: .33em !important;
+    }
+
+    /* kék csík a banner fölött (a fejléc mögött) — 1px-el átlóg a bannerre,
+       így a fejléc és a sáv egyetlen kék felületnek látszik, nincs varrat */
+    .slam-live-hero::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(100% - 1px);
+      height: 20rem;
+      background: #0260f0;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* a kör-dísz a banner teteje fölé is kilóghat; alul/oldalt a kártya vágja.
+       A megosztott CSS 1px-es fehér körvonala (box-shadow) itt eltűnik, mert
+       az látszott varratként a fejléc alatt. */
+    .slam-live-card {
+      overflow: visible !important;
+      clip-path: inset(-20rem 0 0 0);
+      box-shadow: none !important;
+    }
+
+    .slam-live-hero {
+      width: 100% !important;
+      max-width: none !important;
+      /* mint a Blog/Kapcsolat fejléc: a lap tetején, a fix fejléc ráfekszik */
+      margin: 0 0 2.4rem !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+    }
+
+    /* A kártya mérete pontosan a Blog/Kapcsolat oldalfejlécével egyezik:
+       teljes szélesség, clamp(24rem, 20.16vw, 42rem) magasság, derékszögű
+       sarkak (a .blg-hero / .ctp-hero mintájára). */
+    .slam-live-card {
+      height: clamp(24rem, 20.16vw, 42rem) !important;
+      aspect-ratio: auto !important;
+      min-height: 0 !important;
+      border-radius: 0 !important;
+    }
+
+    /* ── BANNER-ELRENDEZÉS (asztal/tablet) ──
+       A megosztott CSS a kártyát 1440u széles poszterként méri be (a szöveg
+       x=708u-nál, félig üres bal oldallal). Egy 20vw magas fejléc-sávban ez
+       üresen hat, ezért itt a többi oldalfejléc nyelvére váltunk:
+       a szöveg balra, a gyűrű-dísz jobbra, a DJ-fotó (ha van) jobb szélre. */
+    @container livehero (min-width: 901px) {
+      .slam-live-card {
+        display: flex;
+        align-items: center;
+        /* a szöveg bal éle a lenti műsorlista oszlopával esik egy vonalba
+           (110rem-es oszlop + 2rem belső margó) */
+        padding-left: max(2rem, calc((100cqw - 110rem) / 2 + 2rem));
+        padding-right: max(2rem, calc((100cqw - 110rem) / 2 + 2rem));
+      }
+
+      /* gyűrűk: eredeti méret, jobb felső sarok — a menü alá lógva */
+      .slam-live-rings {
+        left: auto;
+        right: -6%;
+        top: -55%;
+        width: 42%;
+        transform: none;
+        box-shadow: none;
+        background: radial-gradient(circle closest-side,
+          rgba(255,255,255,.16) 0 40.84%,
+          rgba(255,255,255,.11) 40.84% 61.71%,
+          rgba(255,255,255,.07) 61.71% 80.63%,
+          rgba(255,255,255,.04) 80.63% 100%);
+      }
+
+      /* DJ-fotó: jobb szél, a sáv teljes magasságában */
+      .slam-live-card > .slam-live-art-wrap {
+        left: auto;
+        right: max(2rem, calc((100cqw - 110rem) / 2));
+        top: 0;
+        bottom: 0;
+        width: 32%;
+        height: auto;
+      }
+      .slam-live-card > .slam-live-art-wrap img {
+        object-position: right bottom;
+      }
+
+      /* szöveg-oszlop balra, függőlegesen középen */
+      .slam-live-right {
+        position: static;
+        width: auto;
+        max-width: min(58%, 76rem);
+        height: auto;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .slam-live-eyebrow {
+        height: auto;
+        margin: 0;
+        gap: .8rem;
+      }
+
+      .slam-live-show-title {
+        margin: clamp(1.2rem, 1.6vw, 2.4rem) 0 0;
+        max-width: none;
+        font-size: clamp(3rem, 2.8vw, 4.4rem);
+        line-height: 1.05;
+      }
+    }
+
+    /* keskeny (egymás alá rendezett) nézetben maradjon a tartalomhoz igazodó
+       magasság — ott a megosztott CSS @container szabálya rendez át */
+    @container livehero (max-width: 900px) {
+      .slam-live-card {
+        height: auto !important;
+        /* a Blog fejléc mobil magassága */
+        min-height: 20rem !important;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .slam-live-show-title {
+        font-size: clamp(2.4rem, 6.6vw, 3.6rem) !important;
+        line-height: 1.1;
+      }
+      .slam-live-time-pill {
+        font-size: 1.1rem;
+      }
+    }
+
     /* ---------- footer: középre zárva (mint a többi oldalon) ----------
        A slam-all.js a <footer class="footer svelte-tk8rio"> elemre (outerHTML), ezért a
        korábbi "#slam-footer-mount > *" szabály soha nem talált semmit.
@@ -383,35 +537,39 @@
 <body>
 <script src="slam-depth-background.js"></script>
 
-<div class="schedule-page">
+<!-- ÚJ KINÉZET: a slamcss-all.css-ben "ASOT BY WEEKENDER" referenciakép alapján mértek be) — csak a
+  DJ-fotó, a gyűrű-dísz, egy időpirula és a cím. Play gomb, "most szól"
+  doboz és "lejátszott dalok" gomb NINCS a markupban.
 
-  <!-- ÚJ KINÉZET: a slamcss-all.css-ben "ASOT BY WEEKENDER" referenciakép alapján mértek be) — csak a
-    DJ-fotó, a gyűrű-dísz, egy időpirula és a cím. Play gomb, "most szól"
-    doboz és "lejátszott dalok" gomb NINCS a markupban. -->
-  <div class="slam-live-hero" id="live-hero">
-    <div class="slam-live-card">
+  A hero SZÁNDÉKOSAN a .schedule-page oszlopon KÍVÜL van: így a viewport
+  teljes szélességét kapja (mint a Kapcsolat oldal fejléce), a napválasztó
+  és a műsorlista pedig marad a 110rem-es oszlopban. -->
+<div class="slam-live-hero" id="live-hero">
+  <div class="slam-live-card">
 
-      <!-- koncentrikus gyűrű-dísz a bal-felső sarokban -->
-      <div class="slam-live-rings" aria-hidden="true"></div>
+    <!-- koncentrikus gyűrű-dísz a bal-felső sarokban -->
+    <div class="slam-live-rings" aria-hidden="true"></div>
 
-      <!-- ÉLŐBEN jelvény: a referencián nem szerepel — a megosztott CSS
-        amúgy is display:none-ra állítja, csak a JS-kompatibilitás miatt
-        marad a DOM-ban -->
-      <span class="slam-live-badge" id="live-hero-badge" aria-hidden="true"></span>
+    <!-- ÉLŐBEN jelvény: a referencián nem szerepel — a megosztott CSS
+      amúgy is display:none-ra állítja, csak a JS-kompatibilitás miatt
+      marad a DOM-ban -->
+    <span class="slam-live-badge" id="live-hero-badge" aria-hidden="true"></span>
 
-      <!-- DJ-fotó / monogram, a kártya bal szélén -->
-      <div class="slam-live-art-wrap" id="live-hero-art"></div>
+    <!-- DJ-fotó / monogram, a kártya bal szélén -->
+    <div class="slam-live-art-wrap" id="live-hero-art"></div>
 
-      <!-- jobb oszlop: időpirula + cím -->
-      <div class="slam-live-right">
-        <div class="slam-live-eyebrow">
-          <span class="slam-live-time-pill" id="live-hero-duration"></span>
-        </div>
-        <h2 class="slam-live-show-title" id="live-hero-show" aria-live="polite">SLAM Non-Stop</h2>
+    <!-- jobb oszlop: időpirula + cím -->
+    <div class="slam-live-right">
+      <div class="slam-live-eyebrow">
+        <span class="slam-live-time-pill" id="live-hero-duration"></span>
       </div>
-
+      <h2 class="slam-live-show-title" id="live-hero-show" aria-live="polite">SLAM Non-Stop</h2>
     </div>
+
   </div>
+</div>
+
+<div class="schedule-page">
 
   <div class="schedule-shell">
 

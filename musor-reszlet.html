@@ -29,6 +29,14 @@
 
     .rz-page { display: block; width: 100%; overflow-x: clip; }
 
+    /* a fejléc-sáv a lap tetején marad (a kék sáv = fejléc + hero, mint a
+       Toplisták oldalon); a hero fölötti kék csíkot lásd lentebb, így a
+       kör-dísz felső része belóg a menü alá, nem vágja le semmi */
+    #slam-custom-header {
+      position: relative !important;
+      background: transparent !important;
+    }
+
     /* ═══════════════════════════════════════════════════════════
        HERO — ugyanaz a kék felület + gyűrűk + zöld aláhúzás,
        mint a musorok.html és a djs.html fejlécén
@@ -37,12 +45,30 @@
       position: relative;
       isolation: isolate;
       width: 100%;
-      min-height: clamp(24rem, 20.16vw, 42rem);
+      /* pontosan a Toplisták/Blog/Kapcsolat fejléc magassága */
+      height: clamp(24rem, 20.16vw, 42rem);
+      min-height: 0;
       background: linear-gradient(180deg, #0062f2 0%, #0545a8 100%);
       color: #fff;
-      overflow: hidden;
+      /* a kör-dísz a hero teteje FÖLÉ (a menü alá) is kilóghat, de alul/oldalt
+         a hero széle vágja — ezért clip-path negatív felső behúzással */
+      overflow: visible;
+      clip-path: inset(-20rem 0 0 0);
       display: flex;
       align-items: center;
+    }
+    /* kék csík a hero fölött (a fejléc mögött), hogy a kilógó kör-dísz is
+       kék alapon folytatódjon, ne fekete alapon */
+    .rz-hero::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 100%;
+      height: 14rem;
+      background: #0062f2;
+      z-index: -1;
+      pointer-events: none;
     }
     .rz-rings {
       position: absolute;
@@ -78,8 +104,14 @@
       z-index: 2;
       width: 100%;
       max-width: 130rem;
+      height: 100%;
       margin: 0 auto;
-      padding: clamp(6rem, 8vw, 8rem) var(--rz-gut) clamp(3rem, 4.5vw, 4.6rem);
+      /* a fejléc alatti kék sávban a tartalom függőlegesen középen */
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      padding: clamp(1.6rem, 2.4vw, 3.2rem) var(--rz-gut);
     }
 
     .rz-back {
@@ -89,7 +121,7 @@
       font: 700 1.35rem/1 var(--rz-font);
       color: rgba(255,255,255,.88);
       text-decoration: none;
-      margin-bottom: clamp(1.6rem, 2.6vw, 2.4rem);
+      margin-bottom: clamp(.8rem, 1.2vw, 1.2rem);
       transition: color .2s ease, transform .2s ease;
       animation: rz-rise .7s cubic-bezier(.2,.7,.2,1) both;
     }
@@ -101,7 +133,7 @@
       flex-wrap: wrap;
       align-items: center;
       gap: .8rem;
-      margin-bottom: clamp(1.2rem, 1.8vw, 1.6rem);
+      margin-bottom: clamp(.8rem, 1.2vw, 1.2rem);
       animation: rz-rise .7s cubic-bezier(.2,.7,.2,1) both;
       animation-delay: .06s;
     }
@@ -165,7 +197,7 @@
 
     @media (max-width: 760px) {
       .rz-hero { height: auto; min-height: 0; padding: 3.2rem 0; }
-      .rz-hero-inner { height: auto; }
+      .rz-hero-inner { height: auto; padding: 0 var(--rz-gut); }
       .rz-hero-photo { max-width: 62%; opacity: .35; }
       .rz-name, .rz-tagline { max-width: 100%; }
       .rz-rings { display: none; }

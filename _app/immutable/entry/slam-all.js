@@ -3383,8 +3383,111 @@ body.no-scroll{overflow:hidden !important;}
     if (sleepTimeoutId) { clearTimeout(sleepTimeoutId); sleepTimeoutId = null; }
     if (badgeTickId) { clearInterval(badgeTickId); badgeTickId = null; }
     stopViewTicking();
+    sleepRestoreVol();
     sleepEndsAt = 0;
     sleepMins = 0;
+  }
+
+  /* ---- halk kifutás: az utolsó 30 másodpercben a hangerő fokozatosan
+     0-ra csökken, így nem kattan be a csend, hanem elhalványul ---- */
+  var SLEEP_FADE_SEC = 30;
+  var sleepVolBackup = null;
+
+  function sleepFade(remainMs) {
+    var a = window.audio;
+    if (!a) return;
+    if (sleepVolBackup == null) sleepVolBackup = a.volume;
+    var ratio = Math.max(0, Math.min(1, remainMs / (SLEEP_FADE_SEC * 1000)));
+    try { a.volume = Math.max(0, Math.min(1, sleepVolBackup * ratio)); } catch (e) {}
+  }
+  function sleepRestoreVol() {
+    if (sleepVolBackup != null && window.audio) {
+      try { window.audio.volume = sleepVolBackup; } catch (e) {}
+    }
+    sleepVolBackup = null;
+  }
+
+  /* ---- látható visszaszámláló a nagy nézetben (nem elrejtett ikon):
+     "Alvásidő 24:31" pirula a fejléc alatt, kattintásra az
+     alvásidő-nézet, a × gombbal azonnal törölhető ---- */
+  var sleepPillEl = null, sleepPillTimeEl = null;
+
+  function ensureSleepPillCss() {
+    if (document.getElementById('slam-sleep-pill-css')) return;
+    var st = document.createElement('style');
+    st.id = 'slam-sleep-pill-css';
+    st.textContent = [
+      '.slam-sleep-pill{position:fixed;right:max(2.4rem,env(safe-area-inset-right,0px));bottom:calc(2.4rem + env(safe-area-inset-bottom,0px));z-index:260;display:flex;align-items:center;gap:1.1rem;margin:0;padding:.7rem .8rem .7rem 1.5rem;border-radius:100px;background:var(--slamf-round,rgba(30,36,50,.55));border:none;color:#fff;font:800 1.3rem/1 var(--font-primary,sans-serif);box-shadow:0 20px 44px -20px rgba(0,0,0,.8);cursor:pointer;transition:filter .2s ease,box-shadow .25s ease;}',
+      '.slam-sleep-pill:hover{filter:brightness(1.14);}',
+      '.slam-sleep-pill[hidden]{display:none !important;}',
+      '.slam-sleep-pill svg{width:2.4rem;height:2.4rem;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}',
+      '.slam-sleep-pill .ssp-time{font:800 1.9rem/1 var(--font-primary,sans-serif);font-variant-numeric:tabular-nums;letter-spacing:.02em;color:#fff;padding-right:.3rem;}',
+      '.slam-sleep-pill .ssp-cancel{width:3.4rem;height:3.4rem;border:none;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font:700 1.9rem/1 var(--font-primary,sans-serif);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s ease,transform .15s ease;}',
+      '.slam-sleep-pill .ssp-cancel:hover{background:rgba(255,255,255,.28);}',
+      '.slam-sleep-pill .ssp-cancel:active{transform:scale(.92);}',
+      '.slam-sleep-pill.is-fading{box-shadow:0 20px 44px -20px rgba(0,0,0,.8),0 0 0 2px rgba(255,192,86,.55);}',
+      '.slam-sleep-pill.is-fading .ssp-time{color:#ffe0b0;}',
+      '.slam-sleep-pill.is-fading svg{stroke:#ffd9a1;}',
+      '@media (max-width:600px){.slam-sleep-pill{right:max(1.2rem,env(safe-area-inset-right,0px));bottom:calc(1.2rem + env(safe-area-inset-bottom,0px));gap:.8rem;padding:.6rem .7rem .6rem 1.2rem;}.slam-sleep-pill svg{width:2.1rem;height:2.1rem;}.slam-sleep-pill .ssp-time{font-size:1.7rem;}.slam-sleep-pill .ssp-cancel{width:3rem;height:3rem;font-size:1.7rem;}}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
+  function ensureSleepPill() {
+    if (sleepPillEl && document.body.contains(sleepPillEl)) return sleepPillEl;
+    var player = document.querySelector('.slam-full-player');
+    if (!player) return null;
+    ensureSleepPillCss();
+
+    var pill = document.createElement('div');
+    pill.className = 'slam-sleep-pill';
+    pill.hidden = true;
+    pill.setAttribute('role', 'button');
+    pill.setAttribute('tabindex', '0');
+    pill.innerHTML =
+      '<svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"></path></svg>' +
+      '<span class="ssp-time">00:00</span>' +
+      '<button class="ssp-cancel" type="button" aria-label="Alvásidő törlése">×</button>';
+
+    pill.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target.closest && e.target.closest('.ssp-cancel')) {
+        cancelSleepTimer();
+        return;
+      }
+      if (sleepBtn) sleepBtn.click();
+    });
+    pill.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (sleepBtn) sleepBtn.click();
+      }
+    });
+
+    var head = player.querySelector('.slam-fp-head');
+    if (head && head.nextSibling) player.insertBefore(pill, head.nextSibling);
+    else if (head) head.parentNode.insertBefore(pill, head.nextSibling);
+    else player.appendChild(pill);
+
+    sleepPillEl = pill;
+    sleepPillTimeEl = pill.querySelector('.ssp-time');
+    return pill;
+  }
+
+  function updateSleepPill() {
+    var pill = ensureSleepPill();
+    if (!pill) return;
+    if (!sleepEndsAt) {
+      pill.hidden = true;
+      pill.classList.remove('is-fading');
+      return;
+    }
+    var remainMs = Math.max(0, sleepEndsAt - Date.now());
+    pill.hidden = false;
+    if (sleepPillTimeEl) sleepPillTimeEl.textContent = formatClock(remainMs);
+    var fading = remainMs <= SLEEP_FADE_SEC * 1000;
+    pill.classList.toggle('is-fading', fading);
+    pill.setAttribute('aria-label', 'Alvásidő: még ' + formatClock(remainMs) + ' – koppints a módosításhoz');
   }
 
   /* ---- kis jelvény a hold gombon, amíg fut az időzítő (akkor is
@@ -3393,12 +3496,14 @@ body.no-scroll{overflow:hidden !important;}
     if (!sleepBtn) return;
     var badge = sleepBtn.querySelector('.slam-full-sleep-badge');
     if (!sleepEndsAt) {
+      updateSleepPill();
       sleepBtn.classList.remove('active');
       sleepBtn.removeAttribute('aria-pressed');
       sleepBtn.setAttribute('aria-label', 'Alvásidő beállítása');
       if (badge) badge.remove();
       return;
     }
+    updateSleepPill();
     sleepBtn.classList.add('active');
     sleepBtn.setAttribute('aria-pressed', 'true');
     var minsLeft = Math.max(1, Math.ceil((sleepEndsAt - Date.now()) / 60000));
@@ -3421,7 +3526,12 @@ body.no-scroll{overflow:hidden !important;}
       updateSleepBadge();
       renderSleepView();
     }, mins * 60000);
-    badgeTickId = setInterval(updateSleepBadge, 15000);
+    /* másodpercenkénti frissítés: visszaszámláló + az utolsó 30 mp halk kifutása */
+    badgeTickId = setInterval(function () {
+      var remain = sleepEndsAt ? (sleepEndsAt - Date.now()) : 0;
+      if (remain > 0 && remain <= SLEEP_FADE_SEC * 1000) sleepFade(remain);
+      updateSleepBadge();
+    }, 1000);
     updateSleepBadge();
     startViewTicking();
     renderSleepView();
